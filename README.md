@@ -22,7 +22,7 @@ ship and fly to the next station. Trash you pick up can be burned for money, or 
 3. Run **OrbitalJanitors.exe**. Windows may say it doesn't know the publisher, because this is a small home-made demo that
    isn't signed. Choose **More info > Run anyway** if you're happy to go on.
 
-It needs 64-bit Windows 10 or 11 and about 500 MB of space. A mouse and keyboard or a PlayStation, Xbox or Steam controller all work.
+It needs 64-bit Windows 10 or 11 and about 600 MB of space. A mouse and keyboard or a PlayStation, Xbox or Steam controller all work.
 
 ## Play together
 
