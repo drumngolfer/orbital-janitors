@@ -10,7 +10,8 @@ namespace OrbitalJanitors.Trailer
     /// <summary>Words and graphics on top of the picture.</summary>
     public class CaptionClip : TrailerClip
     {
-        public enum Style { Caption, Name, Logo, Fade, Bars }
+        /// <summary>Counter: how clean the room in the text is (or the whole station), live. Heading: a big word at the top.</summary>
+        public enum Style { Caption, Name, Logo, Fade, Bars, Counter, Heading }
         public Style style;
         [TextArea] public string text;
         [Tooltip("The colour of the name's stripe, or what the picture fades to.")]
@@ -21,6 +22,8 @@ namespace OrbitalJanitors.Trailer
         public bool right;
         [Tooltip("Caption: moves it up (or down, below zero), in 1080p pixels.")]
         public float raise;
+        [Tooltip("Caption: smaller or bigger letters.")]
+        public float size = 1f;
     }
 }
 #endif

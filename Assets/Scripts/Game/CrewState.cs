@@ -248,9 +248,14 @@ namespace OrbitalJanitors
         // ---------- For filming the trailer ----------
 
         /// <summary>Puts everything the crew has done in a given state at once. The save file is the trailer's own.</summary>
-        public void Stage(int station, int seed, int[] clean, bool power, int thrown, int repairs, int found, Locker kit, int money)
+        public void Stage(int station, int seed, int[] clean, bool power, int thrown, int repairs, int found, Locker kit, int money, int trash = 0, bool litter = false, bool parts = false, int rank = 0)
         {
+            stageParts = parts ? 0 : 63;
+            foreach (var one in save.stations) one.cleaned = 0;
             var s = save.stations[station];
+            s.cleaned = rank * Armory.PermillePerRank;
+            s.parts = stageParts;
+            s.trashGone = litter ? 0L : ~0L;
             s.clean = clean;
             s.power = power;
             s.fusesFound = s.fusesIn = AllFuses;
@@ -263,20 +268,25 @@ namespace OrbitalJanitors
             unlocked.Value = CrewData.Stations.Length - 1;
             bank.Value = money;
             finds[station] = s.finds;
+            works.Value = 0;
             StageWorks(power, thrown, repairs);
-            if (members.ContainsKey(NetworkManager.ServerClientId)) ServerSetKit(NetworkManager.ServerClientId, kit);
+            career.Value = s.cleaned;
+            if (members.ContainsKey(NetworkManager.ServerClientId)) { ServerSetKit(NetworkManager.ServerClientId, kit); ServerSetTrash(NetworkManager.ServerClientId, trash); }
             int now = seed * 8 + station;
             bool same = place.Value == now;
             appliedPlace = -1;
             place.Value = now; // applies it, unless it was there already
             if (same) ApplyPlace();
             shownWorks = -1;
+            trashGone.Value = s.trashGone;
+            nextLitter = Time.time + 1000f; // nobody drops anything while the camera runs
             Refresh();
         }
 
         /// <summary>Breakers, power and repairs, with the lights and sounds that go with a change.</summary>
         public void StageWorks(bool power, int thrown, int repairs) =>
-            works.Value = Pack(AllFuses, AllFuses, power ? 0 : thrown, power, repairs, 63);
+            works.Value = Pack(AllFuses, AllFuses, power ? 0 : thrown, power, repairs, stageParts | PartsFound);
+        int stageParts = 63;
 #endif
 
         // ---------- Who's here and what they own (host) ----------

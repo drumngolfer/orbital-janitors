@@ -18,6 +18,6 @@ print(out, round(os.path.getsize(out) / 1e6), "MB")
 P
 [ -n "$DRY" ] && exit 0
 [ -f "$1" ] && N=(--notes-file "$1") || N=(--notes "$1")
-T=Recordings/OrbitalJanitors_Trailer_share.mp4; A=("$Z")
+T="Recordings/$V/To post/OrbitalJanitors_Trailer.mp4"; [ -f "$T" ] || T=Recordings/OrbitalJanitors_Trailer_share.mp4; A=("$Z")
 [ -f "$T" ] && cp "$T" Builds/OrbitalJanitors_Trailer.mp4 && A+=(Builds/OrbitalJanitors_Trailer.mp4)
 gh release create "v$V" "${A[@]}" --title "Orbital Janitors demo $V" "${N[@]}"

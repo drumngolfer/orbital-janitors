@@ -34,15 +34,34 @@ namespace OrbitalJanitors.Trailer
         public float[] repairAt = new float[0];
         [Tooltip("The hidden things that have been found.")]
         public bool duck;
-        [Tooltip("Upgrade levels: pressure, fan tip, hose, tank, boots.")]
-        public int[] upgrades = new int[5];
-        public bool cannon;
-        public int money = 640;
+        [Tooltip("The player's gun: 0 Squirt Gun, 1 Sudslinger, 2 Geyser, 3 Suds Cannon. They own the smaller ones too.")]
+        public int gun = 1;
+        [Tooltip("Upgrade levels for that gun, in the terminal's order.")]
+        public int[] upgrades = new int[0];
+        [Tooltip("Every upgrade there is for that gun.")]
+        public bool maxed;
+        [Tooltip("They own the alternative fire of their guns.")]
+        public bool alts = true;
+        public int money = 640, rank = 12;
+        [Tooltip("Pieces of trash in the player's bag.")]
+        public int trash;
+        [Tooltip("Trash is lying about.")]
+        public bool litter;
+        [Tooltip("The ship's missing parts are still in their hiding places.")]
+        public bool parts;
+        [Tooltip("Seconds into the shot when the box monster gets fed. Below zero: never.")]
+        public float chewAt = -1f;
+        [Tooltip("How far the box monster's mouth can open, in degrees.")]
+        public float jaw = 62f;
         [Tooltip("Show the shot through the player's own eyes.")]
         public bool firstPerson;
         public bool hud = true;
+        [Tooltip("Size of the text in the game's own menus.")]
+        public float text = 1f;
         [Tooltip("How loud the game's own sounds are.")]
         [Range(0f, 1.5f)] public float sound = 0.6f;
+        [Tooltip("How loud the janitors' water is next to everything else.")]
+        public float water = 1f;
     }
 }
 #endif

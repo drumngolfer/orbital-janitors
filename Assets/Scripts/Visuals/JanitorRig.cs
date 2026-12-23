@@ -145,6 +145,9 @@ namespace OrbitalJanitors
             Face();
         }
 
+        /// <summary>For filming: the emote has already been going on for this long.</summary>
+        public void EmoteFrom(float seconds) => emoteStart = Time.time - seconds;
+
         /// <summary>For filming: strikes the pose now rather than on the next frame.</summary>
         public void Snap() => LateUpdate();
 

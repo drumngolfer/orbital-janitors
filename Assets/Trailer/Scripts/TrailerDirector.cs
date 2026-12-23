@@ -187,7 +187,7 @@ namespace OrbitalJanitors.Trailer
                 var j = (JanitorClip)c.asset;
                 busy.Add((int)j.who);
                 still.Add(c);
-                cast[(int)j.who].Drive(j, t - (float)c.start, (float)c.duration, dt, !acting.Contains(c), stage.sound);
+                cast[(int)j.who].Drive(j, t - (float)c.start, (float)c.duration, dt, !acting.Contains(c), stage.sound * stage.water);
             }
             for (int i = 0; i < cast.Length; i++) if (!busy.Contains(i)) cast[i].Leave();
             acting.Clear();
@@ -197,7 +197,7 @@ namespace OrbitalJanitors.Trailer
             TimelineClip player = null;
             foreach (var c in Under<PlayerTrack>(t)) player = c;
             if (stage.firstPerson && player != null) DrivePlayer(player, t - (float)player.start);
-            else JanitorPlayer.Local.DevAutoSpray = JanitorPlayer.Local.DevJet = false;
+            else JanitorPlayer.Local.DevAutoSpray = JanitorPlayer.Local.DevAutoAlt = JanitorPlayer.Local.DevJet = false;
 
             foreach (var c in Under<WashTrack>(t)) KeepWashing(c, (float)((t - c.start) / c.duration));
 
@@ -231,15 +231,23 @@ namespace OrbitalJanitors.Trailer
             var clean = new List<int>();
             foreach (var d in CleaningJob.Surfaces) if (Matches(s.clean, d) && !Matches(s.dirty, d)) clean.Add(d.surfaceId);
             int finds = s.station == 0 ? Finds.GearBit(0) : 0;
-            var kit = new Locker().WithGun(Armory.Squirt).WithGun(Armory.Slinger).WithAlt(Armory.Slinger);
-            for (int i = 0; i < 3 && i < s.upgrades.Length; i++) kit = kit.WithLevel(Armory.Slinger, i, s.upgrades[i]);
-            if (s.cannon) { kit = kit.WithGun(Armory.Cannon); if (s.station == 1) finds |= Finds.GearBit(0); }
+            var kit = new Locker();
+            for (int g = 0; g <= s.gun; g++) { kit = kit.WithGun(g); if (s.alts) kit = kit.WithAlt(g); }
+            var fitted = Armory.PartsOf(s.gun);
+            for (int i = 0; i < fitted.Length; i++) kit = kit.WithLevel(s.gun, i, s.maxed ? fitted[i].levels : i < s.upgrades.Length ? s.upgrades[i] : 0);
+            if (s.gun == Armory.Cannon && s.station == 1) finds |= Finds.GearBit(0);
             if (s.duck && s.station == 1) finds |= Finds.GearBit(1);
             repairs = s.repairs;
-            CrewState.Instance.Stage(s.station, s.seed, clean.ToArray(), s.power, s.breakers, s.repairs, finds, kit, s.money);
+            CrewState.Instance.Stage(s.station, s.seed, clean.ToArray(), s.power, s.breakers, s.repairs, finds, kit, s.money, s.trash, s.litter, s.parts, s.rank);
+            foreach (Wardrobe.Shelf shelf in Enum.GetValues(typeof(Wardrobe.Shelf))) GameSettings.SetBought(shelf, 0); // nothing on, nothing bought
+            GameSettings.Costume = 0;
+            if (JanitorPlayer.Local.Costume != 0 || JanitorPlayer.Local.Look != 0) CrewState.Instance.RequestWear(0, 0);
+            GameUI.DevTrying = -1;
             if (s.spotSize > 0f) foreach (var d in CleaningJob.Surfaces) if (!d.IsComplete && !d.volume) OneSpot(d, StationRoot.Current.transform.TransformPoint(s.spot), s.spotSize);
             GameUI.DevClear();
             GameUI.HideHud = !s.firstPerson || !s.hud;
+            GameSettings.TextSize = s.text;
+            if (StationRoot.Current.monster != null) StationRoot.Current.monster.jawDrop = s.jaw;
 
             var juice = JuiceDirector.Instance;
             juice.masterVolume = s.sound;
@@ -249,6 +257,7 @@ namespace OrbitalJanitors.Trailer
             // The player is either behind the camera or out of the way
             var me = JanitorPlayer.Local;
             me.enabled = s.firstPerson;
+            me.DevReady(s.gun);
             me.playerCamera.enabled = s.firstPerson;
             stageCamera.enabled = !s.firstPerson;
             foreach (var a in me.GetComponentsInChildren<AudioSource>(true)) a.volume = 0f;
@@ -291,6 +300,7 @@ namespace OrbitalJanitors.Trailer
                 juice.Play2D(ProceduralAudio.Clunk, 1f);
                 juice.Play2D(ProceduralAudio.PowerUp, 0.9f);
             }
+            if (Passed(s.chewAt) && StationRoot.Current.monster != null) StationRoot.Current.monster.Chew();
             for (int i = 0; i < s.repairAt.Length; i++)
             {
                 if (!Passed(s.repairAt[i])) continue;
@@ -321,12 +331,14 @@ namespace OrbitalJanitors.Trailer
             me.DevAim(yaw, pitch);
             me.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             me.cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-            me.DevAutoSpray = c.spray && t >= c.sprayAfter && t < length - c.sprayStop;
+            bool wet = c.spray && t >= c.sprayAfter && t < length - c.sprayStop;
+            (me.DevAutoSpray, me.DevAutoAlt) = (wet && !c.alt, wet && c.alt);
             me.DevJet = c.jet;
             if (first)
             {
                 lastPlayerTime = -1f;
-                me.playerCamera.fieldOfView = me.baseFov;
+                me.playerCamera.fieldOfView = me.baseFov = c.fov > 0f ? c.fov : 75f;
+                me.DevGunAt(c.gunShift);
                 me.sprayerModel.gameObject.SetActive(true);
                 GameUI.DevClear(); // counts the room they're in now
             }
@@ -335,11 +347,19 @@ namespace OrbitalJanitors.Trailer
                 if (lastPlayerTime >= cue.at || t < cue.at) continue;
                 switch (cue.what)
                 {
-                    case PlayerClip.Do.Foam: me.DevFoam(); break;
+                    case PlayerClip.Do.Shoot: me.DevShoot(false); break;
+                    case PlayerClip.Do.ShootAlt: me.DevShoot(true); break;
                     case PlayerClip.Do.Use: me.DevUse(); break;
+                    case PlayerClip.Do.PickUp: CrewState.Instance.RequestUse(Interactable.Kind.Trash, cue.number); break;
+                    case PlayerClip.Do.FindPart: CrewState.Instance.RequestUse(Interactable.Kind.Part, cue.number); break;
                     case PlayerClip.Do.OpenShop: GameUI.DevOpen(0); break;
                     case PlayerClip.Do.OpenShip: GameUI.DevOpen(1); break;
+                    case PlayerClip.Do.OpenMonster: GameUI.DevOpen(4); break;
                     case PlayerClip.Do.Close: GameUI.DevOpen(-1); break;
+                    case PlayerClip.Do.Tab: GameUI.DevTab(cue.number); break;
+                    case PlayerClip.Do.Try: GameUI.DevTrying = cue.number; break;
+                    case PlayerClip.Do.Feed: CrewState.Instance.RequestFeed((Wardrobe.Shelf)(cue.number / 100), cue.number % 100); break;
+                    case PlayerClip.Do.Emote: me.Emote(cue.number); break;
                     case PlayerClip.Do.Buy: CrewState.Instance.RequestBuy(cue.number); break;
                     case PlayerClip.Do.Repair: CrewState.Instance.RequestRepair(cue.number); break;
                 }

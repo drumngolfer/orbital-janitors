@@ -233,24 +233,31 @@ Unity can't open one project twice, so builds and tests run in a second copy,
 If the scene is missing or broken, use the menu **Orbital Janitors > Rebuild Prototype Scene**.
 It rebuilds the scene, materials and player prefab from code (`Assets/Editor/PrototypeSetup.cs`).
 
-## The trailer
+## The trailer and the short clips
 
-The 70-second demo trailer is made inside Unity: **Timeline** is the script, **Cinemachine** moves the cameras
-and **Recorder** films it. The stations, grime, spray and menus are the real game. The janitors follow the Timeline
-instead of players, and each shot sets its own dirt, money and upgrades.
+The 71-second demo trailer and the seven tall clips for social media are made inside Unity: **Timeline** is the script,
+**Cinemachine** moves the cameras and **Recorder** films them. The stations, grime, spray and menus are the real game.
+The janitors follow the Timeline instead of players, and each shot sets its own dirt, money, guns and costumes.
 
-- **Watch it:** **Orbital Janitors > Trailer > Open the Trailer**, then press **Play**. It stops by itself.
+- **Watch the trailer:** **Orbital Janitors > Trailer > Open the Trailer**, then press **Play**. It stops by itself.
+  To watch a clip, open its scene in `Assets/Trailer/Shorts`.
 - **Change it:** drag the blocks in the Timeline window, or click one and edit it in the Inspector (captions,
   who walks where, what's dirty, camera moves). A camera move always lasts as long as its block. While you
   scrub without pressing Play you see the cameras and captions; the janitors and the dirt only appear in Play.
-- **Film it:** **Orbital Janitors > Trailer > Record the Trailer**. About two and a half minutes later there is a
-  1080p, 60 frames a second video in `Recordings/OrbitalJanitors_Trailer.mp4`.
-- The shot list is written out in `Assets/Trailer/Editor/TrailerBuilder.cs`. **Rebuild the Trailer** in the same
-  menu lays it all out again from there and loses changes made by hand in the Timeline.
-- The music and the logo are drawn by `Tools/make_trailer_music.py` and `Tools/make_trailer_logo.py`. The music
-  runs at 120 beats a minute, so every cut sits on a half or whole second.
+- **Film it:** **Orbital Janitors > Trailer > Record the Trailer** or **Record the Short Clips**. The videos (60 frames a
+  second, 1920x1080 or 1080x1920) go in a folder for this version of the game: `Recordings/0.2.0`, clips in `Shorts`.
+- **Post it:** `python Tools/ready_to_post.py` turns those into files for the apps in `Recordings/0.2.0/To post`: cut to
+  exactly the length of the music, with even sound, and every clip under 30 MB.
+- The shot lists are written out in `Assets/Trailer/Editor/TrailerFilm.cs` and `ShortFilms.cs`. **Rebuild the Trailer** and
+  **Rebuild the Short Clips** in the same menu lay them out again from there and lose changes made by hand in the Timeline.
+- The music and the logo are made by `Tools/make_trailer_music.py` (the tunes; the instruments are in `Tools/band.py`)
+  and `Tools/make_trailer_logo.py`. A beat is 28 frames, and the shot lists count in beats, so every cut is on one.
+- In a tall picture the words stay away from the bottom and the right edge, where the apps put their own buttons.
+- From the command line, in the test copy: `-executeMethod OrbitalJanitors.EditorTools.TrailerRecorder.FromCommandLine
+  -trailerBuild -trailerFilm Shorts` (or names with commas: `Trailer,HiddenSunset`). Add `-trailerSize 360 -trailerFps 30`
+  for a quick draft. The editor window must be open and not minimized.
 
-The trailer has its own save file while it runs, so your game is never touched. The film, its music and its logo
+The films have their own save file while they run, so your game is never touched. The films, their music and their logo
 are left out of the finished game; the three packages only add about 1 MB to it.
 
 ## Test co-op on one PC

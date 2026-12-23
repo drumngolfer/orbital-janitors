@@ -10,10 +10,12 @@ namespace OrbitalJanitors.Trailer
     /// <summary>One janitor doing one thing: walking a path, spraying, waving, flying.</summary>
     public class JanitorClip : TrailerClip
     {
-        public enum Who { Gus, Dot, Pip, Moe, Beep, Zib, Nan, Finn }
+        public enum Who { Gus, Dot, Pip, Moe, Beep, Zib, Nan, Finn, Spike, Mitzi, Crispin, Gloop }
         public Who who;
         [Tooltip("Suit colour: 0 orange, 1 blue, 2 green, 3 pink, 4 yellow, 5 purple.")]
         public int suit;
+        [Tooltip("Index into Wardrobe.Costumes. 0 is plain overalls.")]
+        public int costume;
         [Tooltip("Where to walk. One point means standing still.")]
         public Vector3[] path = { Vector3.zero };
         [Tooltip("What to point the gun at, one after another. Empty means looking where they walk.")]
@@ -31,7 +33,17 @@ namespace OrbitalJanitors.Trailer
         public float sprayAfter, sprayStop;
         [Tooltip("Size and strength of the wash, 1 is the gun you start with.")]
         public float power = 1.3f;
-        public bool gun = true, cannon, jet, wave;
+        public bool gun = true, jet, wave;
+        [Tooltip("Which gun: 0 Squirt Gun, 1 Sudslinger, 2 Geyser, 3 Suds Cannon.")]
+        public int holding = 1;
+        [Tooltip("Uses the gun's alternative fire, for the looks of the water.")]
+        public bool alt;
+        [Tooltip("Seconds between bubbles, for the Suds Cannon and for balloons.")]
+        public float shotEvery = 1f;
+        [Tooltip("Index into Wardrobe.Emotes. -1 for none.")]
+        public int emote = -1;
+        [Tooltip("Seconds into the block when the emote starts. Below zero, it's already going at the cut.")]
+        public float emoteAfter;
         [Tooltip("Seconds before the wave starts.")]
         public float waveAfter;
         [Tooltip("The empty hand reaches for this point.")]

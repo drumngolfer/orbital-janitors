@@ -107,6 +107,27 @@ namespace OrbitalJanitors
         [System.NonSerialized] public Vector3 DevWalk; // like pushing the stick this far, in this direction
         public void DevFoam() => Shoot(Kit.Owns(Armory.Cannon) ? Armory.Cannon : held, !Kit.Owns(Armory.Cannon));
         public void DevHold(int gun) => Swap(gun);
+#if UNITY_EDITOR
+        /// <summary>For filming: this gun is already up and loaded, and nobody is dancing.</summary>
+        public void DevReady(int gun)
+        {
+            if (emoting >= 0) StartEmote(-1);
+            seenKit = Kit;
+            held = Kit.Owns(gun) ? gun : -1;
+            altFire = false;
+            dip = 1f;
+            recoil = 0f;
+            System.Array.Clear(wait, 0, wait.Length);
+            ShapeFx(held, false);
+            foreach (var fx in sprayFx) fx.Clear();
+            fuel = FuelMax;
+        }
+        public void DevShoot(bool alt) => Shoot(held, alt);
+        public void DevGunAt(Vector3 shift) => gunShift = shift;
+        Vector3 gunShift;
+#else
+        static readonly Vector3 gunShift = Vector3.zero;
+#endif
         public void DevAim(float newYaw, float newPitch)
         {
             yaw = newYaw;
@@ -216,7 +237,7 @@ namespace OrbitalJanitors
             pivotBase = cameraPivot.localPosition;
             cameraBase = playerCamera.transform.localPosition;
             if (sprayerModel != null) (gunBase, gunTurn) = (sprayerModel.localPosition, sprayerModel.localRotation);
-            RememberFx();
+            fxBase = RememberFx(sprayFx);
 
             Transform sprayAt = sprayFx.Length > 0 ? sprayFx[0].transform : transform;
             sprayAudio = MakeLoop(sprayAt, ProceduralAudio.SprayLoop);
@@ -592,50 +613,55 @@ namespace OrbitalJanitors
         // ---------- The look of the water ----------
 
         Transform Muzzle => sprayFx[0].transform.parent;
-        struct FxBase { public float angle, rate, speed0, speed1, size0, size1, stretch; }
+        public struct FxBase { public float angle, rate, speed0, speed1, size0, size1, stretch; }
         FxBase[] fxBase;
         int shownFx = -1;
 
-        void RememberFx()
+        public static FxBase[] RememberFx(ParticleSystem[] sprayFx)
         {
-            fxBase = new FxBase[sprayFx.Length];
+            var fxBase = new FxBase[sprayFx.Length];
             for (int i = 0; i < fxBase.Length; i++)
             {
                 var main = sprayFx[i].main;
                 fxBase[i] = new FxBase { angle = sprayFx[i].shape.angle, rate = sprayFx[i].emission.rateOverTime.constant, speed0 = main.startSpeed.constantMin, speed1 = main.startSpeed.constantMax, size0 = main.startSize.constantMin, size1 = main.startSize.constantMax, stretch = sprayFx[i].GetComponent<ParticleSystemRenderer>().velocityScale };
             }
+            return fxBase;
         }
 
         /// <summary>A small gun squirts and a big one roars. Same water, different amounts.</summary>
         void ShapeFx(int gun, bool alt)
         {
             int want = gun < 0 ? 0 : gun * 2 + (alt ? 1 : 0);
-            if (shownFx != want)
-            {
-                shownFx = want;
-                var def = Armory.Guns[want / 2];
-                Muzzle.localPosition = def.muzzle;
-                bool thin = alt && def.alt == FireMode.Pinpoint, wide = alt && def.alt == FireMode.Sweep;
-                float size = gun == Armory.Squirt ? 0.62f : gun == Armory.Geyser ? 1.55f : 1f;
-                float angle = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.35f : 1f, rate = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.4f : 1f, speed = gun == Armory.Squirt ? 0.72f : 1.05f;
-                if (thin) (size, angle, speed) = (0.8f, 0.12f, 1.9f);
-                for (int i = 0; i < sprayFx.Length; i++)
-                {
-                    var f = fxBase[i];
-                    var main = sprayFx[i].main;
-                    main.startSpeed = new ParticleSystem.MinMaxCurve(f.speed0 * speed, f.speed1 * speed);
-                    main.startSize = new ParticleSystem.MinMaxCurve(f.size0 * size, f.size1 * size);
-                    var shape = sprayFx[i].shape;
-                    shape.angle = f.angle * angle;
-                    var emission = sprayFx[i].emission;
-                    emission.rateOverTime = f.rate * rate * (wide ? 1.6f : 1f);
-                    // Long drops look like a jet, but sideways ones would stick out behind the gun.
-                    sprayFx[i].GetComponent<ParticleSystemRenderer>().velocityScale = f.stretch * (wide ? 0.22f : 1f);
-                }
-            }
+            if (shownFx != want) ShapeFx(sprayFx, fxBase, shownFx = want);
             // The sweeper's nozzle whips from side to side, too fast to see.
             bool fan = gun >= 0 && alt && Armory.Guns[gun].alt == FireMode.Sweep;
             Muzzle.localRotation = fan ? Quaternion.Euler(0f, 25f * Mathf.Sin(Time.time * 47f), 0f) : Quaternion.identity;
+        }
+
+        /// <summary>The same for any set of nozzles. want: a gun times two, plus one for its alternative fire.</summary>
+        public static void ShapeFx(ParticleSystem[] sprayFx, FxBase[] fxBase, int want)
+        {
+            int gun = want / 2;
+            bool alt = want % 2 == 1;
+            var def = Armory.Guns[gun];
+            sprayFx[0].transform.parent.localPosition = def.muzzle;
+            bool thin = alt && def.alt == FireMode.Pinpoint, wide = alt && def.alt == FireMode.Sweep;
+            float size = gun == Armory.Squirt ? 0.62f : gun == Armory.Geyser ? 1.55f : 1f;
+            float angle = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.35f : 1f, rate = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.4f : 1f, speed = gun == Armory.Squirt ? 0.72f : 1.05f;
+            if (thin) (size, angle, speed) = (0.8f, 0.12f, 1.9f);
+            for (int i = 0; i < sprayFx.Length; i++)
+            {
+                var f = fxBase[i];
+                var main = sprayFx[i].main;
+                main.startSpeed = new ParticleSystem.MinMaxCurve(f.speed0 * speed, f.speed1 * speed);
+                main.startSize = new ParticleSystem.MinMaxCurve(f.size0 * size, f.size1 * size);
+                var shape = sprayFx[i].shape;
+                shape.angle = f.angle * angle;
+                var emission = sprayFx[i].emission;
+                emission.rateOverTime = f.rate * rate * (wide ? 1.6f : 1f);
+                // Long drops look like a jet, but sideways ones would stick out behind the gun.
+                sprayFx[i].GetComponent<ParticleSystemRenderer>().velocityScale = f.stretch * (wide ? 0.22f : 1f);
+            }
         }
 
         // ---------- Emotes ----------
@@ -829,7 +855,7 @@ namespace OrbitalJanitors
             {
                 float buzz = recoil * (0.006f + 0.006f * Mathf.Sin(Time.time * 70f));
                 dip = Mathf.MoveTowards(dip, 1f, dt * 4.5f);
-                sprayerModel.localPosition = gunBase + new Vector3(0f, -0.22f * (1f - Mathf.SmoothStep(0f, 1f, dip)), -buzz);
+                sprayerModel.localPosition = gunBase + gunShift + new Vector3(0f, -0.22f * (1f - Mathf.SmoothStep(0f, 1f, dip)), -buzz);
             }
 
             rig.pitch = pitch;

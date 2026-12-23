@@ -37,7 +37,8 @@ namespace OrbitalJanitors
         public static void DevClear()
         {
             instance.ResetHud();
-            instance.seenStation = -1;
+            instance.seenStation = instance.seenTrash = -1;
+            instance.trashHinted = true;
             instance.panel = Panel.None;
             instance.CountRooms(true);
             instance.shownProgress = instance.stationProgress;
@@ -230,6 +231,7 @@ namespace OrbitalJanitors
         }
 
         /// <summary>Test hooks: which tab the terminal or the box monster shows.</summary>
+        public static int DevTrying = -1; // what the mirror shows, without a pointer
         public static void DevTab(int tab) => (instance.shopTab, instance.shelf) = (Mathf.Clamp(tab, 0, Armory.Tabs - 1), (Wardrobe.Shelf)Mathf.Clamp(tab, 0, 2));
 
         /// <summary>Test hook (AutoTest): -1 closes, 0 upgrades, 1 ship, 2 pause, 3 notebook, 4 box monster, 5 emotes.</summary>
@@ -1559,7 +1561,7 @@ namespace OrbitalJanitors
                 GUILayout.EndHorizontal();
                 if (!Controls.PadActive && Event.current.type == EventType.Repaint && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition)) over = i;
             }
-            if (Event.current.type == EventType.Repaint) trying = over;
+            if (Event.current.type == EventType.Repaint) trying = DevTrying >= 0 ? DevTrying : over;
             EndPanel(Time.unscaledTime - feedbackAt < 4f ? feedback : "What you buy here is yours in every game you play.");
         }
 

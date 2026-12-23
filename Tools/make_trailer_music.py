@@ -1,292 +1,322 @@
-"""Writes the trailer's music: an original seventies space-funk tune, 120 beats a minute, played by numpy.
-Needs Python with numpy + scipy.  Run:  python Tools/make_trailer_music.py [where to save it]
+"""Writes the music for the trailer and the short clips: original space disco, played by the band in band.py.
+Needs Python with numpy + scipy.  Run:  python Tools/make_trailer_music.py [name ...]   (Trailer, HiddenSunset ...)
 
-One bar is two seconds, so the picture can cut on the beat. All the notes are in the lists below.
+A beat is 28 frames of a 60 a second video, so four beats to a bar is 1.8667 seconds and every cut can be on a beat.
 """
 import os, sys
 import numpy as np
-from scipy.io import wavfile
-from scipy.signal import lfilter, butter, sosfilt, fftconvolve
+from band import *
+import band
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "Assets", "Trailer", "TrailerMusic.wav")
-SR, LENGTH = 48000, 70.0
-STEP = 0.125                      # a sixteenth
-SWING = 0.014                     # every other sixteenth comes a hair late
-rng = np.random.default_rng(1974)
-N = int(SR * LENGTH)
-tracks = {k: np.zeros((N + SR * 4, 2)) for k in ("kick", "snare", "hat", "bass", "guitar", "strings", "brass", "keys", "lead", "fx")}
+OUT = os.path.join(HERE, "..", "Assets", "Trailer")
+os.makedirs(os.path.join(OUT, "Shorts"), exist_ok=True)
+BEAT = 28 / 60
 
-NAMES = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
-def hz(note): return 440.0 * 2 ** ((NAMES[note[:-1]] + 12 * (int(note[-1]) + 1) - 69) / 12)
-def when(bar, step): return bar * 2.0 + step * STEP + (SWING if step % 2 else 0)
-def T(seconds): return np.arange(int(SR * seconds)) / SR
-def env(t, a, d, hold=0.0): return np.minimum(1, t / a) * np.where(t < a + hold, 1, np.exp(-(t - a - hold) / d))
-def fade(x, s=0.006):
-    n = min(len(x), int(SR * s)); x = x.copy(); x[-n:] *= np.linspace(1, 0, n); return x
-def filt(x, kind, f, order=2): return sosfilt(butter(order, np.array(f) / (SR / 2), kind, output="sos"), x)
-
-def put(track, at, x, vol=1.0, pan=0.0):
-    i = int(at * SR)
-    if i < 0 or i >= N: return
-    x = x[: len(tracks[track]) - i]
-    l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
-    tracks[track][i:i + len(x), 0] += x * vol * l * 1.414
-    tracks[track][i:i + len(x), 1] += x * vol * r * 1.414
-
-def saw(f, t, phase=0.0, partials=None):
-    """A sawtooth without the nasty overtones (sum of sines)."""
-    n = min(partials or 40, int(SR * 0.42 / np.max(f)))
-    p = 2 * np.pi * (np.cumsum(np.broadcast_to(f, t.shape)) / SR + phase)
-    return sum(np.sin(k * p) / k for k in range(1, n + 1)) * 0.6
-
-# ---------------- The band ----------------
-def kick(at, v=1.0):
-    t = T(0.34); f = 46 + 120 * np.exp(-t / 0.028)
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.115) + 0.25 * filt(rng.standard_normal(len(t)), "high", 2500) * np.exp(-t / 0.004)
-    put("kick", at, fade(np.tanh(x * 1.6)), 0.95 * v)
-
-def snare(at, v=1.0, clap=True):
-    t = T(0.3); n = rng.standard_normal(len(t))
-    x = 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.05) + 0.6 * filt(n, "band", [1200, 7500]) * np.exp(-t / 0.075)
-    if clap:
-        for k, d in enumerate((0, 0.011, 0.022)):
-            i = int(d * SR); m = filt(rng.standard_normal(len(t) - i), "band", [900, 3200]) * np.exp(-T(0.3)[: len(t) - i] / (0.007 if k < 2 else 0.07)); x[i:] += 0.8 * m
-    put("snare", at, fade(x), 0.42 * v)
-
-def hat(at, v=1.0, long=False):
-    t = T(0.26 if long else 0.07); x = filt(rng.standard_normal(len(t)), "high", 7200, 4) * np.exp(-t / (0.09 if long else 0.018))
-    put("hat", at, fade(x), 0.26 * v, 0.25)
-
-def shaker(at, v=1.0):
-    t = T(0.08); x = filt(rng.standard_normal(len(t)), "band", [5000, 11000]) * np.sin(np.pi * t / 0.08) ** 2
-    put("hat", at, x, 0.16 * v, -0.4)
-
-def tom(at, f, v=1.0, pan=0.0):
-    t = T(0.4); x = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * np.exp(-t / 0.04))) / SR) * np.exp(-t / 0.14)
-    put("snare", at, fade(np.tanh(x * 1.4)), 0.3 * v, pan)
-
-def crash(at, v=1.0, length=2.4):
-    t = T(length); x = filt(rng.standard_normal(len(t)), "high", 3800) * np.exp(-t / (length * 0.27)); y = filt(rng.standard_normal(len(t)), "high", 3800) * np.exp(-t / (length * 0.27))
-    put("fx", at, fade(x), 0.2 * v, -0.6); put("fx", at, fade(y), 0.2 * v, 0.6)
-
-def bass(at, note, steps, v=1.0, bite=1.0):
-    t = T(steps * STEP * 0.92 + 0.03); f = hz(note)
-    raw = saw(f, t, partials=24) + 0.35 * np.sign(np.sin(2 * np.pi * f * t))
-    dark, bright = filt(raw, "low", min(420, f * 5)), filt(raw, "low", 1900)
-    e = np.exp(-t / 0.075) * bite
-    x = (dark * 0.9 + bright * e * 0.75 + 0.7 * np.sin(2 * np.pi * f * t)) * env(t, 0.004, 0.5, 0.05)
-    put("bass", at, fade(np.tanh(x * 1.1), 0.02), 0.5 * v)
-
-def pluck(f, length, damp=0.994, bright=6000):
-    n = int(SR / f - 0.5); x = np.zeros(int(SR * length)); x[:n] = filt(rng.uniform(-1, 1, n + 200), "low", bright)[200:]
-    a = np.zeros(n + 2); a[0] = 1; a[n] = -damp / 2; a[n + 1] = -damp / 2
-    return lfilter([1], a, x)
-
-def scratch(at, notes, wah, v=1.0, length=0.09, pan=-0.35):
-    """Wah-wah guitar: short chopped chords through a filter that opens and closes."""
-    x = sum(pluck(hz(n), length + 0.05, 0.97, 9000) for n in notes)
-    x = filt(x, "band", [wah * 0.72, wah * 1.4]) * 2.2 + 0.25 * x
-    t = np.arange(len(x)) / SR
-    put("guitar", at, fade(x * env(t, 0.002, length * 0.5, length * 0.4)), 0.2 * v, pan)
-
-def strings(at, notes, seconds, v=1.0, attack=0.12, bright=3200, slide=0.0):
-    t = T(seconds + 0.35)
-    for ch in (-0.7, 0.7):
-        x = np.zeros(len(t))
-        for n in notes:
-            for d in (-0.007, 0.0, 0.0065):
-                f = hz(n) * (1 + d + 0.003 * np.sin(2 * np.pi * (5.3 + d * 40) * t + ch * 2)) * (2 ** (slide / 12 * np.minimum(0, t / 0.18 - 1)) if slide else 1)
-                x += saw(f, t, rng.random(), 18)
-        x = filt(filt(x, "low", bright), "high", 260) / (len(notes) * 1.7)
-        e = np.minimum(1, t / attack) * np.clip((seconds + 0.3 - t) / 0.3, 0, 1)
-        put("strings", at, x * e, 0.26 * v, ch)
-
-def brass(at, notes, steps, v=1.0):
-    t = T(steps * STEP + 0.08); x = np.zeros(len(t))
-    for i, n in enumerate(notes):
-        f = hz(n) * (1 - 0.03 * np.exp(-t / 0.022)) * (1 + 0.004 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t * 3 - 0.6, 0, 1))
-        x += saw(f * (1 + 0.0025 * (i % 3 - 1)), t, rng.random(), 26)
-    lo, hi = filt(x, "low", 1300), filt(x, "low", 5200)
-    k = np.clip(t / 0.05, 0, 1) * (0.45 + 0.55 * np.exp(-t / 0.22))
-    e = np.minimum(1, t / 0.014) * np.clip((steps * STEP + 0.05 - t) / 0.05, 0, 1)
-    put("brass", at, np.tanh((lo * (1 - k) + hi * k) / len(notes) * 1.9) * e, 0.32 * v, 0.2)
-
-def keys(at, notes, seconds, v=1.0):
-    t = T(seconds + 0.5); x = np.zeros(len(t))
-    for n in notes:
-        f = hz(n); x += np.sin(2 * np.pi * f * t + 1.5 * np.exp(-t / 0.35) * np.sin(2 * np.pi * f * t) + 0.35 * np.exp(-t / 0.05) * np.sin(2 * np.pi * f * 14 * t)) * np.exp(-t / 1.5)
-    x *= np.minimum(1, t / 0.004) * np.clip((seconds + 0.4 - t) / 0.4, 0, 1) / len(notes)
-    trem = 0.35 * np.sin(2 * np.pi * 4.6 * t)
-    i = int(at * SR); L = len(tracks["keys"][i:i + len(x)])
-    tracks["keys"][i:i + L, 0] += (x * (1 + trem))[:L] * 0.42 * v; tracks["keys"][i:i + L, 1] += (x * (1 - trem))[:L] * 0.42 * v
-
-last = [None]
-def lead(at, note, steps, v=1.0):
-    """A little analogue synth that slides from note to note."""
-    t = T(steps * STEP * 0.96 + 0.04); f1 = hz(note); f0 = last[0] or f1; last[0] = f1
-    f = f1 * (f0 / f1) ** np.exp(-t / 0.018) * (1 + 0.007 * np.sin(2 * np.pi * 5.8 * t) * np.clip(t * 5 - 0.7, 0, 1))
-    p = np.cumsum(f) / SR; x = 0.5 * saw(f, t, 0, 22) + 0.35 * np.sign(np.sin(2 * np.pi * p)) * 0.6 + 0.4 * np.sin(2 * np.pi * p)
-    x = filt(x, "low", 3600) * np.minimum(1, t / 0.006) * np.clip((t[-1] - t) / 0.04, 0, 1)
-    put("lead", at, x, 0.24 * v, 0.08)
-
-def pizz(at, note, v=1.0, pan=0.0):
-    x = pluck(hz(note), 0.5, 0.985, 3500); t = np.arange(len(x)) / SR
-    put("guitar", at, fade(x * np.exp(-t / 0.14)), 0.5 * v, pan)
-
-def riser(at, seconds, v=1.0, f0=300, f1=7000):
-    t = T(seconds); n = rng.standard_normal(len(t)); out = np.zeros(len(t)); size = SR // 50
-    win = np.hanning(size * 2)
-    for i in range(0, len(t) - size * 2, size):
-        f = f0 * (f1 / f0) ** (i / len(t)); out[i:i + size * 2] += filt(n[i:i + size * 2], "band", [f * 0.8, f * 1.25]) * win
-    out *= (t / seconds) ** 2
-    put("fx", at, fade(out), 0.5 * v)
-
-# ---------------- The tune ----------------
-CH = {  # the chord for strings and brass, the guitar's little grip, and the bass's root
-    "Em": (("G3", "B3", "D4", "F#4"), ("D4", "G4", "B4"), "E1"), "A7": (("G3", "C#4", "E4", "F#4"), ("C#4", "G4", "A4"), "A1"),
-    "C": (("G3", "B3", "D4", "E4"), ("E4", "G4", "B4"), "C2"), "D": (("F#3", "A3", "D4", "E4"), ("D4", "F#4", "A4"), "D2"),
-    "B7": (("F#3", "A3", "D#4", "F#4"), ("D#4", "A4", "B4"), "B1"), "E": (("G#3", "B3", "E4", "F#4"), ("E4", "G#4", "B4"), "E1"),
+CHORDS = {  # for the strings and the brass, a grip for the guitar and the piano, and the bass's note
+    "Am": ("G3 C4 E4 A4", "A4 C5 E5", "A1"), "D9": ("F#3 C4 E4 A4", "A4 C5 F#5", "D2"), "F": ("A3 C4 E4 G4", "A4 C5 F5", "F1"),
+    "G": ("G3 B3 D4 A4", "G4 B4 D5", "G1"), "E7": ("G#3 B3 D4 E4", "G#4 B4 E5", "E1"), "C": ("G3 C4 E4 G4", "G4 C5 E5", "C2"),
+    "A": ("A3 C#4 E4 B4", "A4 C#5 E5", "A1"), "Dm": ("F3 A3 C4 E4", "A4 D5 F5", "D2"),
 }
-UP = lambda n, o=1: n[:-1] + str(int(n[-1]) + o)
-def add(note, semis):
-    i = NAMES[note[:-1]] + 12 * int(note[-1]) + semis; return "C C# D D# E F F# G G# A A# B".split()[i % 12] + str(i // 12)
+NOTES = "C C# D D# E F F# G G# A A# B".split()
+key = 0     # semitones up from A minor
 
-BASS = (  # step, semitones above the root, length, loudness
-    [(0, 0, 2, 1), (3, 12, 1, .8), (4, 0, 1, .7), (6, 10, 1, .8), (7, 12, 1, .9), (10, 0, 2, 1), (13, 7, 1, .7), (14, 10, 1, .8), (15, 12, 1, .7)],
-    [(0, 0, 2, 1), (2, 12, 1, .7), (5, 0, 1, .8), (6, 12, 1, .8), (8, 0, 1, .9), (11, 7, 1, .8), (12, 10, 2, .9), (14, 12, 1, .8), (15, 0, 1, .6)],
+def up(note, semis):
+    i = NOTES.index(note[:-1]) + 12 * int(note[-1]) + semis
+    return NOTES[i % 12] + str(i // 12)
+def T_(note): return up(note, key)
+def pads(c, o=0): return [T_(up(n, 12 * o)) for n in CHORDS[c][0].split()]
+def grip(c, o=0): return [T_(up(n, 12 * o)) for n in CHORDS[c][1].split()]
+def root(c): return T_(CHORDS[c][2])
+
+BASS = (  # step, semitones up from the chord's note, length, loudness
+    [(0, 0, 2, 1), (2, 12, 1, .75), (4, 0, 2, .95), (6, 12, 1, .8), (7, 12, 1, .5), (8, 0, 2, 1), (10, 12, 1, .8), (12, 0, 1, .9), (13, 7, 1, .7), (14, 10, 1, .8), (15, 12, 1, .7)],
+    [(0, 0, 2, 1), (3, 12, 1, .8), (4, 0, 1, .8), (6, 12, 2, .85), (8, 0, 2, 1), (10, 7, 1, .7), (11, 12, 1, .8), (12, 10, 2, .8), (14, 7, 1, .75), (15, 5, 1, .6)],
 )
-GUITAR = "x.xXx.xX.xX.x.Xx"
+GUITAR = "X.xx.Xx.X.xx.XxX"
+PIANO = (0, 3, 6, 10, 13)
 
-def groove(bar, chord, chord2=None, drums=1.0, guitar=1.0, pad=0.0, low=1.0, hats=True):
-    for s in range(16):
+def drums(bar, v=1.0, clap=True, hats=1.0, share=16):
+    for s in range(share):
         at = when(bar, s)
-        ch = CH[chord2 if chord2 and s >= 8 else chord]
-        if drums:
-            if s % 4 == 0: kick(at, drums)
-            if s in (4, 12): snare(at, drums)
-            if s == 15 and bar % 2: snare(at, 0.3 * drums, False)
+        if v and s % 4 == 0: kick(at, v)
+        if v and clap and s in (4, 12): snare(at, v)
         if hats:
-            if s % 4 == 2: hat(at, 1.0, True)
-            else: hat(at, 0.55 if s % 2 == 0 else 0.35)
-            shaker(at, 1.0 if s % 4 == 0 else 0.6)
+            if s % 4 == 2: hat(at, 1.05 * hats, True)
+            else: hat(at, (0.5 if s % 2 == 0 else 0.3) * hats)
+            shaker(at, (1.0 if s % 4 == 0 else 0.55) * hats)
+
+def low(bar, c, c2=None, v=1.0, share=16):
+    for s, semis, n, loud in BASS[bar % 2]:
+        if s < share: bass(when(bar, s), up(root(c2 if c2 and s >= 8 else c), semis), n, loud * v)
+
+def wah(bar, c, c2=None, v=1.0, share=16):
+    for s in range(share):
         g = GUITAR[s]
-        if guitar and g != ".": scratch(at, ch[1], 900 + 900 * abs(np.sin(s * 0.9 + bar)), guitar * (1.0 if g == "X" else 0.6), 0.12 if g == "X" else 0.05)
-    for s, up, n, v in BASS[bar % 2]:
-        ch = CH[chord2 if chord2 and s >= 8 else chord]
-        if low: bass(when(bar, s), add(ch[2], up), n, v * low)
-    if pad:
-        strings(when(bar, 0), [UP(n) for n in CH[chord][0]], 1.0 if chord2 else 2.0, pad, 0.05)
-        if chord2: strings(when(bar, 8), [UP(n) for n in CH[chord2][0]], 1.0, pad, 0.05)
+        if g != ".": scratch(when(bar, s), grip(c2 if c2 and s >= 8 else c), 800 + 1100 * abs(np.sin(s * 0.7 + bar * 1.3)), v * (1.0 if g == "X" else 0.6), 0.12 if g == "X" else 0.05)
 
-def stab(at, chord, steps=1.4, v=1.0, up=1): brass(at, [UP(n, up) for n in CH[chord][0]] + [UP(CH[chord][0][-1], up)], steps, v)
+def tinkle(bar, c, c2=None, v=1.0, share=16):
+    for s in PIANO:
+        if s < share: piano(when(bar, s), [up(root(c2 if c2 and s >= 8 else c), 24)] + grip(c2 if c2 and s >= 8 else c), 2, v * (1 if s in (0, 6) else .8))
 
-HOOK = [
-    [("E5", 0, 2), ("G5", 3, 1), ("B5", 4, 3), ("A5", 8, 2), ("G5", 10, 1), ("A5", 11, 3), ("D5", 14, 2)],
-    [("E5", 0, 5), ("C#5", 6, 2), ("E5", 8, 2), ("G5", 11, 2), ("F#5", 14, 2)],
-    [("G5", 0, 3), ("E5", 3, 1), ("G5", 4, 2), ("B5", 6, 4), ("A5", 11, 1), ("G5", 12, 4)],
-    [("A5", 0, 4), ("F#5", 4, 2), ("D5", 6, 2), ("F#5", 8, 2), ("A5", 11, 2), ("B5", 14, 2)],
-]
-def hook(bar, which, v=1.0):
-    for n, s, l in HOOK[which]: lead(when(bar, s), n, l, v)
+def sweep(bar, c, c2=None, v=1.0, o=1):
+    strings(when(bar, 0), pads(c, o), BEAT * (2 if c2 else 4), v, 0.05)
+    if c2: strings(when(bar, 8), pads(c2, o), BEAT * 2, v, 0.05)
 
-# 0:00  Alone in the dark: a low hum, an electric piano, a long way from home
-t = T(8.3)
-drone = (np.sin(2 * np.pi * 41.2 * t) + 0.6 * np.sin(2 * np.pi * 61.8 * t + np.sin(2 * np.pi * 0.21 * t)) + 0.25 * filt(saw(82.4, t, 0, 12), "low", 300)) * np.minimum(1, t / 1.5) * np.clip((8.0 - t) / 0.15, 0, 1)
-put("fx", 0, drone, 0.10)
-keys(0.5, ["E3", "B3", "D4", "F#4", "G4"], 2.4, 1.0); keys(2.25, ["B4"], 0.6, 0.45); keys(2.5, ["D5"], 0.9, 0.5)
-keys(3.0, ["A2", "G3", "C#4", "F#4", "B4"], 2.6, 1.0); keys(4.75, ["E5"], 0.5, 0.4); keys(5.0, ["C#5"], 0.8, 0.45)
-for s in range(12): pizz(3.0 + s * 0.25, ("E2", "E3")[s % 2], 0.30 + 0.02 * s, (-0.3, 0.3)[s % 2])
-riser(5.5, 2.45, 0.9)
-for i, s in enumerate((12, 13, 14, 15)): snare(when(3, s), 0.35 + 0.18 * i, i == 3)
-tom(7.0, 150, 0.6, -0.4); tom(7.25, 120, 0.7, 0); tom(7.375, 95, 0.8, 0.4)
+def band_in(bar, c, c2=None, pad=0.0, pno=0.0, gtr=1.0, d=1.0):
+    drums(bar, d); low(bar, c, c2)
+    if gtr: wah(bar, c, c2, gtr)
+    if pno: tinkle(bar, c, c2, pno)
+    if pad: sweep(bar, c, c2, pad)
 
-# 0:08  In comes the band
-crash(8); stab(8, "Em", 2)
-for bar, c in zip(range(4, 9), ("Em", "A7", "Em", "A7", "Em")): groove(bar, c, pad=0.55 if bar >= 6 else 0)
-stab(when(5, 10), "A7", 1.2, .8); stab(when(5, 13), "A7", 2, .8)
-hook(7, 0, 0.0 + 0.8); hook(8, 1, 0.8)
-stab(when(7, 14), "A7", 1.5, .9)
-# 0:18  A hit on every cut
-crash(18, .8)
-for k, c in enumerate(("C", "D", "Em", "A7")): stab(18 + k, c, 2.4, 1.0)
-stab(21.5, "B7", 2.4, 1.0)
-groove(9, "C", "D"); groove(10, "Em", "A7")
-# 0:22  The time lapse winds upwards
-crash(22, .8)
-groove(11, "C", "D", pad=0.8); groove(12, "Em", "B7", pad=0.9)
-CLIMB = "E4 G4 B4 C5 E5 G5 E5 B4  F#4 A4 D5 E5 F#5 A5 F#5 D5  G4 B4 E5 F#5 G5 B5 G5 E5  A4 B4 D#5 F#5 A5 B5 D#6 F#6".split()
-for i, n in enumerate(CLIMB): lead(22 + i * STEP, n, 0.9, 0.45 + 0.012 * i)
-riser(24, 1.95, 0.8)
-# 0:26  Shopping: just bass, guitar and hats
-crash(26, .6)
-groove(13, "Em", drums=0, guitar=1.25)
-for s in (0, 6, 8, 14): kick(when(13, s), .8)
-for i, s in enumerate((8, 12)): keys(27 + i * .5, ["B4", "E5", "G5"], 0.3, 0.7)
-groove(14, "A7", pad=0.5); crash(29, 1.0); stab(29, "A7", 2.5); snare(28.75, .8); snare(28.875, .9)
-groove(15, "C", "D", pad=0.8); stab(30.5, "D", 2.5); stab(31.5, "B7", 1.2, .8); stab(31.75, "B7", 1.6, .9)
-# 0:32  Up, up, up
-crash(32, .9)
-groove(16, "Em", "A7", pad=0.7); groove(17, "C", "D", pad=0.9); hook(16, 0, .9); hook(17, 3, .9)
-strings(32, ["E5", "B5"], 1.9, .5, .4, slide=-5); strings(34, ["A5", "D6"], 1.9, .6, .4, slide=-5)
-# 0:36  On tiptoe
-stab(36, "Em", 1.0, .8)
-for s, n in ((0, "E3"), (2, "G3"), (4, "A3"), (6, "A#3"), (8, "B3"), (10, "A#3"), (12, "A3"), (14, "G3")): pizz(when(18, s), n, 1.0, -0.2); pizz(when(18, s) + .004, UP(n), 0.5, 0.3)
-for s in (0, 8): bass(when(18, s), "E1", 1, .9)
-for s in range(0, 16, 2): hat(when(18, s + 0), .6)
-# 0:38  ... and stop. Two shy little notes.
-tom(38.0, 60, .8); pizz(39.5, "E3", .5); pizz(39.75, "E3", .4); pizz(41.0, "A#3", .5, .2)
-for i, s in enumerate((12, 13, 14, 15)): snare(when(20, s), .5 + .15 * i, i > 1)
-riser(41.0, 0.98, .6)
-# 0:42  The whole crew
-crash(42); stab(42, "Em", 2)
-for bar, c, h in ((21, "Em", 0), (22, "A7", 1)): groove(bar, c, pad=.9); hook(bar, h, 1.0)
-stab(when(22, 14), "A7", 1.6, .9)
-# 0:46  Eight names, eight hits
-groove(23, "C", "D"); groove(24, "Em", "B7")
-for i, (c, top_) in enumerate(zip(("C", "C", "D", "D", "Em", "Em", "B7", "B7"), ("E5", "G5", "F#5", "A5", "G5", "B5", "A5", "D#6"))):
-    stab(46 + i * .5, c, 1.8, .95); lead(46 + i * .5, top_, 2.5, .8); snare(46 + i * .5, .35, False)
-crash(46, .6)
-# 0:50
-crash(50); 
-for bar, c, h in ((25, "Em", 0), (26, "A7", 1), (27, "C", 2), (28, "D", 3)): groove(bar, c, pad=1.0); hook(bar, h, 1.0)
-stab(54, "C", 2, .8); stab(56, "D", 2, .8); stab(when(28, 12), "B7", 1.2, .9); stab(when(28, 14), "B7", 1.4, 1)
-# 0:58  Here it comes
-crash(58)
-groove(29, "C", "D", pad=1.2); groove(30, "B7", pad=1.2)
-for i, n in enumerate(("E5", "F#5", "A5", "B5", "D#6")): strings(58 + (0, 1, 2, 3, 3.5)[i], [n, UP(n, -1)], (1, 1, 1, .5, .5)[i], .8, .05)
-for i in range(16): snare(60 + i * STEP, .18 + .05 * i, i == 15)
-riser(60, 1.98, 1.0)
-# 0:62  The name of the game
-kick(62); kick(62.005, .5); crash(62, 1.3, 4.0); stab(62, "E", 3.4, 1.1); bass(62, "E1", 12, 1.1)
-strings(62, ["E4", "G#4", "B4", "F#5", "B5"], 3.0, 1.2, .03)
-for n, s, l in (("B4", 4, 1), ("E5", 5, 1), ("G#5", 6, 2), ("F#5", 8, 2), ("B5", 11, 5)): lead(when(31, s), n, l, .9)
-keys(63.0, ["E4", "G#4", "B4", "C#5", "F#5"], 2.6, .9)
-# 1:06  One more thing
-for i, n in enumerate(("E3", "G3", "A#3")): pizz(66.25 + i * .25, n, .55, -.2 + .2 * i)
-kick(69.5, .8); snare(69.5, .5); stab(69.5, "E", 1.1, .8); bass(69.5, "E1", 1.5, 1)
+def hit(at, c, steps=1.5, v=1.0, o=1): brass(at, pads(c, o) + [up(pads(c, o)[-1], 12)], steps, v)
 
-# ---------------- The mixing desk ----------------
-kicks = np.abs(tracks["kick"]).max(axis=1); duck = np.ones(len(kicks)); level = 0.0
-block = 240
-peak = kicks[: len(kicks) // block * block].reshape(-1, block).max(axis=1); g = np.zeros(len(peak))
-for i, p in enumerate(peak): level = max(min(1, p * 1.2), level * 0.93); g[i] = level
-duck = np.interp(np.arange(len(kicks)), np.arange(len(g)) * block, 1 - 0.42 * g)[:, None]
-ir = np.stack([rng.standard_normal(int(SR * 1.5)) * np.exp(-T(1.5) / 0.32) for _ in range(2)], axis=1)
-ir = np.stack([filt(filt(ir[:, c], "low", 5200), "high", 300) for c in (0, 1)], axis=1); ir /= np.sqrt((ir ** 2).sum(axis=0))
-gain = dict(kick=.58, snare=1.75, hat=.85, bass=.44, guitar=2.3, strings=1.15, brass=1.8, keys=.95, lead=.95, fx=1.0)
-send = dict(kick=0, snare=.16, hat=.05, bass=0, guitar=.12, strings=.30, brass=.22, keys=.28, lead=.20, fx=.25)
-mix, wet = np.zeros((N + SR * 4, 2)), np.zeros((N + SR * 4, 2))
-for k, x in tracks.items():
-    y = x * gain[k] * (duck if k in ("bass", "strings", "guitar", "lead", "keys") else 1)
-    mix += y; wet += y * send[k]
-for c in (0, 1): mix[:, c] += fftconvolve(wet[:, c], ir[:, c])[: len(mix)] * 0.9
-mix = np.stack([filt(mix[:, c], "high", 28) for c in (0, 1)], axis=1)[:N]
-mix[int(38.03 * SR):int(38.4 * SR)] *= np.linspace(1, .25, int(38.4 * SR) - int(38.03 * SR))[:, None]
-mix[int(38.4 * SR):int(39.4 * SR)] *= .25
-mix = np.tanh(mix * 1.05)
-mix *= 0.80 / np.abs(mix).max()
-wavfile.write(OUT, SR, (mix * 32767).astype(np.int16))
-if "-stems" in sys.argv:
-    for k, x in tracks.items(): print(f"{k:8s} rms {20 * np.log10(np.sqrt((x[8 * SR:36 * SR] ** 2).mean()) * gain[k] + 1e-9):6.1f} dB")
-print("wrote", OUT)
+HOOK = (
+    [("E5", 0, 2), ("E5", 3, 1), ("D5", 4, 1), ("C5", 6, 2), ("A4", 8, 2), ("C5", 11, 1), ("D5", 12, 2), ("E5", 14, 2)],
+    [("F#5", 0, 4), ("E5", 6, 2), ("D5", 8, 2), ("C5", 11, 1), ("A4", 12, 4)],
+    [("A5", 0, 3), ("G5", 3, 1), ("F5", 4, 2), ("E5", 6, 2), ("C5", 8, 3), ("E5", 11, 1), ("F5", 12, 2), ("G5", 14, 2)],
+    [("B5", 0, 3), ("A5", 3, 1), ("G5", 4, 2), ("D5", 6, 2), ("E5", 8, 6), ("G#5", 14, 2)],
+)
+def hook(bar, which, v=1.0, play=lead):
+    for n, s, l in HOOK[which % 4]: play(when(bar, s), T_(n), l, v)
+def roll(at, steps, v=1.0):
+    for i in range(steps): snare(at + i * band.STEP, v * (.2 + .75 * i / steps), i == steps - 1)
+def b(beats): return beats * BEAT
+TURN = ("Am", None), ("D9", None), ("F", None), ("G", "E7")
+
+# ---------------- The trailer, 38 bars ----------------
+def trailer():
+    global key
+    key = 0
+    start(38 * 4 * BEAT, BEAT)
+    # Bars 0 and 1: a long way from home, somebody whistles to keep their spirits up
+    t = T(b(12)); hum = (np.sin(2 * np.pi * 55 * t) + .5 * np.sin(2 * np.pi * 82.4 * t + np.sin(2 * np.pi * .2 * t))) * np.minimum(1, t / 1.2) * np.clip((b(8) - t) / .1, 0, 1)
+    put("fx", 0, hum, .09)
+    piano(b(.5), ["A2", "E3", "C4", "G4"], 14, .5); piano(b(4), ["D3", "A3", "F#4", "C5"], 14, .5)
+    for n, s, l in (("E5", 4, 3), ("D5", 8, 1), ("C5", 10, 3), ("A4", 14, 5)): whistle(when(0, s), n, l, .8)
+    for n, s, l in (("C5", 4, 2), ("D5", 6, 2), ("E5", 8, 6)): whistle(when(1, s), n, l, .8, -1.0 if s == 8 else 0)
+    for i in range(6): pizz(when(1, 4 + i * 2), ("A2", "E2")[i % 2], .3 + .04 * i, (-.3, .3)[i % 2])
+    # Bar 2: a fanfare for a very small gun
+    hit(b(8), "A", 1.6, .9); kick(b(8)); crash(b(8), .5, 1.4); hit(b(8.75), "A", .8, .7); hit(b(9), "D9", 1.0, .8); hit(b(9.5), "E7", 4.0, 1.0); kick(b(9.5))
+    pizz(b(11.5), "E6", .5, .3)
+    # Bar 3: a small squirt, and then something comes up from below
+    whistle(b(12.9), "E5", 5, .7, -7); pizz(b(14), "A2", .4); pizz(b(14.5), "E2", .4)
+    riser(b(14), b(2) - .02, 1.0); roll(b(15), 4, .9); tom(b(15.25), 150, .7, -.4); tom(b(15.5), 120, .8); tom(b(15.75), 90, .9, .4)
+    # Bars 4 to 9: six guns
+    crash(b(16)); hit(b(16), "Am", 2)
+    for i in range(6):
+        c, c2 = TURN[i % 4]
+        band_in(4 + i, c, c2, pad=.0 if i < 2 else .6, pno=.0 if i < 4 else .8)
+        hook(4 + i, i, .9)
+        hit(when(4 + i, 0), c, 1.6, .85)
+        if i % 2: hit(when(4 + i, 13), c2 or c, 1.0, .7); hit(when(4 + i, 14), c2 or c, 1.6, .8)
+    crash(b(32), .7)
+    # Bars 10 and 11: shopping. A bell for everything that is bought
+    crash(b(40), .5)
+    for i in (10, 11):
+        c = ("F", "G")[i - 10]
+        drums(i, 0, hats=.8); low(i, c, v=.85); wah(i, c, v=1.2)
+        for s in (0, 8): kick(when(i, s), .8)
+    for at, n in zip((3, 4, 5, 5.5, 6, 6.5, 7), "C5 D5 E5 G5 A5 C6 D6".split()): bell(b(40 + at), n, .9, .2); snare(b(40 + at), .25, False)
+    riser(b(46), b(2) - .02, .6)
+    # Bars 12 and 13: walls, floors ... and, yes
+    crash(b(48), .7); band_in(12, "Am", "D9", pad=.6, pno=.8); hit(b(48), "Am", 2.4); hit(b(50), "D9", 2.4)
+    for s, n in ((0, "A1"), (3, "C2"), (6, "D2"), (8, "D#2"), (10, "E2"), (13, "G2"), (14, "E2")): bass(when(13, s), n, 1.4, .95)
+    for s in range(0, 16, 4): hat(when(13, s), .7); hat(when(13, s + 2), .9, True)
+    snare(when(13, 4), .6); snare(when(13, 12), .8); scratch(when(13, 3), grip("Am"), 1500, 1.4, .2); scratch(when(13, 11), grip("D9"), 1900, 1.4, .2)
+    # Bars 14 and 15: up the ladder while the dirt comes off
+    crash(b(56), .8); band_in(14, "F", "G", pad=.8, pno=.7); band_in(15, "Am", "E7", pad=1.0, pno=.7)
+    for i, n in enumerate("A4 C5 E5 F5 A5 C6 A5 E5 G4 B4 D5 G5 B5 D6 B5 G5 A4 C5 E5 A5 C6 E6 C6 A5 G#4 B4 D5 E5 G#5 B5 D6 E6".split()): lead(b(56) + i * band.STEP, n, .9, .42 + .012 * i)
+    riser(b(60), b(4) - .02, .8); bell(b(62.3), "E6", .8)
+    # Bars 16 to 19: something in the crate
+    hit(b(64), "Am", 1.0, .8); kick(b(64))
+    for bar in (16, 17):
+        for s, n in enumerate("A2 C3 D3 D#3 E3 D#3 D3 C3".split()): pizz(when(bar, s * 2), n, 1.0, -.2); pizz(when(bar, s * 2) + .004, up(n, 12), .5, .3)
+        for s in range(2, 16, 4): hat(when(bar, s), .6)
+        for s in (0, 8): bass(when(bar, s), "A1", 1, .8)
+    for k in (1, 2, 3): bell(b(64 + k), ("E5", "G5", "A5")[k - 1], .6, -.3)
+    strings(b(68), ["D#4", "A4"], b(3.6), .5, 1.2, slide=0); tom(b(71), 70, .8); tom(b(71.5), 62, .9)
+    band_in(18, "D9", gtr=1.1); hook(18, 1, .7); hit(b(72), "D9", 1.2, .8)
+    band_in(19, "F", "G", pad=.6); roll(b(79), 4, .8); riser(b(78), b(2) - .02, .6)
+    for k in range(4): bell(b(76 + k), ("A5", "C6", "D6", "E6")[k], .5, .3)
+    # Bars 20 and 21: a costume on every beat
+    crash(b(80), .8); band_in(20, "Am", "F"); band_in(21, "D9", "E7")
+    for i, (c, n) in enumerate(zip(("Am", "Am", "F", "F", "D9", "D9", "E7", "E7"), "E5 A5 C6 A5 F#5 A5 B5 G#5".split())): hit(b(80 + i), c, 1.7, .95); lead(b(80 + i), n, 3, .8)
+    # Bars 22 and 23: a cactus, a cat, a slice of toast and a jelly
+    for i, c in enumerate(("F", "G")): drums(22 + i, 1); low(22 + i, c); wah(22 + i, c); tinkle(22 + i, c, v=.9); hook(22 + i, 2 + i, .8, whistle)
+    for i in range(4): hit(b(88 + i * 2), ("F", "F", "G", "E7")[i], 1.0, .7)
+    roll(b(95), 4, .9)
+    # Bars 24 to 27: the dance, and then the whole crew
+    crash(b(96)); crash(b(104), .8)
+    for i in range(4):
+        c, c2 = TURN[i]
+        band_in(24 + i, c, c2, pad=1.0, pno=1.0); hook(24 + i, i, 1.0); hit(when(24 + i, 0), c, 1.4, .7)
+        strings(when(24 + i, 0), [up(pads(c, 2)[-1], 0)], b(3.7), .6, .3, slide=-3)
+    hit(when(27, 12), "E7", 1.2, .9); hit(when(27, 14), "E7", 1.6, 1)
+    # Bars 28 to 31: the ship
+    crash(b(112), .5)
+    drums(28, .8, hats=.8); low(28, "Am"); wah(28, "Am", v=1.2)
+    drums(29, .8, hats=.8, share=8); low(29, "D9", share=8); wah(29, "D9", v=1.2, share=8)
+    for k in (1.1, 3.1, 5.1): bell(b(112 + k), ("A5", "C6", "E6")[int(k // 2)], .8, .2)
+    for k, c in enumerate(("F", "G", "A")): hit(b(118 + k), c, 2.6, 1); kick(b(118 + k)); snare(b(118.5 + k), .5); bass(b(118 + k), root(c), 3, 1); strings(b(118 + k), pads(c, 1), b(.95), .7, .05)
+    kick(b(121)); roll(b(121), 4, .8)
+    crash(b(122), .7)
+    for n, s, l in (("E5", 0, 4), ("D5", 4, 1), ("C5", 5, 1), ("A4", 6, 4), ("C5", 11, 1), ("D5", 12, 1), ("E5", 13, 5)): lead(b(122) + s * band.STEP, n, l, .85)
+    for k in range(6): kick(b(122 + k), .9); hat(b(122.5 + k), 1, True); bass(b(122 + k), ("A1", "A2", "F1", "F2", "E1", "E2")[k], 3, .95)
+    for k in (1, 3, 5): snare(b(122 + k), .9)
+    strings(b(122), pads("Am", 1), b(1.9), .8, .1); strings(b(124), pads("F", 1), b(1.9), .8, .1); strings(b(126), pads("E7", 1), b(1.95), .9, .1)
+    riser(b(125), b(3) - .02, .9); roll(b(126), 8, .9)
+    # Bars 32 and 33: everybody at once, a tone higher
+    key = 2
+    crash(b(128), 1.2)
+    band_in(32, "Am", "D9", pad=1.2, pno=1.0); band_in(33, "F", "E7", pad=1.2, pno=1.0); hook(32, 0, 1.0); hook(33, 3, 1.0)
+    for k, c in enumerate(("Am", "Am", "D9", "D9", "F", "F", "E7", "E7")): hit(b(128 + k), c, 1.6 if k % 2 == 0 else .9, .8)
+    for i, n in enumerate("E5 F#5 A5 B5".split()): strings(b(128 + 2 * i), [T_(n), T_(up(n, -12))], b(1.95), .8, .05)
+    riser(b(132), b(4) - .02, 1.0); roll(b(134), 8, 1.0)
+    # Bars 34 and 35: the name of the game
+    at = b(136)
+    kick(at); kick(at + .005, .5); crash(at, 1.3, 4.0); hit(at, "A", 5, 1.1); bass(at, root("A"), 14, 1.1); strings(at, pads("A", 1) + [T_("E5")], b(6.4), 1.2, .03); tinkle(34, "A", v=.9)
+    for n, s, l in (("E5", 4, 1), ("A5", 5, 1), ("C#6", 6, 2), ("B5", 8, 2), ("E6", 11, 7)): lead(at + s * band.STEP, T_(n), l, .9)
+    piano(b(140), [T_(n) for n in ("A3", "E4", "B4", "C#5", "E5")], 12, .7)
+    # Bars 36 and 37: one more thing
+    key = 0
+    for s, n in enumerate("A2 C3 D3 D#3 E3 D#3 D3 C3 A2 C3".split()): pizz(b(144) + s * b(.5), n, .8 + .03 * s, -.2); pizz(b(144) + s * b(.5) + .004, up(n, 12), .4, .3)
+    strings(b(146), ["D#4", "A4", "D#5"], b(3.2), .7, 1.4, slide=0)
+    kick(b(151)); snare(b(151), .6); hit(b(151), "A", 1.2, .9); bass(b(151), "A1", 1.6, 1)
+    save(os.path.join(OUT, "TrailerMusic.wav"), hush=[(b(10.9), b(11.45), .25), (b(149.35), b(150.95), .0)])
+
+# ---------------- The short clips ----------------
+def play(beat, beats, turn, pad=0.0, pno=0.0, gtr=1.0, d=1.0, hats=1.0, bs=1.0, tune=None, tv=.9, first=0, clap=True):
+    """The band from one beat to another, going round the chords in turn."""
+    band.ORIGIN = b(beat)
+    k = 0
+    while beats * 4 > k * 16:
+        share = min(16, int(beats * 4 - k * 16)); c, c2 = turn[k % len(turn)]
+        drums(k, d, clap, hats, share)
+        if bs: low(k, c, c2, bs, share)
+        if gtr: wah(k, c, c2, gtr, share)
+        if pno: tinkle(k, c, c2, pno, share)
+        if pad:
+            strings(when(k, 0), pads(c, 1), BEAT * min(share / 4, 2 if c2 else 4), pad, .05)
+            if c2 and share > 8: strings(when(k, 8), pads(c2, 1), BEAT * (share - 8) / 4, pad, .05)
+        if tune:
+            for n, s, l in HOOK[(k + first) % 4]:
+                if s < share: tune(when(k, s), T_(n), min(l, share - s), tv)
+        k += 1
+    band.ORIGIN = 0.0
+
+def creep(beat, beats, v=1.0, semis=0):
+    """Somebody tiptoes past a crate."""
+    for s in range(int(beats * 2)):
+        n = up("A2 C3 D3 D#3 E3 D#3 D3 C3".split()[s % 8], semis)
+        pizz(b(beat + s / 2), n, v, -.2); pizz(b(beat + s / 2) + .004, up(n, 12), .5 * v, .3)
+
+def sign_off(beat, beats=4, v=1.0):
+    """The name of the game."""
+    at = b(beat)
+    kick(at); kick(at + .005, .5); crash(at, 1.0 * v, b(beats)); hit(at, "A", 4, v); bass(at, root("A"), beats * 4 - 2, v)
+    strings(at, pads("A", 1) + [T_("E5")], b(beats) - .15, v, .03)
+    for n, s, l in (("E5", 3, 1), ("A5", 4, 1), ("C#6", 5, 2), ("B5", 7, 1), ("E6", 8, 5)): lead(at + s * band.STEP, T_(n), l, .8 * v)
+
+def begin(beats):
+    global key
+    key = 0
+    start(b(beats), BEAT)
+
+def finish(name, **how): save(os.path.join(OUT, "Shorts", name + ".wav"), **how)
+
+def hidden_sunset():
+    begin(32)   # The water is what you came for, so the band stays out of its way.
+    play(0, 8, TURN, gtr=.8, d=.55, hats=.5, clap=False)
+    play(8, 8, TURN[2:], gtr=.8, d=.6, hats=.6, pno=.5, tune=whistle, tv=.6, first=2)
+    play(16, 7, TURN, gtr=.8, d=.7, hats=.7, pno=.6, pad=.4, tune=whistle, tv=.7)
+    riser(b(21), b(2) - .02, .5); crash(b(23), .7)
+    play(23, 5, (("F", "G"),), d=.9, pno=.9, pad=1.2)
+    for n, s, l in (("A5", 0, 4), ("G5", 4, 1), ("F5", 5, 1), ("E5", 6, 4), ("G5", 11, 1), ("A5", 12, 1), ("B5", 13, 6)): lead(b(23) + s * band.STEP, n, l, .8)
+    sign_off(28)
+    finish("HiddenSunset", loud=.46)
+
+def hungry_crate():
+    begin(30)
+    creep(0, 6, 1.0); strings(b(3), ["D#4", "A4"], b(2.9), .5, 1.0)
+    creep(6, 3.5, 1.1, 3); tom(b(6), 70, .9); tom(b(8), 62, .9); bass(b(6), "C2", 3, .8); bass(b(8), "D#2", 3, .8)
+    roll(b(9), 4, .8)
+    play(10, 4, (("D9", None),), tune=lead, first=1, tv=.7)
+    for k in range(3): bell(b(11 + k), ("A5", "C6", "E6")[k], .7, .2)
+    crash(b(14), .8); play(14, 8, (("Am", "F"), ("D9", "E7")), pno=.7)
+    for i, (c, n) in enumerate(zip(("Am", "Am", "F", "F", "D9", "D9", "E7", "E7"), "E5 A5 C6 A5 F#5 A5 B5 G#5".split())): hit(b(14 + i), c, 1.7, .95); lead(b(14 + i), n, 3, .8)
+    kick(b(22)); tom(b(22), 60, .8); creep(22, 3.5, 1.0); strings(b(23), ["D#4", "A4", "D#5"], b(2.6), .5, 1.2)
+    sign_off(26)
+    finish("HungryCrate")
+
+def small_gun_big_gun():
+    begin(40)
+    pizz(b(0), "A3", .8); play(0, 6, (("Am", None),), d=0, hats=.5, bs=0, gtr=0, tune=whistle, tv=.8)
+    for k in range(12): pizz(b(k / 2), ("A2", "E3")[k % 2], .7, (-.3, .3)[k % 2])
+    crash(b(6), .5); play(6, 6, (("D9", None), ("D9", None)), d=.8, gtr=1.2)
+    crash(b(12), .7); play(12, 6, (("F", None), ("G", None)), pno=.8, tune=lead, first=2, tv=.7)
+    roll(b(17), 4, .7); crash(b(18), .9); play(18, 6, (("Am", "D9"), ("F", None)), pno=.8, pad=.8)
+    for k in (0, 1.5, 3, 4.5): hit(b(18 + k), ("Am", "Am", "D9", "F")[int(k / 1.5)], 1.4, .9)
+    riser(b(22), b(2) - .02, .8); roll(b(23), 4, .9)
+    crash(b(24), 1.2); play(24, 6, TURN[2:], pno=1.0, pad=1.2, tune=lead, first=2, tv=1.0)
+    for k in range(6): hit(b(24 + k), ("F", "F", "F", "F", "G", "E7")[k], 1.5, .85)
+    kick(b(30)); hit(b(30), "Am", 1.4, .8); play(30.0, 6, (("Am", None), ("D9", None)), d=.7, gtr=1.0, tune=whistle, tv=.7)
+    roll(b(35), 4, .7); sign_off(36)
+    finish("SmallGunBigGun")
+
+def six_janitors():
+    begin(42)
+    creep(0, 4, .9)
+    for k in range(4): kick(b(4 + k), .9); snare(b(4.5 + k), .35, False); bass(b(4 + k), ("A1", "A1", "C2", "E2")[k], 3, .9)
+    roll(b(6), 8, .9); riser(b(6), b(2) - .02, .8)
+    global key
+    crash(b(8)); play(8, 8, (("Am", "D9"), ("F", "E7")), pno=.8, tune=lead, tv=.8)
+    crash(b(16), .8); play(16, 8, (("Am", "D9"), ("F", "E7")), pno=.9, pad=.8, tune=lead, first=2, tv=.9)
+    key = 1; crash(b(24)); play(24, 6, (("Am", "D9"), ("F", None)), pno=1.0, pad=1.1)
+    for i, n in enumerate("A4 C5 E5 F#5 A5 C6 A5 E5 A4 C5 E5 A5 C6 E6 C6 A5 A4 C5 F5 A5 C6 F6 C6 A5".split()): lead(b(24) + i * band.STEP, T_(n), .9, .7)
+    for k in range(0, 6): hit(b(24 + k), ("Am", "Am", "D9", "D9", "F", "E7")[k], 1.0, .6)
+    key = 2; crash(b(30), 1.2)
+    for k, c in enumerate(("F", "G", "A")): hit(b(30 + k), c, 2.4, 1); kick(b(30 + k)); snare(b(30.5 + k), .5); bass(b(30 + k), root(c), 3, 1); strings(b(30 + k), pads(c, 1), b(.95), .9, .05)
+    kick(b(33)); hit(b(33), "A", 1.2, .9)
+    key = 0; creep(34, 3.5, 1.0); strings(b(35), ["D#4", "A4"], b(2.6), .5, 1.0)
+    sign_off(38)
+    finish("SixJanitors")
+
+def birth_month():
+    begin(48)
+    play(0, 4, (("Am", None),), d=.9, gtr=1.2); roll(b(3), 4, .8)
+    for part in range(3):
+        crash(b(4 + part * 12), .8)
+        play(4 + part * 12, 12, (("Am", None), ("D9", None), ("F", "E7")), pno=(0, .8, 1.0)[part], pad=(0, .5, 1.0)[part], tune=(whistle, lead, lead)[part], tv=(.7, .75, .9)[part])
+        for k in range(4): hit(b(4 + part * 12 + k * 3), ("Am", "Am", "D9", "F")[k], 1.3, .8)
+    crash(b(40)); play(40, 4, (("F", "G"),), pno=1.0, pad=1.0, tune=lead, first=3, tv=.9); sign_off(44)
+    finish("BirthMonth")
+
+def rule_number_one():
+    begin(24)
+    for k in range(5): snare(b(k), .5, False); snare(b(k + .5), .25, False); snare(b(k + .75), .25, False)
+    for n, s, l in (("A4", 0, 2), ("A4", 3, 1), ("E5", 4, 3), ("C5", 8, 2), ("E5", 11, 1), ("A5", 12, 6)): whistle(b(0) + s * band.STEP, n, l, .9)
+    creep(5, 8, 1.0); strings(b(8), ["D#4", "A4", "D#5"], b(5), .9, 2.0); riser(b(9), b(4), .5)
+    for k in range(6): tom(b(10 + k / 2), 60 + 4 * k, .4 + .08 * k)
+    kick(b(13)); snare(b(13), .5); tom(b(13), 55, 1)
+    creep(16, 3.5, .9)
+    for n, s, l in (("E5", 0, 3), ("D5", 4, 1), ("C5", 6, 3), ("A4", 10, 4)): whistle(b(16) + s * band.STEP, n, l, .7)
+    sign_off(20)
+    finish("RuleNumberOne", hush=[(b(13.5), b(15.95), 0.0)])
+
+def clean_the_floor():
+    begin(28)
+    for k in range(5): snare(b(k), .5, False); snare(b(k + .5), .25, False); snare(b(k + .75), .25, False)
+    for n, s, l in (("A4", 0, 2), ("A4", 3, 1), ("E5", 4, 3), ("C5", 8, 2), ("E5", 11, 1), ("A5", 12, 6)): whistle(b(0) + s * band.STEP, n, l, .9)
+    crash(b(5), .7); play(5, 6, (("Am", None), ("D9", None)), gtr=1.2, tune=whistle, tv=.7); roll(b(10), 4, .8)
+    crash(b(11)); play(11, 9, (("Am", "D9"), ("F", "G"), ("E7", None)), pno=1.0, pad=1.0, tune=lead, tv=.95)
+    for k in range(8): hit(b(11 + k), ("Am", "Am", "D9", "D9", "F", "F", "G", "G")[k], 1.2, .6)
+    hit(b(20), "Am", 1.0, .9); kick(b(20)); creep(20.5, 3, .9)
+    sign_off(24)
+    finish("CleanTheFloor", hush=[(b(20.3), b(20.48), 0.0)])
+
+TUNES = {"Trailer": trailer, "HiddenSunset": hidden_sunset, "HungryCrate": hungry_crate, "SmallGunBigGun": small_gun_big_gun, "SixJanitors": six_janitors,
+         "BirthMonth": birth_month, "RuleNumberOne": rule_number_one, "CleanTheFloor": clean_the_floor}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or TUNES: TUNES[name]()

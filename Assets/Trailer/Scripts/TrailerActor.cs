@@ -16,7 +16,9 @@ namespace OrbitalJanitors.Trailer
         ParticleSystem[] sprayFx;
         ParticleSystem jetFx;
         AudioSource spraySound, jetSound;
-        float strokeTimer, yaw, pitch;
+        float strokeTimer, shotTimer, yaw, pitch;
+        JanitorPlayer.FxBase[] water;
+        int shownWater = -1;
 
         /// <summary>The janitor prefab with everything to do with networking and playing taken out.</summary>
         public static TrailerActor Make(GameObject prefab, Transform parent, int who)
@@ -32,6 +34,7 @@ namespace OrbitalJanitors.Trailer
             a.torch = p.torch;
             a.sprayFx = p.sprayFx;
             a.jetFx = p.jetFx;
+            a.water = JanitorPlayer.RememberFx(a.sprayFx);
             DestroyImmediate(p.playerCamera.gameObject);
             DestroyImmediate(p);
             DestroyImmediate(go.GetComponent<NetworkObject>());
@@ -97,8 +100,10 @@ namespace OrbitalJanitors.Trailer
             pivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             if (first)
             {
-                rig.Dress(0, JanitorPlayer.Suit(c.suit));
-                strokeTimer = 0f;
+                rig.Dress(c.costume, JanitorPlayer.Suit(c.suit));
+                strokeTimer = shotTimer = 0f;
+                emoting = -1;
+                rig.Emote(-1);
                 gameObject.SetActive(true); // after moving, or the legs would run to catch up
                 foreach (var fx in sprayFx) fx.Clear();
                 jetFx.Clear();
@@ -106,20 +111,50 @@ namespace OrbitalJanitors.Trailer
                 jetSound.Play();
             }
 
-            rig.Carry(!c.gun ? -1 : c.cannon ? Armory.Cannon : Armory.Slinger);
+            if (c.emote != emoting && c.emote >= 0 && t >= c.emoteAfter)
+            {
+                emoting = c.emote;
+                rig.Emote(emoting);
+                again = t + Wardrobe.Emotes[emoting].seconds;
+                if (first && c.emoteAfter < 0f) rig.EmoteFrom(-c.emoteAfter);
+                else if (JuiceDirector.Instance != null) JuiceDirector.Instance.EmoteSound(emoting, at, 0.5f);
+            }
+            else if (emoting >= 0 && t >= again) { rig.Emote(emoting); again = t + Wardrobe.Emotes[emoting].seconds; }
+            rig.Carry(!c.gun || emoting >= 0 ? -1 : c.holding);
+            if (shownWater != c.holding * 2 + (c.alt ? 1 : 0)) JanitorPlayer.ShapeFx(sprayFx, water, shownWater = c.holding * 2 + (c.alt ? 1 : 0));
             rig.pitch = pitch;
+            var mode = c.alt ? Armory.Guns[c.holding].alt : Armory.Guns[c.holding].mode;
+            bool shots = mode == FireMode.Bubble || mode == FireMode.Balloon || mode == FireMode.Barrage;
             rig.spraying = spraying;
             rig.wave = c.wave && t >= c.waveAfter ? 1f : 0f;
             rig.reachAt = World(Vector3.Lerp(c.reach, c.reachTo, Mathf.Clamp01((t - c.pullAt) / 0.24f)));
             rig.reach = c.reachFor <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - c.reachAfter) * 4f)) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((c.reachAfter + c.reachFor - t) * 4f));
             if (first) rig.Snap();
-            foreach (var fx in sprayFx) { var e = fx.emission; e.enabled = spraying; }
+            foreach (var fx in sprayFx) { var e = fx.emission; e.enabled = spraying && !shots; }
             { var e = jetFx.emission; e.enabled = c.jet; }
             torch.enabled = CrewState.Instance != null && !CrewState.Instance.PowerOn;
-            spraySound.volume = Mathf.MoveTowards(spraySound.volume, spraying ? 0.3f * sound : 0f, dt * 3f);
+            spraySound.volume = Mathf.MoveTowards(spraySound.volume, spraying && !shots ? 0.3f * sound : 0f, dt * 3f);
             jetSound.volume = Mathf.MoveTowards(jetSound.volume, c.jet ? 0.4f * sound : 0f, dt * 3f);
 
             if (!spraying) return;
+            if (shots)
+            {
+                if ((shotTimer -= dt) > 0f) return;
+                shotTimer = c.shotEvery;
+                int n = mode == FireMode.Barrage ? 3 : 1;
+                for (int i = 0; i < n; i++)
+                {
+                    var way = Quaternion.AngleAxis((i + 1) / 2 * (i % 2 == 0 ? 11f : -11f), Vector3.up) * dir;
+                    if (!Physics.Raycast(Shoulder(at, yaw), way, out var wall, 16f, JanitorPlayer.SprayMask, QueryTriggerInteraction.Ignore)) continue;
+                    float big = (mode == FireMode.Balloon ? 0.75f : 1.1f) * c.power;
+                    JuiceDirector.Instance.FoamBall(sprayFx[0].transform.position, wall.point, wall.normal, big, mode == FireMode.Balloon ? JanitorPlayer.Suit(c.suit) : (Color?)null, () =>
+                    {
+                        long gone = CleaningJob.Splat(wall.point, big, 1f, out var dirt);
+                        JuiceDirector.Instance.Splash(wall.point, wall.normal, big, gone, dirt);
+                    });
+                }
+                return;
+            }
             strokeTimer -= dt;
             for (int i = 0; i < 8 && strokeTimer <= 0f; i++)
             {
@@ -130,6 +165,9 @@ namespace OrbitalJanitors.Trailer
                 if (JuiceDirector.Instance != null) JuiceDirector.Instance.Splash(hit.point, hit.normal, radius, removed, grime);
             }
         }
+
+        int emoting = -1;
+        float again;
 
         static Vector3 Shoulder(Vector3 at, float yaw) => at + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.125f, 1.13f, 0.08f);
 
