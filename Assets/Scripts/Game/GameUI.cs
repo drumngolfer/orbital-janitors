@@ -57,7 +57,7 @@ namespace OrbitalJanitors
         readonly List<Popup> toasts = new List<Popup>();
         readonly List<JanitorPlayer> players = new List<JanitorPlayer>();
 
-        enum Panel { None, Shop, Ship, Pause, Notebook }
+        enum Panel { None, Shop, Ship, Pause, Notebook, Monster, Emotes }
         Panel panel;
         enum Page { None, Settings, Help, Voice }
         Page page, pageUnder; // open on top of the main menu or the pause menu, or of each other
@@ -86,11 +86,14 @@ namespace OrbitalJanitors
             "- Nearly everything can be cleaned: walls, floors, ceilings, furniture and your own ship. The last specks vanish on their own.\n" +
             "- Everything you finish pays credits. Hold {dirt} to light up whatever is still dirty.\n" +
             "- Press {use} to pick things up, pull levers and use screens.\n" +
-            "- Find the upgrade terminal and wash it. Then you can spend credits on your gear there.\n" +
+            "- Find the upgrade terminal and wash it. It sells guns, and every gun has its own upgrades and an alternative fire you can unlock. Hold {foam} to use the alternative fire, and press {next} to change guns.\n" +
+            "- The more you clean, the higher your cleaning rank. Better parts need a higher rank.\n" +
+            "- Trash is lying about everywhere. Feed it to the box monster on each station for costumes, characters and emotes, or burn it in the incinerator for credits. Press {emote} to show off an emote.\n" +
             "- Every room has one secret. It could be something hidden, a suit upgrade or a small job that needs doing. Press {notebook} for your notebook, which has a hint for each one. Finding every secret on a station gives you a bonus for good.\n" +
-            "- Press {use} at your ship to pay for repairs. A finished ship can fly to the next station.\n" +
+            "- Your ship needs repairs, and every repair needs two missing parts. The ship's screen tells you which rooms they are in. Once you have the parts, press {use} at the ship to pay for the repair. A finished ship can fly to the next station.\n" +
+            "- You can always afford to leave. The terminal keeps enough money back for the ship, and head office pays whatever is missing once a station is 95% clean.\n" +
             "- Press {jump} to jump. Hold it in the air to fly with the jetpack, which refills on the ground.\n" +
-            "- Up to five friends can help: one hosts and the rest join. The money, the missions and every secret you find are shared. Guns and upgrades are not, so everyone takes a gun from the closet and buys their own upgrades. The host's PC saves it all.\n" +
+            "- Up to five friends can help: one hosts and the rest join. The money, the missions and every secret you find are shared. Guns, upgrades and trash are not, so everyone takes a gun from the closet and buys their own upgrades. What you buy from a box monster is yours in every game you play. The host's PC saves it all.\n" +
             "- You can talk to each other. Hold {talk} while you speak, or pick an open microphone under Voice chat in the settings. Names light up over the heads of whoever is speaking.\n" +
             "- PlayStation and Xbox controllers work as soon as you connect them. A Steam Controller works when you start the game from your Steam library.";
 
@@ -173,7 +176,7 @@ namespace OrbitalJanitors
             var me = JanitorPlayer.Local;
             if (!Solo && me != null && s.room != room && s != me.AimSurface) return;
             Controls.Thump(0.15f, 0.5f, 0.09f);
-            popups.Add(new Popup { text = $"+{pay} cr", world = s.Center, born = Time.time });
+            popups.Add(new Popup { text = $"+{pay} cr", world = s.Center, born = Time.time, color = Green });
             AddToast($"{s.DisplayName} - spotless!", Green);
         }
 
@@ -218,11 +221,21 @@ namespace OrbitalJanitors
         static GameUI instance;
         public static void OpenShop() => instance.SetPanel(Panel.Shop);
         public static void OpenShip() => instance.SetPanel(Panel.Ship);
+        public static void OpenMonster() => instance.SetPanel(Panel.Monster);
 
-        /// <summary>Test hook (AutoTest): -1 closes, 0 upgrades, 1 ship, 2 pause, 3 notebook.</summary>
+        /// <summary>The box monster has handed something over. Put it on straight away.</summary>
+        public static void OnSold(Wardrobe.Shelf shelf, int i)
+        {
+            if (shelf != Wardrobe.Shelf.Emote) instance.Wear(shelf, i);
+        }
+
+        /// <summary>Test hooks: which tab the terminal or the box monster shows.</summary>
+        public static void DevTab(int tab) => (instance.shopTab, instance.shelf) = (Mathf.Clamp(tab, 0, Armory.Tabs - 1), (Wardrobe.Shelf)Mathf.Clamp(tab, 0, 2));
+
+        /// <summary>Test hook (AutoTest): -1 closes, 0 upgrades, 1 ship, 2 pause, 3 notebook, 4 box monster, 5 emotes.</summary>
         public static float DevSpeed = 1f;
         public static void DevOpen(int which) =>
-            instance.panel = which < 0 ? Panel.None : which == 0 ? Panel.Shop : which == 1 ? Panel.Ship : which == 2 ? Panel.Pause : Panel.Notebook;
+            instance.panel = which < 0 ? Panel.None : which == 0 ? Panel.Shop : which == 1 ? Panel.Ship : which == 2 ? Panel.Pause : which == 3 ? Panel.Notebook : which == 4 ? Panel.Monster : Panel.Emotes;
 
         /// <summary>Test hook: opens a page on top of the main menu or the pause menu.</summary>
         public static void DevPage(string name)
@@ -257,14 +270,17 @@ namespace OrbitalJanitors
             }
             else if (inGame)
             {
+                FlipTabs();
                 if (Controls.Down(Act.Menu))
                     SetPanel(panel == Panel.None ? Panel.Pause : Panel.None);
                 else if (panel != Panel.None && Controls.Down(Act.Back))
                     SetPanel(Panel.None);
-                else if (Controls.Down(Act.Use) && Time.frameCount != openedFrame && (panel == Panel.Shop || panel == Panel.Ship || panel == Panel.Notebook))
+                else if (Controls.Down(Act.Use) && Time.frameCount != openedFrame && (panel == Panel.Shop || panel == Panel.Ship || panel == Panel.Notebook || panel == Panel.Monster))
                     SetPanel(Panel.None);
                 else if (Controls.Down(Act.Notebook) && (panel == Panel.None || panel == Panel.Notebook))
                     SetPanel(panel == Panel.None ? Panel.Notebook : Panel.None);
+                else if (Controls.Down(Act.Emote) && (panel == Panel.None || panel == Panel.Emotes) && !JanitorPlayer.Local.Emoting)
+                    SetPanel(panel == Panel.None ? Panel.Emotes : Panel.None);
             }
             else
             {
@@ -295,6 +311,8 @@ namespace OrbitalJanitors
                 CountRooms(inGame);
             }
             WatchProgress(inGame);
+            WatchTrash(inGame);
+            if (inGame && panel == Panel.Monster) TryOn();
 
             float dt = Time.deltaTime;
             shownProgress = Mathf.Lerp(shownProgress, stationProgress, 1f - Mathf.Exp(-6f * dt));
@@ -349,6 +367,8 @@ namespace OrbitalJanitors
                 else if (panel == Panel.Ship) DrawShip();
                 else if (panel == Panel.Pause) DrawPause(nm);
                 else if (panel == Panel.Notebook) DrawNotebook();
+                else if (panel == Panel.Monster) DrawMonster();
+                else if (panel == Panel.Emotes) DrawEmotes();
             }
             Ui.DrawKeys(header, small);
             Ui.End();
@@ -376,18 +396,21 @@ namespace OrbitalJanitors
         readonly List<Banner> banners = new List<Banner>();
         List<Missions.Mission> missions = new List<Missions.Mission>();
         float bannerTime;
-        int seenStation = -1, seenFinds, seenMissions, seenKit, seenPaid;
+        int seenStation = -1, seenFinds, seenMissions, seenPaid, seenRank, seenTrash = -1;
+        Locker seenKit;
+        bool trashHinted;
 
         /// <summary>Your own gear, or the ship's.</summary>
-        static bool Owned(StationDef def, int slot, int finds, int kit) =>
-            Kits.IsPersonal(def.gear[slot].gear) ? Kits.Has(kit, def.gear[slot].gear) : Finds.HasGear(finds, slot);
+        static bool Owned(StationDef def, int slot, int finds, in Locker kit) =>
+            Locker.IsPersonal(def.gear[slot].gear) ? kit.Has(def.gear[slot].gear) : Finds.HasGear(finds, slot);
 
         void WatchProgress(bool inGame)
         {
             var crew = CrewState.Instance;
             if (!inGame || crew == null || crew.Station < 0) { seenStation = -1; return; }
-            int finds = crew.FindsHere, kit = CrewState.MyKit, done = 0, paid = 0;
-            if ((kit & Kits.Known) == 0) return; // the host is still looking up what you own
+            int finds = crew.FindsHere, done = 0, paid = 0;
+            var kit = CrewState.MyKit;
+            if (!kit.Known) return; // the host is still looking up what you own
             missions = Missions.For(crew, mine: true);
             var all = Missions.For(crew, mine: false);
             for (int i = 0; i < all.Count; i++) if (all[i].done) paid |= 1 << i;
@@ -397,7 +420,8 @@ namespace OrbitalJanitors
                 var def = CrewData.Stations[crew.Station];
                 for (int i = 0; i < def.gear.Length; i++)
                     if (Owned(def, i, finds, kit) && !Owned(def, i, seenFinds, seenKit))
-                        AddBanner(def.gear[i].gear == Gear.ShipDuck ? "FOR YOUR SHIP" : def.gear[i].gear == Gear.Sudslinger ? "YOU HAVE A GUN" : "NEW ADD-ON", def.gear[i].name, def.gear[i].blurb, Cyan);
+                        AddBanner(def.gear[i].gear == Gear.ShipDuck ? "FOR YOUR SHIP" : def.gear[i].gear == Gear.SquirtGun ? "YOU HAVE A GUN" : "NEW GUN", def.gear[i].name, def.gear[i].blurb, Cyan);
+                if (crew.Rank > seenRank) AddBanner($"CLEANING RANK {crew.Rank}", Armory.RankName(crew.Rank), NewInStock(crew.Rank, kit), Cyan);
                 for (int i = 0; i < def.secrets.Length; i++)
                     if (Finds.Found(finds, crew.Station, i) && !Finds.Found(seenFinds, crew.Station, i))
                         AddBanner($"SECRET {Finds.Count(finds, crew.Station)} OF {def.secrets.Length}", def.secrets[i].name, def.secrets[i].found, Amber);
@@ -413,8 +437,48 @@ namespace OrbitalJanitors
             seenStation = CleaningJob.Station == crew.Station ? crew.Station : -1;
             seenFinds = finds;
             seenKit = kit;
+            seenRank = crew.Rank;
             seenPaid = paid;
             seenMissions = done;
+        }
+
+        /// <summary>What the terminal will sell you from this rank on.</summary>
+        static string NewInStock(int rank, Locker kit)
+        {
+            var names = new List<string>();
+            int more = 0;
+            void Look(int item)
+            {
+                if (!Counter.Find(item, kit, out string name, out _, out int needs, out var no) || no != Counter.No.None || needs != rank) return;
+                if (names.Count < 3) names.Add(name);
+                else more++;
+            }
+            for (int g = 0; g < Armory.Guns.Length; g++) { Look(Counter.Gun(g)); Look(Counter.Alt(g)); }
+            for (int t = 0; t < Armory.Tabs; t++)
+                for (int i = 0; i < Armory.PartsOf(t).Length; i++) Look(Counter.Part(t, i));
+            if (names.Count == 0) return "Keep going. The terminal sells better parts the more you clean.";
+            string list = more > 0 ? string.Join(", ", names) + $" and {more} more" : names.Count == 1 ? names[0] : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+            return $"New at the upgrade terminal: {list}.";
+        }
+
+        /// <summary>Your bin bag got fuller.</summary>
+        void WatchTrash(bool inGame)
+        {
+            var me = JanitorPlayer.Local;
+            if (!inGame || !me.Kit.Known) { seenTrash = -1; return; }
+            int now = me.Trash, more = now - seenTrash;
+            if (seenTrash >= 0 && more > 0)
+            {
+                var cam = me.playerCamera.transform;
+                popups.Add(new Popup { text = $"+{more} trash", world = cam.position + cam.forward * 1.6f + cam.right * 0.25f - Vector3.up * 0.6f, born = Time.time, color = Amber });
+                if (JuiceDirector.Instance != null) JuiceDirector.Instance.Rustle(more);
+                if (!trashHinted && CrewState.Instance != null && CrewState.Instance.Station >= 0)
+                {
+                    trashHinted = true;
+                    AddToast($"{CrewData.Stations[CrewState.Instance.Station].monster.name} trades trash for costumes. The incinerator pays credits for it.", Amber);
+                }
+            }
+            seenTrash = now;
         }
 
         void AddBanner(string over, string name, string text, Color color)
@@ -470,12 +534,36 @@ namespace OrbitalJanitors
         {
             var s = menuSave.stations[menuSave.station];
             CleaningJob.Apply(menuSave.station, menuSave.seed, new HashSet<int>(s.clean));
-            StationRoot.Current.Show(s.power, s.fusesFound, s.fusesIn, s.power ? 4 : 0, s.repairs, s.finds, Finds.Owns(Gear.ShipDuck, menuSave.FindsOf), menuSave.seed, true);
-            if (intro != null) {
-                intro.rookie.Carry(Kits.Has(menuSave.kit, Gear.Sudslinger), Kits.Has(menuSave.kit, Gear.SudsCannon));
-                intro.rookie.SetLook(GameSettings.Look);
+            StationRoot.Current.Show(s.power, s.fusesFound, s.fusesIn, s.power ? 4 : 0, s.repairs, s.parts, s.finds, Finds.Owns(Gear.ShipDuck, menuSave.FindsOf), menuSave.seed, true);
+            StationRoot.Current.ShowTrash(s.trashGone, true);
+            if (intro != null)
+            {
+                var kit = menuSave.locker.Open();
+                int best = -1;
+                for (int g = 0; g < Armory.Guns.Length; g++) if (kit.Owns(g)) best = g;
+                intro.rookie.Carry(best);
+                DressRookie();
             }
             MenuCamera.Place();
+        }
+
+        void DressRookie()
+        {
+            if (intro == null) return;
+            intro.rookie.SetLook(GameSettings.Look);
+            intro.rookie.Dress(GameSettings.Costume, JanitorPlayer.Suit(0));
+        }
+
+        /// <summary>The next one along that you own.</summary>
+        static int NextOwned(Wardrobe.Shelf shelf, int from, int step)
+        {
+            int n = Wardrobe.Count(shelf);
+            for (int i = 1; i <= n; i++)
+            {
+                int at = ((from + step * i) % n + n) % n;
+                if (Wardrobe.Owns(shelf, at)) return at;
+            }
+            return from;
         }
 
         void DrawMenu(NetworkManager nm)
@@ -507,10 +595,20 @@ namespace OrbitalJanitors
             GUILayout.Space(8);
             Ui.Stepper($"Your janitor: {Cast.Names[GameSettings.Look]}", d =>
             {
-                GameSettings.Look = (GameSettings.Look + d + Cast.Names.Length) % Cast.Names.Length;
+                GameSettings.Look = NextOwned(Wardrobe.Shelf.Character, GameSettings.Look, d);
                 GameSettings.Save();
-                if (intro != null) intro.rookie.SetLook(GameSettings.Look);
+                DressRookie();
             }, 28);
+            if (GameSettings.Bought(Wardrobe.Shelf.Costume) != 0)
+            {
+                GUILayout.Space(4);
+                Ui.Stepper($"Costume: {Wardrobe.Costumes[GameSettings.Costume].name}", d =>
+                {
+                    GameSettings.Costume = NextOwned(Wardrobe.Shelf.Costume, GameSettings.Costume, d);
+                    GameSettings.Save();
+                    DressRookie();
+                }, 28);
+            }
             GUILayout.Space(6);
 
             if (started && !confirmErase)
@@ -905,6 +1003,7 @@ namespace OrbitalJanitors
 
             // The boxes in the top left step aside for a panel that would cover them
             float panelWidth = panel == Panel.None ? 0f : panel == Panel.Pause && page == Page.None ? 340f : 700f;
+            if (panel == Panel.Emotes) panelWidth = 300f;
             if (panelWidth == 0f || Ui.W / 2f - panelWidth / 2f > StatusRight) DrawStatus(nm, crew);
 
             if (!Solo && clear) DrawVoices();
@@ -932,7 +1031,7 @@ namespace OrbitalJanitors
                 float age = Time.time - p.born;
                 Vector3 sp = cam.WorldToScreenPoint(p.world + Vector3.up * (0.4f + age * 0.8f)) / Ui.Scale;
                 if (sp.z <= 0f) continue;
-                GUI.color = new Color(Green.r, Green.g, Green.b, Mathf.Clamp01(1.8f - age));
+                GUI.color = new Color(p.color.r, p.color.g, p.color.b, Mathf.Clamp01(1.8f - age));
                 popup.fontSize = 22 + Mathf.RoundToInt(Mathf.Max(0f, 0.3f - age) * 30f);
                 GUI.Label(new Rect(sp.x - 100, Ui.H - sp.y - 15, 200, 30), p.text, popup);
             }
@@ -942,9 +1041,8 @@ namespace OrbitalJanitors
             float kw = 0f;
             if (!Staged) // the trailer does without
             {
-                string keys = KeyLine(true);
-                kw = Glyphs.Line(default, keys, small, false);
-                if (kw > Ui.W - 36f) kw = Glyphs.Line(default, keys = KeyLine(false), small, false);
+                string keys = "";
+                for (int brief = 0; brief < 3 && (brief == 0 || kw > Ui.W - 36f); brief++) kw = Glyphs.Line(default, keys = KeyLine(brief), small, false);
                 Backing(new Rect(6, Ui.H - 30, kw + 18, 24), 0.8f);
                 Glyphs.Line(new Rect(14, Ui.H - (Controls.PadActive ? 29 : 27), kw + 10, 22), keys, small);
             }
@@ -954,11 +1052,7 @@ namespace OrbitalJanitors
             GUI.Label(new Rect(Ui.W / 2f - 100, foot - 58, 200, 20), "JETPACK", center);
             Color fuelColor = me.Fuel01 < 0.25f ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.6f, 0.2f);
             DrawBar(new Rect(Ui.W / 2f - 100, foot - 38, 200, 12), me.Fuel01, fuelColor);
-            if (CrewState.HasCannon && crew.PowerOn)
-            {
-                GUI.Label(new Rect(Ui.W / 2f + 106, foot - 58, 150, 20), me.Foam01 >= 1f ? "SUDS CANNON READY" : "SUDS CANNON", center);
-                DrawBar(new Rect(Ui.W / 2f + 116, foot - 38, 130, 12), me.Foam01, Cyan);
-            }
+            if (clear) DrawGuns(me);
 
             // What the use button does here
             var target = me.Target;
@@ -1037,12 +1131,59 @@ namespace OrbitalJanitors
 
         static bool PushToTalk => !Solo && GameSettings.VoiceMode == VoiceMode.HoldToTalk;
 
-        static string KeyLine(bool full)
+        /// <summary>What a gun does when you pull the trigger, in one word.</summary>
+        static string Verb(FireMode m) => m switch
         {
-            string fly = full ? "jump, hold in the air to fly" : "jump";
-            return Controls.PadActive
-                ? $"{(CrewState.HasGun ? "{spray} spray   " : "")}{(CrewState.HasCannon ? "{foam} foam   " : "")}{{use}} use   {{dirt}} show dirt   {{notebook}} notebook   {{jump}} {fly}   {(PushToTalk ? "{talk} talk   " : "")}{{menu}} menu"
-                : $"WASD move | {(CrewState.HasGun ? "Left click spray | " : "")}{(CrewState.HasCannon ? "Right click foam | " : "")}E use | Q show dirt | Tab notebook | Space {fly} | {(PushToTalk ? "V talk | " : "")}Esc menu";
+            FireMode.Sweep => "sweep", FireMode.Pinpoint => "jet", FireMode.Balloon => "balloon", FireMode.Bubble => "bubble", FireMode.Barrage => "barrage", _ => "spray",
+        };
+
+        /// <summary>brief: 0 says everything, 2 only what you can't do without.</summary>
+        static string KeyLine(int brief)
+        {
+            var kit = CrewState.MyKit;
+            int held = JanitorPlayer.Local != null ? JanitorPlayer.Local.Held : -1, guns = 0;
+            for (int g = 0; g < Armory.Guns.Length; g++) if (kit.Owns(g)) guns++;
+            bool pad = Controls.PadActive;
+            var line = new System.Text.StringBuilder();
+            void Say(string key, string mouse, string what) => line.Append(line.Length == 0 ? "" : pad ? "   " : " | ").Append(pad ? key : mouse).Append(' ').Append(what);
+            if (!pad) Say("", "WASD", "move");
+            if (held >= 0) Say("{spray}", "Left click", Verb(Armory.Guns[held].mode));
+            if (held >= 0 && kit.HasAlt(held)) Say("{foam}", "Right click", Verb(Armory.Guns[held].alt));
+            if (guns > 1) Say("{next}", "Wheel", "change gun");
+            Say("{use}", "E", "use");
+            Say("{dirt}", "Q", "show dirt");
+            Say("{notebook}", "Tab", "notebook");
+            Say("{jump}", "Space", brief == 0 ? "jump, hold in the air to fly" : "jump");
+            if (brief < 2) Say("{emote}", "G", "emotes");
+            if (PushToTalk) Say("{talk}", "V", "talk");
+            Say("{menu}", "Esc", "menu");
+            return line.ToString();
+        }
+
+        /// <summary>Bottom right: the guns you carry, with the one in your hands lit up, and how far the slow ones have loaded.</summary>
+        void DrawGuns(JanitorPlayer me)
+        {
+            var kit = me.Kit;
+            var old = GUI.color;
+            float y = Ui.H - 60f, w = 186f, x = Ui.W - w - 12f;
+            for (int g = Armory.Guns.Length - 1; g >= 0; g--)
+            {
+                if (!kit.Owns(g)) continue;
+                bool held = me.Held == g;
+                var r = new Rect(x, y, w, 24f);
+                Backing(r, held ? 1f : 0.55f);
+                GUI.color = held ? Cyan : new Color(1f, 1f, 1f, 0.6f);
+                if (held) GUI.DrawTexture(new Rect(r.x, r.y, 4f, r.height), Texture2D.whiteTexture);
+                GUI.Label(new Rect(r.x + 12f, r.y + 2f, w - 14f, 20f), Controls.PadActive ? Armory.Guns[g].name : $"{g + 1}  {Armory.Guns[g].name}", small);
+                float k = me.Loaded01(g);
+                if (k < 1f)
+                {
+                    GUI.color = new Color(Amber.r, Amber.g, Amber.b, held ? 1f : 0.6f);
+                    GUI.DrawTexture(new Rect(r.x, r.yMax - 3f, w * k, 3f), Texture2D.whiteTexture);
+                }
+                y -= 27f;
+            }
+            GUI.color = old;
         }
 
         /// <summary>Top left: money, how clean it all is, and what to do next.</summary>
@@ -1050,7 +1191,7 @@ namespace OrbitalJanitors
         {
             var old = GUI.color;
             string roleLine = Solo ? "" : $"{(nm.IsHost ? "Hosting" : "Connected")}, crew of {players.Count}";
-            float h = 128 + (Solo ? 0 : 18);
+            float h = 150 + (Solo ? 0 : 18);
             GUI.Box(new Rect(12, 12, 340, h), GUIContent.none);
             GUI.Label(new Rect(24, 17, 320, 22), CleaningJob.Def.name, label);
             DrawBar(new Rect(24, 42, 316, 18), shownProgress, Cyan);
@@ -1063,7 +1204,19 @@ namespace OrbitalJanitors
             GUI.Label(new Rect(24, 90, 320, 32), $"{(Solo ? "Bank" : "Crew bank")}: {Mathf.FloorToInt(shownBank):N0} cr", big);
             big.fontSize = 20;
             GUI.color = old;
-            if (!Solo) GUI.Label(new Rect(24, 117, 320, 21), roleLine, small);
+            int trash = JanitorPlayer.Local != null ? JanitorPlayer.Local.Trash : 0;
+            if (trash > 0)
+            {
+                GUI.color = Amber;
+                string bag = $"Trash: {trash}";
+                float bw = label.CalcSize(new GUIContent(bag)).x;
+                GUI.Label(new Rect(340 - bw, 94, bw + 4f, 24), bag, label);
+                GUI.color = old;
+            }
+            float into = crew.Rank >= Armory.TopRank ? 1f : crew.Career % Armory.PermillePerRank / (float)Armory.PermillePerRank;
+            GUI.Label(new Rect(24, 118, 316, 20), $"Cleaning rank {crew.Rank}: {Armory.RankName(crew.Rank)}", small);
+            DrawBar(new Rect(24, 139, 316, 5), into, Cyan);
+            if (!Solo) GUI.Label(new Rect(24, 146, 320, 21), roleLine, small);
 
             float y = 12 + h + 6;
             if (missions.Count > 0)
@@ -1158,16 +1311,23 @@ namespace OrbitalJanitors
             for (int s = 0; s < CrewData.Stations.Length; s++)
             {
                 var st = CrewData.Stations[s];
-                for (int i = 0; i < st.gear.Length; i++) if (Owned(st, i, crew.FindsOf(s), CrewState.MyKit)) Owned(st.gear[i].name, "", ref any);
+                for (int i = 0; i < st.gear.Length; i++) if (!Locker.IsPersonal(st.gear[i].gear) && Finds.HasGear(crew.FindsOf(s), i)) Owned(st.gear[i].name, "", ref any);
                 for (int i = 0; i < st.secrets.Length; i++)
                     if (st.secrets[i].kind == SecretKind.SuitUpgrade && Finds.Found(crew.FindsOf(s), s, i))
                         Owned(st.secrets[i].name, st.secrets[i].found.Substring(st.secrets[i].found.IndexOf(':') + 2), ref any);
                 if (Finds.FoundAll(crew.FindsOf(s), s)) Owned(st.buff.name, st.buff.blurb, ref any);
             }
-            string bought = "";
-            for (int i = 0; i < CrewData.Upgrades.Length; i++)
-                if (crew.UpgradeLevel(i) > 0) bought += (bought == "" ? "" : ", ") + $"{CrewData.Upgrades[i].name} {CrewData.LevelName(crew.UpgradeLevel(i))}";
-            if (bought != "") Owned("Upgrades", bought, ref any);
+            var kit = CrewState.MyKit;
+            for (int t = 0; t < Armory.Tabs; t++)
+            {
+                int levels = 0;
+                for (int i = 0; i < Armory.PartsOf(t).Length; i++) levels += kit.Level(t, i);
+                bool gun = t < Armory.Guns.Length;
+                if (gun ? !kit.Owns(t) : levels == 0) continue;
+                string with = gun && kit.HasAlt(t) ? Armory.Guns[t].altName : "";
+                if (levels > 0) with += (with == "" ? "" : " and ") + (levels == 1 ? "1 upgrade" : $"{levels} upgrades");
+                Owned(Armory.TabName(t), with, ref any);
+            }
             if (!any) GUILayout.Label("Nothing yet, apart from a very old spacesuit.", small);
             GUILayout.EndVertical();
             GUILayout.Space(14);
@@ -1199,10 +1359,10 @@ namespace OrbitalJanitors
             GUI.color = Cyan;
             GUILayout.Label(what == "" ? name : name + ":", small);
             GUI.color = Color.white;
-            if (what != "") GUILayout.Label("      " + char.ToUpperInvariant(what[0]) + what.Substring(1), small);
+            if (what != "") GUILayout.Label("      " + Capital(what), small);
         }
 
-        void BeginPanel(string name, CrewState crew, float guess)
+        void BeginPanel(string name, CrewState crew, float guess, bool body = true)
         {
             MouseOverMenu = true;
             Ui.BeginPage(name, 700, guess);
@@ -1214,7 +1374,7 @@ namespace OrbitalJanitors
             GUI.color = Color.white;
             GUILayout.EndHorizontal();
             GUILayout.Space(6);
-            Ui.BeginBody();
+            if (body) Ui.BeginBody();
         }
 
         void EndPanel(string note)
@@ -1231,13 +1391,231 @@ namespace OrbitalJanitors
             Ui.EndPage();
         }
 
+        // ---------- The upgrade terminal ----------
+
+        int shopTab;
+
+        /// <summary>The tabs of a shop, between the two shoulder buttons that flip through them.</summary>
+        void Tabs(string[] names, int at, System.Action<int> set, float height)
+        {
+            if (!Controls.PadActive) { Ui.Pick(names, at, set, height); return; }
+            GUILayout.BeginHorizontal();
+            Glyphs.Line(GUILayoutUtility.GetRect(34f, height, GUILayout.Width(34f)), "{tableft}", small);
+            Ui.Pick(names, at, set, height);
+            GUILayout.Space(4f);
+            Glyphs.Line(GUILayoutUtility.GetRect(34f, height, GUILayout.Width(34f)), "{tabright}", small);
+            GUILayout.EndHorizontal();
+        }
+
+        void FlipTabs()
+        {
+            int step = Controls.Down(Act.TabRight) ? 1 : Controls.Down(Act.TabLeft) ? -1 : 0;
+            if (step == 0) return;
+            if (panel == Panel.Shop)
+            {
+                shopTab = (shopTab + step + Armory.Tabs) % Armory.Tabs;
+                Ui.Want(Armory.TabName(shopTab));
+            }
+            else if (panel == Panel.Monster)
+            {
+                (shelf, trying) = ((Wardrobe.Shelf)(((int)shelf + step + ShelfNames.Length) % ShelfNames.Length), -1);
+                Ui.Want(ShelfNames[(int)shelf]);
+            }
+        }
+
         void DrawShop()
         {
             var crew = CrewState.Instance;
-            if (crew == null) return;
-            BeginPanel("UPGRADE TERMINAL", crew, 450);
-            DrawUpgrades(crew);
-            EndPanel(Solo ? "Upgrades come with you to every station." : "The money is shared, but an upgrade is only for the janitor who buys it.");
+            var me = JanitorPlayer.Local;
+            if (crew == null || crew.Station < 0 || me == null) return;
+            var kit = me.Kit;
+            BeginPanel("UPGRADE TERMINAL", crew, 560, false);
+
+            // The rank, and how far it is to the next one
+            bool top = crew.Rank >= Armory.TopRank;
+            int into = crew.Career % Armory.PermillePerRank;
+            GUILayout.Label($"Cleaning rank {crew.Rank}: {Armory.RankName(crew.Rank)}" + (top ? "" : $"  (clean {(Armory.PermillePerRank - into) / 10f:0.#}% more for rank {crew.Rank + 1})"), small);
+            DrawBar(GUILayoutUtility.GetRect(200, 8), top ? 1f : into / (float)Armory.PermillePerRank, Cyan);
+            GUILayout.Space(8);
+            var tabs = new string[Armory.Tabs];
+            for (int i = 0; i < tabs.Length; i++) tabs[i] = Armory.TabName(i);
+            Tabs(tabs, shopTab, i => shopTab = i, 32);
+            GUILayout.Space(6);
+
+            Ui.BeginBody();
+            int tab = shopTab;
+            bool gun = tab < Armory.Guns.Length, owned = !gun || kit.Owns(tab);
+            if (gun)
+            {
+                var g = Armory.Guns[tab];
+                Row(crew, kit, Counter.Gun(tab), $"<b>{g.name}</b>", owned || g.price > 0 ? g.blurb : $"{g.blurb} {g.found}");
+                Row(crew, kit, Counter.Alt(tab), $"<b>{g.altName}</b>  <color=#8fd8ff>alternative fire</color>", Controls.Words(kit.HasAlt(tab) ? $"Hold {{foam}} to use it. {g.altBlurb}" : g.altBlurb));
+            }
+            if (owned)
+                for (int i = 0; i < Armory.PartsOf(tab).Length; i++)
+                {
+                    var p = Armory.PartsOf(tab)[i];
+                    int level = kit.Level(tab, i);
+                    Row(crew, kit, Counter.Part(tab, i), $"<b>{p.name}</b>  <color=#8fd8ff>[{new string('#', level)}{new string('-', p.levels - level)}]</color>", $"Each level: {p.effect}.");
+                }
+            else
+            {
+                var names = System.Array.ConvertAll(Armory.PartsOf(tab), p => p.name);
+                GUILayout.Label($"This gun has {names.Length} upgrades of its own: {string.Join(", ", names)}.", small);
+            }
+
+            int free = crew.FreeToSpend;
+            string note = Solo ? "Upgrades come with you to every station." : "The money is shared, but an upgrade is only for the janitor who buys it.";
+            if (free < crew.Bank) note = $"You can spend {free:N0} cr for now. The rest is kept safe for ship repairs until you have cleaned more.";
+            EndPanel(note);
+        }
+
+        /// <summary>One thing for sale, with a button that says why not if it isn't.</summary>
+        void Row(CrewState crew, in Locker kit, int item, string name, string blurb)
+        {
+            var no = crew.CanBuy(item, kit, out _, out int price, out int rank);
+            GUILayout.BeginHorizontal(row, GUILayout.MinHeight(50));
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+            GUILayout.Label(name, rich);
+            GUILayout.Label(blurb, small);
+            GUILayout.EndVertical();
+            string text = no switch
+            {
+                Counter.No.Full => item >= 100 ? "Yours" : "Full",
+                Counter.No.NoGun => item >= 100 && item < 200 ? "Not for sale" : "Needs the gun",
+                Counter.No.NoAlt => $"Needs {Armory.Guns[item / Armory.Slots].altName}",
+                Counter.No.Rank => $"Needs rank {rank}",
+                Counter.No.Ship => $"{price:N0} cr (kept for the ship)",
+                _ => $"Buy  {price:N0} cr",
+            };
+            GUI.enabled = no == Counter.No.None;
+            Ui.Button(text, () => crew.RequestBuy(item), 38, 178);
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+        }
+
+        // ---------- The box monster ----------
+
+        static readonly string[] ShelfNames = { "Costumes", "Characters", "Emotes" };
+        Wardrobe.Shelf shelf;
+        Mannequin mirror;
+        int trying = -1;    // the row under the pointer or the highlight
+
+        void DrawMonster()
+        {
+            var crew = CrewState.Instance;
+            var me = JanitorPlayer.Local;
+            if (crew == null || crew.Station < 0 || me == null) return;
+            var monster = CrewData.Stations[crew.Station].monster;
+            MouseOverMenu = true;
+            const float Glass = 206f, Gap = 8f;
+            float width = Mathf.Min(560f, Ui.W - Glass - Gap - 24f), left = (Ui.W - Glass - Gap - width) / 2f;
+
+            // The mirror
+            var glass = new Rect(left, Ui.H / 2f - 175f, Glass, 350f);
+            GUI.Box(glass, GUIContent.none);
+            if (mirror != null && Event.current.type == EventType.Repaint) GUI.DrawTexture(new Rect(glass.x + 6f, glass.y + 6f, glass.width - 12f, 314f), mirror.Picture, ScaleMode.ScaleAndCrop);
+            GUI.Label(new Rect(glass.x, glass.yMax - 27f, glass.width, 22f), trying >= 0 ? Wardrobe.Name(shelf, trying) : Cast.Names[me.Look], center);
+
+            Ui.BeginPage("monster", width, 560, left + Glass + Gap);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(monster.name.ToUpperInvariant(), header);
+            GUILayout.FlexibleSpace();
+            GUI.color = Amber;
+            GUILayout.Label($"Your trash: {me.Trash}", header);
+            GUI.color = Color.white;
+            GUILayout.EndHorizontal();
+            GUILayout.Label(monster.hello, small);
+            GUILayout.Space(4);
+            Tabs(ShelfNames, (int)shelf, i => { shelf = (Wardrobe.Shelf)i; trying = -1; }, 30);
+            GUILayout.Space(4);
+            Ui.BeginBody();
+            int over = -1;
+            for (int i = 0; i < Wardrobe.Count(shelf); i++)
+            {
+                int which = i, price = Wardrobe.Price(shelf, i);
+                bool mine = Wardrobe.Owns(shelf, i);
+                GUILayout.BeginHorizontal(row, GUILayout.MinHeight(44));
+                GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                GUILayout.Label($"<b>{Wardrobe.Name(shelf, i)}</b>", rich);
+                string blurb = shelf == Wardrobe.Shelf.Costume ? Wardrobe.Costumes[i].blurb : shelf == Wardrobe.Shelf.Character ? Cast.Blurb(i) : "";
+                if (blurb != "") GUILayout.Label(blurb, small);
+                GUILayout.EndVertical();
+                bool on = shelf == Wardrobe.Shelf.Costume ? me.Costume == i : shelf == Wardrobe.Shelf.Character && me.Look == i;
+                var twin = shelf == Wardrobe.Shelf.Character ? players.Find(p => p != null && p != me && p.Look == which) : null;
+                GUI.enabled = !on && (twin == null || !mine);
+                Ui.Button(on ? "Wearing it" : !mine ? $"{price} trash" : twin != null ? $"Taken by {twin.PlayerName}" : shelf == Wardrobe.Shelf.Emote ? "Show me" : shelf == Wardrobe.Shelf.Costume ? "Put it on" : "Be this one", () =>
+                {
+                    if (!mine)
+                    {
+                        if (me.Trash >= price) crew.RequestFeed(shelf, which);
+                        else Feedback($"{monster.name} wants {price - me.Trash} more {(price - me.Trash == 1 ? "piece" : "pieces")} of trash for that.");
+                    }
+                    else if (shelf != Wardrobe.Shelf.Emote) Wear(shelf, which);
+                    else { SetPanel(Panel.None); me.Emote(which); }
+                }, 34, 150);
+                if (Ui.OnIt) over = i;
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+                if (!Controls.PadActive && Event.current.type == EventType.Repaint && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition)) over = i;
+            }
+            if (Event.current.type == EventType.Repaint) trying = over;
+            EndPanel(Time.unscaledTime - feedbackAt < 4f ? feedback : "What you buy here is yours in every game you play.");
+        }
+
+        string feedback = "";
+        float feedbackAt = -10f;
+        void Feedback(string text)
+        {
+            (feedback, feedbackAt) = (text, Time.unscaledTime);
+            if (JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Blip, 0.5f, 0.6f);
+        }
+
+        /// <summary>Keeps the janitor in the mirror up to date.</summary>
+        void TryOn()
+        {
+            var me = JanitorPlayer.Local;
+            if (mirror == null && intro != null) mirror = Mannequin.Make(intro.rookie);
+            if (mirror == null) return;
+            mirror.Show(shelf == Wardrobe.Shelf.Character && trying >= 0 ? trying : me.Look, shelf == Wardrobe.Shelf.Costume && trying >= 0 ? trying : me.Costume,
+                shelf == Wardrobe.Shelf.Emote ? trying : -1, me.Tint);
+        }
+
+        /// <summary>Changes into something you own, here and in the games after this one.</summary>
+        void Wear(Wardrobe.Shelf from, int i)
+        {
+            var me = JanitorPlayer.Local;
+            if (me == null || CrewState.Instance == null) return;
+            if (from == Wardrobe.Shelf.Character && players.Exists(p => p != null && p != me && p.Look == i)) return; // nobody wants a twin
+            if (from == Wardrobe.Shelf.Character) GameSettings.Look = i;
+            else GameSettings.Costume = i;
+            GameSettings.Save();
+            CrewState.Instance.RequestWear(from == Wardrobe.Shelf.Character ? i : me.Look, from == Wardrobe.Shelf.Costume ? i : me.Costume);
+        }
+
+        /// <summary>A small list to pick an emote from.</summary>
+        void DrawEmotes()
+        {
+            var me = JanitorPlayer.Local;
+            var crew = CrewState.Instance;
+            if (me == null || crew == null || crew.Station < 0) return;
+            MouseOverMenu = true;
+            Ui.BeginPage("emotes", 300, 300);
+            GUILayout.Label("EMOTES", header);
+            GUILayout.Space(4);
+            Ui.BeginBody();
+            int locked = 0;
+            for (int i = 0; i < Wardrobe.Emotes.Length; i++)
+            {
+                if (!Wardrobe.Owns(Wardrobe.Shelf.Emote, i)) { locked++; continue; }
+                int which = i;
+                Ui.Button(Wardrobe.Emotes[i].name, () => { SetPanel(Panel.None); me.Emote(which); }, 32);
+            }
+            if (locked > 0) GUILayout.Label($"{CrewData.Stations[crew.Station].monster.name} sells {locked} more for trash.", small);
+            Ui.EndBody();
+            GUILayout.Space(4);
+            Hints("{select} choose   {back} close");
+            Ui.EndPage();
         }
 
         void DrawShip()
@@ -1245,7 +1623,7 @@ namespace OrbitalJanitors
             var crew = CrewState.Instance;
             if (crew == null || crew.Station < 0) return;
             var def = CrewData.Stations[crew.Station];
-            BeginPanel("THE SHIP: OJ-07", crew, 200 + def.repairs.Length * 66 + CrewData.Stations.Length * 54);
+            BeginPanel("THE SHIP: OJ-07", crew, 230 + def.repairs.Length * 86 + CrewData.Stations.Length * 54);
             for (int i = 0; i < def.repairs.Length; i++)
             {
                 var fix = def.repairs[i];
@@ -1254,15 +1632,32 @@ namespace OrbitalJanitors
                 GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
                 GUILayout.Label($"<b>{fix.name}</b>  {(done ? "<color=#80ff99>FIXED</color>" : "<color=#ff9a80>BROKEN</color>")}", rich);
                 GUILayout.Label(fix.blurb, small);
+                bool parts = crew.HasPartsFor(i);
+                if (!done)
+                    for (int k = i * CrewData.PartsPerRepair; k < (i + 1) * CrewData.PartsPerRepair; k++)
+                    {
+                        bool have = crew.HasPart(k);
+                        string where = StationRoot.Current != null ? StationRoot.Current.PartRoom(k) : "";
+                        GUI.color = have ? Green : Amber;
+                        GUILayout.Label(have ? $"[x] {Capital(crew.PartName(k))}" : $"[  ] {Capital(crew.PartName(k))}. It is somewhere in the {where}.", small);
+                        GUI.color = Color.white;
+                    }
                 GUILayout.EndVertical();
-                GUI.enabled = !done && crew.Bank >= CrewState.Price(fix.cost);
+                int price = crew.RepairPrice(i);
+                GUI.enabled = !done && parts && crew.Bank >= price;
                 int which = i;
-                Ui.Button(done ? "Done" : $"Repair  {CrewState.Price(fix.cost):N0} cr", () => crew.RequestRepair(which), 40, 150);
+                Ui.Button(done ? "Done" : !parts ? "Parts missing" : $"Repair  {price:N0} cr", () => crew.RequestRepair(which), 40, 150);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
 
             GUILayout.Space(8);
+            if (crew.HeadOfficeHelps)
+            {
+                GUI.color = Green;
+                GUILayout.Label("This station is as good as spotless, so head office will pay whatever you are short.", small);
+                GUI.color = Color.white;
+            }
             GUILayout.Label(crew.ShipReady ? "Ready to fly. Where to?" : "Repair everything above and the ship can fly.", label);
             for (int i = 0; i < CrewData.Stations.Length; i++)
             {
@@ -1280,30 +1675,7 @@ namespace OrbitalJanitors
             EndPanel("What you have finished cleaning stays clean, so you can come back later.");
         }
 
-        void DrawUpgrades(CrewState crew)
-        {
-            for (int i = 0; i < CrewData.Upgrades.Length; i++)
-            {
-                var u = CrewData.Upgrades[i];
-                int level = crew.UpgradeLevel(i);
-                bool maxed = level >= u.MaxLevel;
-                int cost = maxed ? 0 : CrewState.Price(u.costs[level]);
-
-                GUILayout.BeginHorizontal(row, GUILayout.MinHeight(58));
-                GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
-                string pips = new string('#', level) + new string('-', u.MaxLevel - level);
-                GUILayout.Label($"<b>{u.name}</b>  <color=#8fd8ff>[{pips}]</color>  {(level > 0 ? "Level " + CrewData.LevelName(level) : "")}", rich);
-                GUILayout.Label($"{u.blurb}  Each level: {u.effectPerLevel}.", small);
-                GUILayout.EndVertical();
-
-                GUI.enabled = !maxed && crew.Bank >= cost;
-                string buyText = maxed ? "MAXED" : $"Buy  {cost:N0} cr";
-                int which = i;
-                Ui.Button(buyText, () => crew.RequestBuy(which), 40, 130);
-                GUI.enabled = true;
-                GUILayout.EndHorizontal();
-            }
-        }
+        static string Capital(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
 
         void DrawPause(NetworkManager nm)
         {

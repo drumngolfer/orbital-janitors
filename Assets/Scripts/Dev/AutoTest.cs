@@ -22,7 +22,10 @@ namespace OrbitalJanitors.Dev
     ///   goto fuse|box|breaker|terminal|ship|chart|lock|gear [N]   stand in front of it and look at it
     ///   goto secret N [STEP]   the same, hovering if it's up high
     ///   kit                power on and closet emptied, without walking about
-    ///   foam               fire the Suds Cannon
+    ///   foam               fire the Suds Cannon, or the alternative fire of what's in hand
+    ///   hold N             take gun N in hand (alt 1|0 holds its alternative fire, emote N performs)
+    ///   goto part|trash|monster|incinerator [N]; litter N picks up N piles at once; feed SHELF N; wear LOOK COSTUME
+    ///   gift MONEY PARTS PERMILLE   money, ship parts (a bit each) and how clean Bay 7 has been, for free (host)
     ///   use                press E on whatever we're looking at
     ///   at X Y Z           stand there (station coordinates)
     ///   look X Y Z         look at that point
@@ -33,10 +36,12 @@ namespace OrbitalJanitors.Dev
     ///   clean terminal     wash just the upgrade terminal
     ///   clean NAME         wash the first dirty thing with that name
     ///   wash [NAME]        really clean it (or everything), the way a player would, and time it
+    ///   career [greedy]    wash everything and shop along the way: sensibly, or spending every credit as soon as the shop allows
     ///   speed N            run the clock N times faster
     ///   finish 1|0         wash one thing per frame until told to stop
     ///   buy N / repair N / travel N
     ///   screen shop|ship|pause|notebook|none
+    ///   gallery FOLDER     line-ups of every character, costume, gun and emote, away from the station
     ///   shot FILE          screenshot;  tour FOLDER   picture from every photo spot, plus close-ups in menu mode
     ///   pad ps5|xbox|steam|off   plug in a pretend controller, or pull out the last one
     ///   press south|east|west|north|start|select|l1|r1|up|down|left|right [SECONDS]
@@ -311,11 +316,17 @@ namespace OrbitalJanitors.Dev
                     lastLog = now;
                     var c = CrewState.Instance;
                     string ups = "";
-                    if (c != null) for (int u = 0; u < CrewData.Upgrades.Length; u++) ups += c.UpgradeLevel(u);
+                    if (me != null)
+                        for (int tab = 0; tab < Armory.Tabs; tab++)
+                        {
+                            ups += tab < Armory.Guns.Length ? (tab > 0 ? "/" : "") + (me.Kit.Owns(tab) ? "G" : "-") + (me.Kit.HasAlt(tab) ? "A" : "-") : "/";
+                            for (int slot = 0; slot < Armory.PartsOf(tab).Length; slot++) ups += me.Kit.Level(tab, slot);
+                        }
+                    if (c != null && me != null) ups += $" held={me.Held} trash={me.Trash} look={me.Look} costume={me.Costume} rank={c.Rank} career={c.Career} parts={c.PartsFound} free={c.FreeToSpend}";
                     Log($"t={t:0.0} fps={fps:0} players={FindObjectsByType<JanitorPlayer>().Length} solo={GameUI.Solo} station={CleaningJob.Station} " +
                         $"clean={CleaningJob.Progress() * 100f:0.00}% things={CleaningJob.SurfacesDone}/{CleaningJob.SurfaceCount}" +
                         (c == null ? "" : $" bank={c.Bank} upgrades={ups} fuses={c.FusesFound}/{c.FusesIn} breakers={c.BreakersThrown} power={c.PowerOn} terminal={c.TerminalOnline} repairs={c.Repairs} ready={c.ShipReady} unlocked={c.Unlocked} gun={CrewState.HasGun} secrets={Finds.Count(c.FindsHere, Mathf.Max(0, c.Station))}") +
-                        (me == null ? "" : $" door={PortOpener.Now}{(PortOpener.Trouble == "" ? "" : " (" + PortOpener.Trouble + ")")} voice={(VoiceChat.Sending ? "sending" : "-")} mic={(VoiceChat.MicOn ? "on" : "off")} loud={VoiceChat.Loudness:0} at={me.transform.position:0.0} target={(me.Target != null ? me.Target.kind + " " + me.Target.index : "-")} yaw={me.transform.eulerAngles.y:0} pitch={me.cameraPivot.localEulerAngles.x:0} foam={me.Foam01:0.0} aim={(me.AimSurface != null ? me.AimSurface.DisplayName : "-")}") +
+                        (me == null ? "" : $" door={PortOpener.Now}{(PortOpener.Trouble == "" ? "" : " (" + PortOpener.Trouble + ")")} voice={(VoiceChat.Sending ? "sending" : "-")} mic={(VoiceChat.MicOn ? "on" : "off")} loud={VoiceChat.Loudness:0} at={me.transform.position:0.0} target={(me.Target != null ? me.Target.kind + " " + me.Target.index : "-")} yaw={me.transform.eulerAngles.y:0} pitch={me.cameraPivot.localEulerAngles.x:0} loaded={me.Loaded01(me.Held):0.0} aim={(me.AimSurface != null ? me.AimSurface.DisplayName : "-")}") +
                         (pads.Count == 0 ? "" : $" | {Controls.DevState} choice={Ui.Focused} play={GameUI.GameplayInput} pointer={Cursor.visible} screen={Screen.width}x{Screen.height}{(Screen.fullScreen ? " full" : "")} text={GameSettings.TextSize:0.00} scale={Ui.Scale:0.00}"));
                 }
                 yield return null;
@@ -377,6 +388,19 @@ namespace OrbitalJanitors.Dev
                 case "pad": case "press": case "press2": case "stick": case "trigger": PadCommand(w); break;
                 case "key": InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.F10)); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); break;
                 case "foam": me.DevFoam(); break;
+                case "hold": me.DevHold(n); break;
+                case "alt": me.DevAutoAlt = n != 0; break;
+                case "emote": me.Emote(n); break;
+                case "gift": crew.DevGift(n, (int)F(A(3)), (int)F(A(4))); break;
+                case "litter":
+                    foreach (var t in StationRoot.Current.trash) if (t.isActiveAndEnabled && n-- > 0) crew.RequestUse(Interactable.Kind.Trash, t.index);
+                    break;
+                case "burn": crew.RequestUse(Interactable.Kind.Incinerator, 0); break;
+                case "part": crew.RequestUse(Interactable.Kind.Part, n); break;
+                case "feed": crew.RequestFeed((Wardrobe.Shelf)n, (int)F(A(3))); break;
+                case "wear": crew.RequestWear(n, (int)F(A(3))); break;
+                case "tab": GameUI.DevTab(n); break;
+                case "everywhere": StartCoroutine(Everywhere(me)); break;
                 case "grab": StartCoroutine(Grab(me, n)); break;
                 case "use": me.DevUse(); break;
                 case "at": me.DevTeleport(StationRoot.Current.transform.TransformPoint(new Vector3(F(A(2)), F(A(3)), F(A(4))))); break;
@@ -391,12 +415,13 @@ namespace OrbitalJanitors.Dev
                     else foreach (var s in CleaningJob.Remaining()) if (s.DisplayName.StartsWith(A(2), StringComparison.OrdinalIgnoreCase)) { Wash(me, s); break; }
                     break;
                 case "speed": GameUI.DevSpeed = n; Time.maximumDeltaTime = 0.02f; Application.targetFrameRate = -1; break;
+                case "career": StartCoroutine(ReallyWash(me, "", true, A(2) == "greedy")); break;
                 case "wash": StartCoroutine(ReallyWash(me, string.Join(" ", w, 2, w.Length - 2))); break;
                 case "finish": finishing = n != 0; break;
                 case "buy": crew.RequestBuy(n); break;
                 case "repair": crew.RequestRepair(n); break;
                 case "travel": crew.RequestTravel(n); break;
-                case "screen": GameUI.DevOpen(A(2) == "shop" ? 0 : A(2) == "ship" ? 1 : A(2) == "pause" ? 2 : A(2) == "notebook" ? 3 : -1); break;
+                case "screen": GameUI.DevOpen(A(2) == "shop" ? 0 : A(2) == "ship" ? 1 : A(2) == "pause" ? 2 : A(2) == "notebook" ? 3 : A(2) == "monster" ? 4 : A(2) == "emotes" ? 5 : -1); break;
                 case "voice": GameSettings.VoiceMode = A(2) == "off" ? VoiceMode.Off : A(2) == "open" ? VoiceMode.OpenMic : VoiceMode.HoldToTalk; break;
                 case "talk": VoiceChat.DevTalk = n != 0; break;
                 case "mute": VoiceChat.Mute((ulong)n, F(A(3)) != 0f); break;
@@ -407,6 +432,7 @@ namespace OrbitalJanitors.Dev
                 case "window": Screen.SetResolution((int)F(A(2)), (int)F(A(3)), A(4) == "full" ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed); break;
                 case "shot": ScreenCapture.CaptureScreenshot(A(2)); break;
                 case "tour": tour = A(2); break;
+                case "gallery": StartCoroutine(Gallery(A(2))); break;
                 default: Log("unknown command " + w[1]); break;
             }
         }
@@ -415,7 +441,48 @@ namespace OrbitalJanitors.Dev
         /// The honest way: a tireless janitor who walks to the nearest dirty thing and sprays it until it's done,
         /// moving the aim no faster than a person would. Shows what a job pays per minute and finds things that can't be finished.
         /// </summary>
-        IEnumerator ReallyWash(JanitorPlayer me, string only)
+        /// <summary>Spends the crew's money the way a player might. Says when things became affordable.</summary>
+        void Shop(JanitorPlayer me, bool greedy, float clock)
+        {
+            var crew = CrewState.Instance;
+            string At() => $"minute {clock / 60f:0.0}, {CleaningJob.Progress() * 100f:0}% clean";
+            float done = CleaningJob.Progress();
+            for (int i = 0; i < crew.PartCount; i++) // finds the ship's parts on the way
+                if (!crew.HasPart(i) && done > (i + 1) * 0.1f) crew.RequestUse(Interactable.Kind.Part, i);
+            if (!crew.TerminalOnline) return;
+            for (int guard = 0; guard < 60; guard++)
+            {
+                if (!greedy && done > 0.45f)
+                    for (int i = 0; i < CrewData.Stations[crew.Station].repairs.Length; i++)
+                    {
+                        int had = crew.Repairs;
+                        crew.RequestRepair(i);
+                        if (crew.Repairs != had) Log($"CAREER repaired {i} at {At()}, bank {crew.Bank}");
+                    }
+                int best = -1, bestPrice = 0;
+                bool saving = false;
+                void Look(int item, float worth)
+                {
+                    var no = crew.CanBuy(item, me.Kit, out _, out int price, out _);
+                    if (!greedy && item >= 100 && item < 200 && (no == Counter.No.Money || no == Counter.No.Ship) && price < 700 + crew.Bank) saving = true;
+                    if (no == Counter.No.None && (best < 0 || price * worth < bestPrice)) (best, bestPrice) = (item, Mathf.RoundToInt(price * worth));
+                }
+                for (int g = 1; g <= Armory.Geyser; g++) Look(100 + g, 0.01f);
+                int gun = me.Kit.Owns(Armory.Geyser) ? Armory.Geyser : me.Kit.Owns(Armory.Slinger) ? Armory.Slinger : Armory.Squirt;
+                if (me.Held != gun) me.DevHold(gun);
+                if (best < 0 && saving) break;
+                Look(200 + gun, 0.6f);
+                for (int slot = 0; slot < Armory.PartsOf(gun).Length; slot++) Look(gun * Armory.Slots + slot, 1f);
+                if (greedy) for (int tab = 0; tab < Armory.Tabs; tab++) for (int slot = 0; slot < Armory.PartsOf(tab).Length; slot++) Look(tab * Armory.Slots + slot, 2f);
+                if (greedy) for (int g = 0; g < Armory.Guns.Length; g++) Look(200 + g, 2f);
+                if (best < 0) break;
+                crew.CanBuy(best, me.Kit, out string name, out int cost, out _);
+                crew.RequestBuy(best);
+                Log($"CAREER bought {name} for {cost} at {At()}, bank {crew.Bank}, free {crew.FreeToSpend}");
+            }
+        }
+
+        IEnumerator ReallyWash(JanitorPlayer me, string only, bool shop = false, bool greedy = false)
         {
             const float AimSpeed = 70f, WalkSpeed = 4f; // degrees and metres a second
             var spots = new List<(Vector3 at, int pixel)>();
@@ -424,6 +491,7 @@ namespace OrbitalJanitors.Dev
             var tr = StationRoot.Current;
             float clock = 0f, nextReport = 60f;
             int body = 1 << 0 | 1 << JanitorPlayer.BodyOnlyLayer, washed = 0;
+            bool again = false;
             void Tick() { clock += Time.deltaTime; if (clock >= nextReport) { nextReport += 60f; Log($"minute {clock / 60f:0}: {washed} things, station {CleaningJob.Progress() * 100f:0.0}%, bank {CrewState.Instance.Bank}"); } }
 
             while (true)
@@ -436,7 +504,13 @@ namespace OrbitalJanitors.Dev
                     float far = Mathf.Sqrt(d.Bounds.SqrDistance(me.transform.position)) + (d.room == tr.RoomAt(me.transform.position + Vector3.up) ? 0f : 8f);
                     if (far < best) { best = far; s = d; }
                 }
-                if (s == null) break;
+                if (s == null)
+                {
+                    if (again || givenUp.Count == 0) break;
+                    again = true; // it stands in random places, so what it gave up on gets a second go
+                    givenUp.Clear();
+                    continue;
+                }
                 float t0 = clock;
                 s.DevSpots(spots);
                 int stuck = 0;
@@ -494,9 +568,15 @@ namespace OrbitalJanitors.Dev
                     if (since >= 1.5f) { stuck++; Log($"no progress: {s.DisplayName}, aiming at {me.AimSurface} from {me.playerCamera.transform.position}"); }
                 }
                 me.DevAutoSpray = false;
+                if (shop) Shop(me, greedy, clock);
                 if (s.IsComplete) washed++;
                 else givenUp.Add(s);
                 Log($"{(s.IsComplete ? "washed" : "PROBLEM: could not finish")} {s.DisplayName} in {s.room} ({s.Area:0.0} m2, {s.Clean01 * 100f:0}%) in {clock - t0:0.0} s");
+            }
+            if (shop)
+            {
+                Shop(me, false, clock); // now for the ship
+                Log($"CAREER {(CrewState.Instance.ShipReady ? "the ship can fly" : "PROBLEM: stuck, the ship can't fly")} at minute {clock / 60f:0.0}, bank {CrewState.Instance.Bank}, rank {CrewState.Instance.Rank}, upgrades {me.Kit}");
             }
             Log($"wash finished: {washed} things in {clock / 60f:0.0} minutes, {givenUp.Count} given up, bank {CrewState.Instance.Bank}");
         }
@@ -507,6 +587,33 @@ namespace OrbitalJanitors.Dev
             float far = d.magnitude;
             if (far > me.SprayRange - 0.1f) return false;
             return Physics.Raycast(eye, d / far, out var h, far + 0.3f, JanitorPlayer.SprayMask, QueryTriggerInteraction.Ignore) && Vector3.Distance(h.point, at) < 0.22f;
+        }
+
+        /// <summary>Can somebody standing on the floor reach every ship part's hiding place and every trash pile?</summary>
+        IEnumerator Everywhere(JanitorPlayer me)
+        {
+            var tr = StationRoot.Current;
+            int bad = 0, all = 0;
+            foreach (var it in tr.trash) { all++; if (!FromFloor(me, it.transform.position, it.range)) { bad++; Log($"PROBLEM: trash {it.index} at {tr.transform.InverseTransformPoint(it.transform.position)} in {tr.RoomAt(it.transform.position + Vector3.up * 0.2f)} can't be reached"); } yield return null; }
+            foreach (var spot in tr.partSpots) { all++; if (!FromFloor(me, spot.position + Vector3.up * 0.08f, tr.partItems[0].range)) { bad++; Log($"PROBLEM: hiding place at {tr.transform.InverseTransformPoint(spot.position)} in {tr.RoomAt(spot.position + Vector3.up * 0.2f)} can't be reached"); } yield return null; }
+            foreach (var r in tr.rooms) Log($"litter {r.name}: {Array.FindAll(tr.trash, t => r.bounds.Contains(t.transform.position + Vector3.up * 0.2f)).Length} piles, {Array.FindAll(tr.partSpots, t => r.bounds.Contains(t.position + Vector3.up * 0.2f)).Length} hiding places");
+            Log($"everywhere: {all} things, {bad} out of reach");
+        }
+
+        static bool FromFloor(JanitorPlayer me, Vector3 at, float range)
+        {
+            float floor = StationRoot.Current.transform.position.y;
+            for (float r = 0.5f; r <= range; r += 0.25f)
+            for (int i = 0; i < 24; i++)
+            {
+                var p = at + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * r;
+                p.y = floor + 0.05f;
+                var eye = p + Vector3.up * 1.6f;
+                if (Vector3.Distance(eye, at) > range || StationRoot.Current.RoomAt(p + Vector3.up) == "") continue;
+                if (Physics.CheckCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.4f, 0.36f, ~(1 << JanitorPlayer.SprayOnlyLayer | 1 << 2 | 1 << me.gameObject.layer))) continue;
+                if (!Physics.Linecast(eye, Vector3.MoveTowards(at, eye, 0.35f), JanitorPlayer.SprayMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
         }
 
         static IEnumerator Order(CrewState crew)
@@ -558,7 +665,8 @@ namespace OrbitalJanitors.Dev
         void GoTo(JanitorPlayer me, string what, int index)
         {
             var kind = what == "fuse" ? Interactable.Kind.Fuse : what == "box" ? Interactable.Kind.FuseBox : what == "breaker" ? Interactable.Kind.Breaker : what == "ship" ? Interactable.Kind.Ship
-                : what == "chart" ? Interactable.Kind.Chart : what == "lock" ? Interactable.Kind.Lock : what == "gear" ? Interactable.Kind.Gear : what == "secret" ? Interactable.Kind.Secret : Interactable.Kind.Terminal;
+                : what == "chart" ? Interactable.Kind.Chart : what == "lock" ? Interactable.Kind.Lock : what == "gear" ? Interactable.Kind.Gear : what == "secret" ? Interactable.Kind.Secret
+                : what == "part" ? Interactable.Kind.Part : what == "trash" ? Interactable.Kind.Trash : what == "monster" ? Interactable.Kind.Monster : what == "incinerator" ? Interactable.Kind.Incinerator : Interactable.Kind.Terminal;
             foreach (var it in FindObjectsByType<Interactable>())
             {
                 if (it.kind != kind || it.index != index) continue;
@@ -611,69 +719,88 @@ namespace OrbitalJanitors.Dev
             }
         }
 
-        // Close-ups of each janitor, front and back.
-        static readonly Vector3 Studio = new Vector3(-1.5f, 0f, -1f);
-
-        IEnumerator Portraits(Camera cam)
+        /// <summary>Everybody in a row in front of a plain wall, with everything there is to wear, hold and dance.</summary>
+        IEnumerator Gallery(string folder)
         {
-            MenuCamera.Show(true);
-            var rookie = FindAnyObjectByType<JanitorRig>();
-            foreach (var r in FindObjectsByType<JanitorRig>()) if (r.name == "Rookie") rookie = r;
-            rookie.transform.SetPositionAndRotation(Studio, Quaternion.Euler(0f, 180f, 0f));
-            var menuCam = FindAnyObjectByType<MenuCamera>();
-            menuCam.enabled = false;
-            menuCam.GetComponent<Camera>().enabled = false;
-            for (int i = 0; i < 6; i++)
+            System.IO.Directory.CreateDirectory(folder);
+            var rookie = FindAnyObjectByType<IntroDirector>(FindObjectsInactive.Include).rookie;
+            var root = new GameObject("Gallery").transform;
+            root.position = new Vector3(0f, -600f, 0f);
+            void Lamp(Vector3 at, Color c, float power)
             {
-                rookie.Carry(i != 0 && i != 1, i >= 3);
-                rookie.SetLook(i % 4);
-                rookie.wave = i == 1 ? 1f : 0f;
-                rookie.spraying = i == 2 || i == 3;
-                rookie.pitch = i == 3 ? 55f : 0f;
-                Vector3 from = i == 4 ? new Vector3(0.9f, 1.6f, 2.2f) : i == 5 ? new Vector3(0.1f, 1.62f, -0.95f) : new Vector3(-0.9f, 1.35f, -2.3f);
-                cam.transform.position = Studio + from;
-                cam.transform.LookAt(Studio + Vector3.up * (i == 5 ? 1.58f : 0.98f));
-                cam.fieldOfView = i == 5 ? 42f : 48f;
-                yield return new WaitForSecondsRealtime(1.4f);
-                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(tour, $"janitor{i}.png"));
-                yield return new WaitForSecondsRealtime(0.4f);
+                var l = new GameObject("Lamp").AddComponent<Light>();
+                l.transform.SetParent(root, false);
+                l.transform.localPosition = at;
+                (l.color, l.intensity, l.range, l.renderMode) = (c, power, 16f, LightRenderMode.ForcePixel);
             }
+            Lamp(new Vector3(3f, 4f, 5f), new Color(1f, 0.95f, 0.86f), 2.1f);
+            Lamp(new Vector3(-4f, 2.5f, 4f), new Color(0.7f, 0.85f, 1f), 1.3f);
+            Lamp(new Vector3(0f, 4f, -4f), new Color(1f, 0.8f, 0.6f), 1.6f);
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.SetParent(root, false);
+            floor.transform.localPosition = Vector3.down * 0.05f;
+            floor.transform.localScale = new Vector3(14f, 0.1f, 5f);
+            floor.GetComponent<Renderer>().material.color = new Color(0.2f, 0.32f, 0.38f);
+            var film = new RenderTexture(1920, 760, 24) { antiAliasing = 4 };
+            var eye = new GameObject("Eye").AddComponent<Camera>();
+            eye.transform.SetParent(root, false);
+            (eye.targetTexture, eye.clearFlags, eye.backgroundColor, eye.farClipPlane) = (film, CameraClearFlags.SolidColor, new Color(0.1f, 0.17f, 0.22f), 40f);
+            var cast = new List<JanitorRig>();
+            root.gameObject.SetActive(false);
+            for (int i = 0; i < 6; i++) { var j = Instantiate(rookie, root); j.gameObject.SetActive(true); cast.Add(j); }
+            root.gameObject.SetActive(true);
+            var suits = new[] { new Color(1f, 0.55f, 0.1f), new Color(0.15f, 0.6f, 0.95f), new Color(0.35f, 0.75f, 0.3f), new Color(0.9f, 0.3f, 0.45f), new Color(0.6f, 0.4f, 0.9f), new Color(0.95f, 0.8f, 0.2f) };
 
-            // Everybody's face, from the front and a bit to the side
-            rookie.spraying = false;
-            rookie.pitch = 0f;
-            for (int i = 0; i < Cast.Names.Length * 2; i++)
+            IEnumerator Picture(string name, float gap, Vector3 from, Vector3 at, float fov, float wait, Action<JanitorRig, int> pose, float yaw = 0f)
             {
-                rookie.SetLook(i / 2);
-                cam.transform.position = Studio + (i % 2 == 0 ? new Vector3(-0.02f, 1.66f, -0.95f) : new Vector3(-0.78f, 1.7f, -0.55f));
-                cam.transform.LookAt(Studio + Vector3.up * 1.57f);
-                cam.fieldOfView = 44f;
-                yield return new WaitForSecondsRealtime(0.5f);
-                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(tour, $"face{i / 2}{(i % 2 == 0 ? "a" : "b")}.png"));
-                yield return new WaitForSecondsRealtime(0.3f);
-            }
-
-            // On the move: walking right across the picture, then flying
-            rookie.spraying = false;
-            rookie.pitch = 0f;
-            rookie.SetLook(0);
-            rookie.Carry(false, false);
-            for (int i = 6; i < 9; i++)
-            {
-                rookie.transform.rotation = Quaternion.Euler(0f, i == 7 ? 150f : 90f, 0f);
-                var dir = rookie.transform.forward;
-                float t0 = Time.time, snap = i == 7 ? 1.14f : 1f;
-                bool shot = false;
-                while (Time.time - t0 < 1.3f)
+                for (int i = 0; i < 6; i++)
                 {
-                    float k = Time.time - t0;
-                    rookie.transform.position = Studio + dir * ((k - 1f) * 4.5f) + Vector3.up * (i == 8 ? 1.3f : 0f);
-                    cam.transform.position = rookie.transform.position + new Vector3(0.4f, 1.2f, -2.7f);
-                    cam.transform.LookAt(rookie.transform.position + Vector3.up * 0.95f);
-                    if (!shot && k > snap) { shot = true; ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(tour, $"janitor{i}.png")); }
-                    yield return null;
+                    cast[i].transform.localPosition = new Vector3((2.5f - i) * gap, 0f, 0f);
+                    cast[i].transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                    cast[i].Carry(-1);
+                    cast[i].Emote(-1);
+                    (cast[i].spraying, cast[i].pitch, cast[i].wave) = (false, 0f, 0f);
+                    pose(cast[i], i);
                 }
+                eye.transform.localPosition = from;
+                eye.transform.LookAt(root.TransformPoint(at));
+                eye.fieldOfView = fov;
+                yield return new WaitForSeconds(wait);
+                yield return new WaitForEndOfFrame();
+                var was = RenderTexture.active;
+                RenderTexture.active = film;
+                var t = new Texture2D(film.width, film.height, TextureFormat.RGB24, false);
+                t.ReadPixels(new Rect(0, 0, film.width, film.height), 0, 0);
+                RenderTexture.active = was;
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), t.EncodeToPNG());
+                Destroy(t);
             }
+            for (int k = 0; k < 2; k++)
+            {
+                yield return Picture("faces" + k, 0.72f, new Vector3(0.25f, 1.66f, 3.9f), new Vector3(0f, 1.6f, 0f), 25f, 0.4f, (j, i) => { j.SetLook(k * 6 + i); j.Dress(0, suits[i]); });
+                foreach (float turn in new[] { 0f, 150f })
+                    yield return Picture($"costumes{k}{(turn > 0f ? "-back" : "")}", 1.12f, new Vector3(0.6f, 1.5f, 6.2f), new Vector3(0f, 1.15f, 0f), 25f, 0.4f, (j, i) => { j.SetLook((k * 3 + i) * 5 % 12); j.Dress(Mathf.Min(k * 5 + i, Wardrobe.Costumes.Length - 1), suits[i]); }, turn);
+                yield return Picture("heads" + k, 0.8f, new Vector3(0.9f, 1.95f, 4.1f), new Vector3(0f, 1.62f, 0f), 27f, 0.4f, (j, i) => { j.SetLook(i); j.Dress(Mathf.Min(k * 5 + i, Wardrobe.Costumes.Length - 1), suits[i]); }, 12f);
+                for (int beat = 0; beat < 2; beat++)
+                    yield return Picture($"emotes{k}{beat}", 1.2f, new Vector3(0f, 1.4f, 6.4f), new Vector3(0f, 1.1f, 0f), 26f, beat == 0 ? 0.8f : 1.45f, (j, i) => { j.SetLook(i); j.Dress(0, suits[i]); j.Emote(Mathf.Min(k * 4 + i, Wardrobe.Emotes.Length - 1)); });
+            }
+            yield return Picture("guns", 1.1f, new Vector3(1.2f, 1.5f, 5.4f), new Vector3(0f, 1.1f, 0f), 26f, 2f, (j, i) => { j.SetLook(i); j.Dress(0, suits[i]); j.Carry(i % 4); j.spraying = true; }, 38f);
+            // Just the guns, big, from both sides
+            foreach (float turn in new[] { -90f, 60f })
+                yield return Picture(turn < 0f ? "guns-left" : "guns-right", 1.1f, new Vector3(0f, 1.2f, 3f), new Vector3(0f, 1.12f, 0f), 30f, 0.5f, (j, i) =>
+                {
+                    j.transform.localPosition = Vector3.back * 200f;
+                    if (i >= 4) return;
+                    var g = Instantiate(j.guns[i], root);
+                    g.SetActive(true);
+                    g.transform.localPosition = new Vector3(0.68f - i % 2 * 1.36f, i < 2 ? 1.42f : 0.85f, 0f);
+                    g.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+                    g.transform.localScale = Vector3.one * 1.7f;
+                    Destroy(g, 0.6f);
+                });
+            Destroy(root.gameObject);
+            film.Release();
+            Log("gallery done");
         }
 
         IEnumerator Tour()
@@ -698,7 +825,6 @@ namespace OrbitalJanitors.Dev
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(tour, v.name + ".png"));
                 yield return new WaitForSecondsRealtime(0.4f);
             }
-            if (mode == "menu") yield return Portraits(cam);
             Destroy(go);
             foreach (var ui in uis) ui.enabled = true;
             Log("tour done");

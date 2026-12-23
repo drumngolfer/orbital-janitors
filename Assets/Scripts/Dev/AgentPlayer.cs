@@ -152,7 +152,7 @@ namespace OrbitalJanitors.Dev
 
         int seenFinds = -1, seenStation = -1;
         float nextMinute = 60f;
-        readonly Dictionary<ulong, int> seenKits = new Dictionary<ulong, int>();
+        readonly Dictionary<ulong, Locker> seenKits = new Dictionary<ulong, Locker>();
         readonly HashSet<string> cleanRooms = new HashSet<string>();
 
         void Watch()
@@ -173,12 +173,18 @@ namespace OrbitalJanitors.Dev
             if (!NetworkManager.Singleton.IsServer) return;
             foreach (var p in FindObjectsByType<JanitorPlayer>())
             {
-                seenKits.TryGetValue(p.OwnerClientId, out int had);
-                if (had == p.Kit) continue;
-                for (int u = 0; u < CrewData.Upgrades.Length; u++)
-                    if (Kits.Level(p.Kit, u) > Kits.Level(had, u)) Line($"UPGRADE {p.PlayerName}: {CrewData.Upgrades[u].name} {Kits.Level(p.Kit, u)}");
-                if (Kits.Has(p.Kit, Gear.Sudslinger) && !Kits.Has(had, Gear.Sudslinger)) Line($"GUN {p.PlayerName}");
-                seenKits[p.OwnerClientId] = p.Kit;
+                var now = p.Kit;
+                seenKits.TryGetValue(p.OwnerClientId, out Locker had);
+                if (had.Equals(now)) continue;
+                for (int g = 0; g < Armory.Guns.Length; g++)
+                {
+                    if (now.Owns(g) && !had.Owns(g)) Line($"GUN {p.PlayerName}: {Armory.Guns[g].name}");
+                    if (now.HasAlt(g) && !had.HasAlt(g)) Line($"GUN {p.PlayerName}: {Armory.Guns[g].altName}");
+                }
+                for (int tab = 0; tab < Armory.Tabs; tab++)
+                    for (int slot = 0; slot < Armory.PartsOf(tab).Length; slot++)
+                        if (now.Level(tab, slot) > had.Level(tab, slot)) Line($"UPGRADE {p.PlayerName}: {Armory.PartsOf(tab)[slot].name} {now.Level(tab, slot)}");
+                seenKits[p.OwnerClientId] = now;
             }
             foreach (var r in Here.rooms)
                 if (!cleanRooms.Contains(r.name) && CleaningJob.Surfaces.Any(s => s.room == r.name) && CleaningJob.Remaining(r.name).Count == 0)
@@ -195,7 +201,7 @@ namespace OrbitalJanitors.Dev
 
         IEnumerator Listen()
         {
-            while (me == null || crew == null || !crew.IsSpawned || (me.Kit & Kits.Known) == 0) yield return null;
+            while (me == null || crew == null || !crew.IsSpawned || !me.Kit.Known) yield return null;
             yield return new WaitForSecondsRealtime(1f);
             File.WriteAllText(Mine("ready.txt"), me.PlayerName);
             while (true)
@@ -317,7 +323,9 @@ namespace OrbitalJanitors.Dev
             say.AppendLine("Secrets, one in every room:");
             for (int i = 0; i < list.Length; i++)
                 say.AppendLine(Finds.Found(crew.FindsHere, crew.Station, i) ? $"[x] {list[i].room}: {list[i].name}" : $"[ ] {list[i].room}: {list[i].hint}");
-            say.AppendLine("Your upgrades: " + string.Join(", ", CrewData.Upgrades.Select((u, i) => $"{u.name} {crew.UpgradeLevel(i)}/{u.MaxLevel}")) + $". Gun: {(CrewState.HasGun ? "yes" : "no")}.");
+            say.AppendLine($"Cleaning rank {crew.Rank}: {Armory.RankName(crew.Rank)}. Trash in your bag: {me.Trash}.");
+            say.AppendLine("Your guns: " + (CrewState.HasGun ? string.Join(", ", Armory.Guns.Where((g, i) => me.Kit.Owns(i)).Select(g => g.name)) : "none") + ".");
+            say.AppendLine("Ship parts found: " + string.Join(", ", Enumerable.Range(0, crew.PartCount).Select(i => $"{crew.PartName(i)} ({(crew.HasPart(i) ? "found" : "missing")})")) + ".");
             foreach (var r in Here.rooms)
                 if (CleaningJob.Surfaces.Any(s => s.room == r.name)) say.AppendLine($"{r.name}: {CleaningJob.Progress(r.name) * 100f:0}% clean, {CleaningJob.Remaining(r.name).Count} things still dirty");
         }
@@ -333,7 +341,7 @@ namespace OrbitalJanitors.Dev
             Spot();
         }
 
-        static string What(Interactable i) => i.kind switch
+        string What(Interactable i) => i.kind switch
         {
             Interactable.Kind.Fuse => "a fuse",
             Interactable.Kind.FuseBox => "the generator's fuse box",
@@ -342,6 +350,10 @@ namespace OrbitalJanitors.Dev
             Interactable.Kind.Ship => "the ship",
             Interactable.Kind.Chart => "the start-up chart",
             Interactable.Kind.Lock => "the closet's electric lock",
+            Interactable.Kind.Part => $"a ship part ({crew.PartName(i.index)})",
+            Interactable.Kind.Trash => "some trash",
+            Interactable.Kind.Incinerator => "the incinerator",
+            Interactable.Kind.Monster => "the box monster",
             _ => $"something odd (\"{i.prompt}\")",
         };
 
@@ -351,7 +363,7 @@ namespace OrbitalJanitors.Dev
             foreach (var i in FindObjectsByType<Interactable>())
             {
                 if (spotted.Contains(i)) continue;
-                bool small = i.kind == Interactable.Kind.Fuse || i.kind == Interactable.Kind.Secret;
+                bool small = i.kind == Interactable.Kind.Fuse || i.kind == Interactable.Kind.Secret || i.kind == Interactable.Kind.Part || i.kind == Interactable.Kind.Trash;
                 var d = i.transform.position - Eye;
                 if (d.magnitude > (small ? 3.2f : 12f) || Vector3.Angle(new Vector3(d.x, 0f, d.z), new Vector3(Ahead.x, 0f, Ahead.z)) > 45f) continue;
                 if (Physics.Linecast(Eye, Vector3.MoveTowards(i.transform.position, Eye, 0.35f), out var wall, JanitorPlayer.SprayMask, QueryTriggerInteraction.Ignore)
@@ -733,9 +745,10 @@ namespace OrbitalJanitors.Dev
 
         IEnumerator Buy(string what)
         {
-            int u = Array.FindIndex(CrewData.Upgrades, d => what != "" && d.name.IndexOf(what, StringComparison.OrdinalIgnoreCase) >= 0);
+            var stock = Stock();
+            int u = stock.FindIndex(d => what != "" && d.name.IndexOf(what, StringComparison.OrdinalIgnoreCase) >= 0);
             var it = Thing("upgrade terminal");
-            if (u < 0) { say.AppendLine("Buy what? " + string.Join(", ", CrewData.Upgrades.Select(d => d.name))); yield break; }
+            if (u < 0) { say.AppendLine("Buy what? " + string.Join(", ", stock.Select(d => d.name))); yield break; }
             if (it == null) { say.AppendLine("You haven't found the upgrade terminal yet."); yield break; }
             if (me.Target != it) yield return GoToThing(it);
             if (me.Target != it) yield break;
@@ -743,17 +756,31 @@ namespace OrbitalJanitors.Dev
             if (!usable) { say.AppendLine($"It won't let you: \"{it.Prompt(crew, out _)}\"."); yield break; }
             me.DevUse(); // opens the shop
             yield return Pass(1.5f);
-            var def = CrewData.Upgrades[u];
-            int level = crew.UpgradeLevel(u);
-            if (level >= def.MaxLevel) say.AppendLine($"{def.name} is already at its highest level.");
-            else if (crew.Bank < CrewState.Price(def.costs[level])) say.AppendLine($"{def.name} {level + 1} costs {CrewState.Price(def.costs[level])} cr and the bank has {crew.Bank} cr.");
-            else
+            var no = crew.CanBuy(stock[u].item, me.Kit, out string name, out int price, out int rank);
+            if (no == Counter.No.None)
             {
-                crew.RequestBuy(u);
-                for (float end = clock + 1.5f; clock < end && crew.UpgradeLevel(u) == level;) yield return null;
-                say.AppendLine(crew.UpgradeLevel(u) > level ? $"You bought {def.name} {level + 1}." : $"You pressed buy, but you did not get {def.name}. Somebody else may have spent the money first.");
+                var had = me.Kit;
+                crew.RequestBuy(stock[u].item);
+                for (float end = clock + 1.5f; clock < end && me.Kit.Equals(had);) yield return null;
+                say.AppendLine(me.Kit.Equals(had) ? $"You pressed buy, but you did not get {name}. Somebody else may have spent the money first." : $"You bought {name}.");
             }
-            say.AppendLine("Prices now: " + string.Join(", ", CrewData.Upgrades.Select((d, i) => crew.UpgradeLevel(i) >= d.MaxLevel ? $"{d.name} full" : $"{d.name} {crew.UpgradeLevel(i) + 1} for {CrewState.Price(d.costs[crew.UpgradeLevel(i)])}")));
+            else say.AppendLine(no == Counter.No.Full ? $"You already have all of {name}." : no == Counter.No.NoGun ? $"You need the gun for {name} first." : no == Counter.No.NoAlt ? $"You need the alternative fire for {name} first."
+                : no == Counter.No.Rank ? $"{name} needs cleaning rank {rank} and you are rank {crew.Rank}." : no == Counter.No.Money ? $"{name} costs {price} cr and the bank has {crew.Bank} cr." : $"{name} costs {price} cr, but that money is being kept for the ship.");
+            say.AppendLine("On sale now: " + string.Join(", ", stock.Where(d => crew.CanBuy(d.item, me.Kit, out _, out _, out _) == Counter.No.None).Select(d => { crew.CanBuy(d.item, me.Kit, out string n, out int p, out _); return $"{n} for {p}"; })));
+        }
+
+        /// <summary>Everything the terminal has a line for.</summary>
+        static List<(int item, string name)> Stock()
+        {
+            var all = new List<(int, string)>();
+            for (int g = 0; g < Armory.Guns.Length; g++)
+            {
+                if (Armory.Guns[g].price > 0) all.Add((Counter.Gun(g), Armory.Guns[g].name));
+                all.Add((Counter.Alt(g), Armory.Guns[g].altName));
+            }
+            for (int t = 0; t < Armory.Tabs; t++)
+                for (int s = 0; s < Armory.PartsOf(t).Length; s++) all.Add((Counter.Part(t, s), Armory.PartsOf(t)[s].name));
+            return all;
         }
 
         IEnumerator Repair()
@@ -767,13 +794,14 @@ namespace OrbitalJanitors.Dev
             for (int i = 0; i < list.Length; i++)
             {
                 if ((crew.Repairs & (1 << i)) != 0) continue;
-                if (crew.Bank < CrewState.Price(list[i].cost)) { say.AppendLine($"\"{list[i].name}\" costs {CrewState.Price(list[i].cost)} cr and the bank has {crew.Bank} cr."); yield break; }
+                if (!crew.HasPartsFor(i)) { say.AppendLine($"\"{list[i].name}\" needs {string.Join(" and ", list[i].parts)}. They are lying about somewhere on this station."); continue; }
+                if (crew.Bank < crew.RepairPrice(i)) { say.AppendLine($"\"{list[i].name}\" costs {crew.RepairPrice(i)} cr and the bank has {crew.Bank} cr."); yield break; }
                 crew.RequestRepair(i);
                 yield return Pass(1f);
                 say.AppendLine((crew.Repairs & (1 << i)) != 0 ? $"You paid for \"{list[i].name}\"." : $"You pressed the button for \"{list[i].name}\", but it did not happen.");
                 yield break;
             }
-            say.AppendLine("The ship is already fixed.");
+            if (crew.ShipReady) say.AppendLine("The ship is already fixed.");
         }
 
         // ---------- Washing ----------

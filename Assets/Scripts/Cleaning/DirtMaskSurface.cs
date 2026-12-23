@@ -71,7 +71,7 @@ namespace OrbitalJanitors
         public int RowLength => width;
         public int RowCount => height * depth;
         public byte[] Pixels => pixels;
-        public float Area => volume ? volumeArea : size.x * size.y;
+        public float Area => volume ? volumeArea : size.x > 0f ? size.x * size.y : Mathf.Abs(transform.lossyScale.x * transform.lossyScale.y); // the last for stations nobody has woken up yet
         public float CreditsWhenClean => Area * creditsPerSquareMetre;
         public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
         public Color GrimeColor { get; private set; } = new Color(0.24f, 0.19f, 0.12f);

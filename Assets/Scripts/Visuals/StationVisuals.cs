@@ -14,11 +14,9 @@ namespace OrbitalJanitors
 
         public Transform fan;
         public Transform[] watchers;   // security cameras that follow whoever is watching
-        public Transform[] crateEyes;  // the thing in the DO NOT OPEN crate
 
-        float nextProbe, eyesUntil, eyesOpen;
+        float nextProbe;
         int catchUp;
-        bool eyesAwake = true;
 
         void Awake()
         {
@@ -59,24 +57,6 @@ namespace OrbitalJanitors
             if (watchers != null)
                 foreach (var w in watchers)
                     w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(you - w.position), 35f * dt);
-            if (crateEyes != null && crateEyes.Length > 0)
-            {
-                // Awake for a while, then a blink or a nap. Goes shy if you get too close.
-                if (t > eyesUntil)
-                {
-                    eyesAwake = !eyesAwake;
-                    eyesUntil = t + (eyesAwake ? Random.Range(2f, 6f) : Random.value < 0.75f ? 0.14f : 2.5f);
-                }
-                bool shy = (you - crateEyes[0].position).sqrMagnitude < 1.7f;
-                eyesOpen = Mathf.MoveTowards(eyesOpen, eyesAwake && !shy ? 1f : 0.04f, dt * 9f);
-                foreach (var e in crateEyes)
-                {
-                    e.localScale = new Vector3(1f, eyesOpen, 1f);
-                    var slit = e.GetChild(1);
-                    float side = Mathf.Clamp(e.InverseTransformPoint(you).x * 0.02f, -0.026f, 0.026f);
-                    slit.localPosition = new Vector3(side, slit.localPosition.y, slit.localPosition.z);
-                }
-            }
 
             // One room's reflections at a time: every room after a big change, then just the one you're in.
             if (probes.Length > 0 && t >= nextProbe)

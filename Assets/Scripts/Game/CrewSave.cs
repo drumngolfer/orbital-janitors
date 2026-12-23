@@ -14,6 +14,9 @@ namespace OrbitalJanitors
         public int repairs;                // bit per ship repair
         public int finds;                  // secrets, closet gear and the chart (see Finds)
         public int missions;               // bit per mission that has paid out
+        public int parts;                  // bit per ship part that has been found
+        public long trashGone;             // bit per trash pile that has been picked up
+        public int cleaned;                // the most of it that was ever clean, in thousandths
     }
 
     /// <summary>What a friend owns on this crew, so it's waiting for them next time.</summary>
@@ -21,17 +24,20 @@ namespace OrbitalJanitors
     public class MemberSave
     {
         public string id = "";
-        public int kit;                    // see Kits
+        public int kit;                    // version 4 and older (see OldKit)
+        public LockerSave locker = new LockerSave();
     }
 
     /// <summary>The crew's progress. Lives on the host's PC; whoever hosts brings their crew.</summary>
     [Serializable]
     public class CrewSaveData
     {
-        public int version = 4;
+        public int version = 5;
         public int bank;
-        public int kit;                                             // the host's own upgrades and gear (see Kits)
+        public LockerSave locker = new LockerSave();                // the host's own guns, upgrades and trash
         public MemberSave[] members = new MemberSave[0];            // and everyone else's
+        public int refund;                                          // paid back for the old upgrades; told once
+        public int kit;                                             // version 4 and older, like members[].kit
         public int[] upgrades = new int[0];                         // version 3 and older, when upgrades were shared
         public int seed;                                            // dirt pattern, fuse spots and breaker order
         public int station, unlocked;                               // where you are, furthest you can go
@@ -56,17 +62,54 @@ namespace OrbitalJanitors
                         for (int g = 0; g < CrewData.Stations[i].gear.Length; g++) stations[i].finds |= Finds.GearBit(g);
             if (version < 4) // the host keeps what the whole crew used to share
             {
-                for (int i = 0; upgrades != null && i < upgrades.Length && i < CrewData.Upgrades.Length; i++)
-                    kit = Kits.WithLevel(kit, i, Mathf.Clamp(upgrades[i], 0, CrewData.Upgrades[i].MaxLevel));
+                for (int i = 0; upgrades != null && i < upgrades.Length && i < OldKit.Costs.Length; i++) kit |= Mathf.Clamp(upgrades[i], 0, OldKit.Costs[i].Length) << (i * 3);
                 for (int i = 0; i < stations.Length; i++)
                     for (int g = 0; g < CrewData.Stations[i].gear.Length; g++)
-                        if (Finds.HasGear(stations[i].finds, g) && Kits.IsPersonal(CrewData.Stations[i].gear[g].gear)) kit = Kits.With(kit, CrewData.Stations[i].gear[g].gear);
+                        if (Finds.HasGear(stations[i].finds, g) && Locker.IsPersonal(CrewData.Stations[i].gear[g].gear)) kit |= 1 << (OldKit.GearShift + (int)CrewData.Stations[i].gear[g].gear);
                 upgrades = new int[0];
+            }
+            if (locker == null) locker = new LockerSave();
+            foreach (var m in members) if (m.locker == null) m.locker = new LockerSave();
+            if (version < 5) // guns got trees of their own: everybody keeps their guns, and the old upgrades are paid back
+            {
+                refund = OldKit.Convert(ref kit, locker);
+                foreach (var m in members) refund += OldKit.Convert(ref m.kit, m.locker);
+                bank += refund;
+                foreach (var s in stations) // repairs that are done had their parts
+                    for (int r = 0; r < 8; r++)
+                        if ((s.repairs & (1 << r)) != 0) s.parts |= ((1 << CrewData.PartsPerRepair) - 1) << (r * CrewData.PartsPerRepair);
             }
             unlocked = Mathf.Clamp(unlocked, 0, stations.Length - 1);
             station = Mathf.Clamp(station, 0, unlocked);
             bank = Mathf.Max(0, bank);
-            version = 4;
+            version = 5;
+        }
+    }
+
+    /// <summary>
+    /// Version 4 and older kept what somebody owns in one int: three bits for each of five upgrades, then
+    /// a bit for the Sudslinger and one for the cannon.
+    /// </summary>
+    static class OldKit
+    {
+        public const int GearShift = 20;
+        public static readonly int[][] Costs =
+        {
+            new[] { 120, 260, 450, 700 }, new[] { 100, 220, 400, 650 }, new[] { 80, 180, 320 }, new[] { 90, 200, 350 }, new[] { 70, 160, 300 },
+        };
+
+        /// <summary>Moves the guns to the new locker and returns what the upgrades had cost.</summary>
+        public static int Convert(ref int kit, LockerSave to)
+        {
+            var k = to.Open();
+            int back = 0;
+            if ((kit & (1 << GearShift)) != 0) k = k.WithGun(Armory.Squirt).WithGun(Armory.Slinger);
+            if ((kit & (2 << GearShift)) != 0) k = k.WithGun(Armory.Cannon);
+            for (int i = 0; i < Costs.Length; i++)
+                for (int l = 0; l < Mathf.Min((kit >> (i * 3)) & 7, Costs[i].Length); l++) back += Costs[i][l];
+            to.Put(k);
+            kit = 0;
+            return back;
         }
     }
 

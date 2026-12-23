@@ -5,32 +5,6 @@ using UnityEngine;
 
 namespace OrbitalJanitors
 {
-    /// <summary>The janitors you can be. The faces are built in JanitorArt.cs, in the same order.</summary>
-    public static class Cast
-    {
-        public static readonly string[] Names = { "Gus", "Dot", "Pip", "Moe", "Beep", "Zib", "Nan", "Finn" };
-    }
-
-    /// <summary>
-    /// What one janitor owns, in one int: three bits per upgrade level, then a bit per piece of gear.
-    /// Money and secrets are shared by the crew, but these are your own.
-    /// </summary>
-    public static class Kits
-    {
-        const int GearShift = 20;
-
-        /// <summary>Set once the host has said what somebody owns.</summary>
-        public const int Known = 1 << 30;
-
-        /// <summary>The ship's decorations are everybody's, because the ship is.</summary>
-        public static bool IsPersonal(Gear g) => g != Gear.ShipDuck;
-
-        public static int Level(int kit, int upgrade) => (kit >> (upgrade * 3)) & 7;
-        public static int WithLevel(int kit, int upgrade, int level) => (kit & ~(7 << (upgrade * 3))) | level << (upgrade * 3);
-        public static bool Has(int kit, Gear g) => (kit & (1 << (GearShift + (int)g))) != 0;
-        public static int With(int kit, Gear g) => kit | 1 << (GearShift + (int)g);
-    }
-
     /// <summary>
     /// The host's front door: lets in up to six janitors, remembers who is who, and gives everyone a
     /// place to stand, a suit colour and a face nobody else has.
@@ -43,7 +17,7 @@ namespace OrbitalJanitors
         public static string DevVersion;
         static string Version => DevVersion ?? Application.version;
 
-        class Guest { public string id; public int wants, slot = -1, look; }
+        class Guest { public string id; public int wants, slot = -1, look, costume; }
         static readonly Dictionary<ulong, Guest> guests = new Dictionary<ulong, Guest>();
 
         /// <summary>Call before starting or joining a session.</summary>
@@ -51,7 +25,7 @@ namespace OrbitalJanitors
         {
             nm.NetworkConfig.ConnectionApproval = true;
             nm.ConnectionApprovalCallback = Check;
-            nm.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes($"{GameSettings.Look}|{GameSettings.CrewId}|{Version}");
+            nm.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes($"{GameSettings.Look + GameSettings.Costume * 32}|{GameSettings.CrewId}|{Version}");
         }
 
         static void Check(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
@@ -79,7 +53,8 @@ namespace OrbitalJanitors
             }
 
             var guest = new Guest { id = "?" };
-            if (int.TryParse(card[0], out int look)) (guest.wants, guest.id) = (Mathf.Clamp(look, 0, Cast.Names.Length - 1), card[1]);
+            if (int.TryParse(card[0], out int look) && look >= 0)
+                (guest.wants, guest.costume, guest.id) = (Mathf.Clamp(look % 32, 0, Cast.Names.Length - 1), Mathf.Clamp(look / 32, 0, Wardrobe.Costumes.Length - 1), card[1]);
             // Two copies of the game on one PC would otherwise share one locker.
             string plain = guest.id;
             for (int n = 2; Taken(g => g.id == guest.id); n++) guest.id = $"{plain}#{n}";
@@ -108,16 +83,28 @@ namespace OrbitalJanitors
         /// <summary>Who this is, the same on every visit.</summary>
         public static string IdOf(ulong client) => guests.TryGetValue(client, out var g) ? g.id : "?";
 
-        /// <summary>Where they stand (also their colour) and which face they get: the one they asked for, unless it's taken.</summary>
-        public static (int slot, int look) Seat(ulong client)
+        /// <summary>Where they stand (also their colour), which face they get (the one they asked for, unless it's taken) and what they wear.</summary>
+        public static (int slot, int look, int costume) Seat(ulong client)
         {
             if (!guests.TryGetValue(client, out var g)) guests[client] = g = new Guest { id = "?" };
-            if (g.slot >= 0) return (g.slot, g.look);
+            if (g.slot >= 0) return (g.slot, g.look, g.costume);
             int slot = 0, look = g.wants;
             while (Taken(o => o != g && o.slot == slot)) slot++;
-            for (int i = 0; i < Cast.Names.Length && Taken(o => o != g && o.slot >= 0 && o.look == look); i++) look = (look + 1) % Cast.Names.Length;
+            // Somebody else got here first: one of the faces everybody has.
+            if (Taken(o => o != g && o.slot >= 0 && o.look == look)) look %= Cast.Free;
+            for (int i = 0; i < Cast.Free && Taken(o => o != g && o.slot >= 0 && o.look == look); i++) look = (look + 1) % Cast.Free;
             (g.slot, g.look) = (slot, look);
-            return (slot, look);
+            return (slot, look, g.costume);
+        }
+
+        /// <summary>Somebody changes in the middle of a job. False if a crewmate already has that face.</summary>
+        public static bool Change(ulong client, int look, int costume)
+        {
+            Seat(client);
+            var g = guests[client];
+            if (look < 0 || look >= Cast.Names.Length || costume < 0 || costume >= Wardrobe.Costumes.Length || Taken(o => o != g && o.slot >= 0 && o.look == look)) return false;
+            (g.look, g.costume) = (look, costume);
+            return true;
         }
     }
 }

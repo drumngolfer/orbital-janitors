@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.DualShock;
 namespace OrbitalJanitors
 {
     /// <summary>Everything a player can do, whichever thing they hold in their hands.</summary>
-    public enum Act { Spray, Foam, Use, Jump, Dirt, Notebook, Menu, Select, Back, Erase, Move, Look, Talk }
+    public enum Act { Spray, Foam, Use, Jump, Dirt, Notebook, Menu, Select, Back, Erase, Move, Look, Talk, Next, Previous, Emote, TabLeft, TabRight }
 
     /// <summary>Whose names and symbols the button prompts use.</summary>
     public enum ButtonNames { Auto, Xbox, PlayStation, Steam }
@@ -18,7 +18,7 @@ namespace OrbitalJanitors
     /// The prompts follow whatever was touched last. One controller is listened to at a time, so Steam showing the
     /// same controller twice never presses a button twice.
     ///
-    /// Left stick move, right stick look, right trigger spray, left trigger foam, X / Square use,
+    /// Left stick move, right stick look, right trigger spray, left trigger the gun's other trick, D-pad left and right change guns, D-pad up emotes, X / Square use,
     /// A / Cross or right bumper jump, left bumper show dirt, Y / Triangle talk, View / Create (or the touchpad) notebook, Menu / Options menu.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
@@ -176,6 +176,11 @@ namespace OrbitalJanitors
                 case Act.Select: return pad.buttonSouth.isPressed;
                 case Act.Back: return pad.buttonEast.isPressed;
                 case Act.Talk: return pad.buttonNorth.isPressed;
+                case Act.Next: return pad.dpad.right.isPressed;
+                case Act.Previous: return pad.dpad.left.isPressed;
+                case Act.Emote: return pad.dpad.up.isPressed;
+                case Act.TabLeft: return pad.leftShoulder.isPressed;
+                case Act.TabRight: return pad.rightShoulder.isPressed;
                 default: return false;
             }
         }
@@ -195,8 +200,27 @@ namespace OrbitalJanitors
                 case Act.Dirt: return Input.GetKeyDown(KeyCode.Q);
                 case Act.Notebook: return Input.GetKeyDown(KeyCode.Tab);
                 case Act.Menu: return Input.GetKeyDown(KeyCode.Escape);
+                case Act.Next: return Input.mouseScrollDelta.y < -0.1f && Notch();
+                case Act.Previous: return Input.mouseScrollDelta.y > 0.1f && Notch();
+                case Act.Emote: return Input.GetKeyDown(KeyCode.G);
                 default: return false; // the menu buttons: a mouse just clicks
             }
+        }
+
+        /// <summary>A free-spinning wheel sends dozens of notches at once: that is still only one change of gun.</summary>
+        static bool Notch()
+        {
+            if (Time.unscaledTime < nextNotch) return false;
+            nextNotch = Time.unscaledTime + 0.12f;
+            return true;
+        }
+        static float nextNotch;
+
+        /// <summary>The number key pressed this frame, counting from 0, or -1.</summary>
+        public static int NumberKey()
+        {
+            for (int i = 0; i < 9; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) return i;
+            return -1;
         }
 
         public static bool Held(Act a)
@@ -205,6 +229,7 @@ namespace OrbitalJanitors
             switch (a)
             {
                 case Act.Spray: return Input.GetMouseButton(0);
+                case Act.Foam: return Input.GetMouseButton(1);
                 case Act.Jump: return Input.GetKey(KeyCode.Space);
                 case Act.Dirt: return Input.GetKey(KeyCode.Q);
                 case Act.Talk: return Input.GetKey(KeyCode.V);
@@ -352,6 +377,8 @@ namespace OrbitalJanitors
                     case Act.Move: return "WASD";
                     case Act.Look: return "the mouse";
                     case Act.Talk: return "V";
+                    case Act.Next: case Act.Previous: return "the mouse wheel";
+                    case Act.Emote: return "G";
                     default: return "";
                 }
             var n = Names;
@@ -360,7 +387,8 @@ namespace OrbitalJanitors
             {
                 case Act.Spray: return xbox ? "RT" : "R2";
                 case Act.Foam: return xbox ? "LT" : "L2";
-                case Act.Dirt: return xbox ? "LB" : "L1";
+                case Act.Dirt: case Act.TabLeft: return xbox ? "LB" : "L1";
+                case Act.TabRight: return xbox ? "RB" : "R1";
                 case Act.Use: case Act.Erase: return ps ? "Square" : "X";
                 case Act.Jump: case Act.Select: return ps ? "Cross" : "A";
                 case Act.Back: return ps ? "Circle" : "B";
@@ -368,7 +396,24 @@ namespace OrbitalJanitors
                 case Act.Notebook: return ps ? "Create" : "View";
                 case Act.Menu: return ps ? "Options" : "Menu";
                 case Act.Move: return "the left stick";
+                case Act.Next: return "right on the D-pad";
+                case Act.Previous: return "left on the D-pad";
+                case Act.Emote: return "up on the D-pad";
                 default: return "the right stick";
+            }
+        }
+
+        /// <summary>The same, short enough to print on a button.</summary>
+        public static string Short(Act a)
+        {
+            switch (a)
+            {
+                case Act.Next: return PadActive ? "D-pad right" : "Wheel";
+                case Act.Previous: return PadActive ? "D-pad left" : "Wheel";
+                case Act.Emote: return PadActive ? "D-pad up" : "G";
+                case Act.Move: return PadActive ? "L stick" : "WASD";
+                case Act.Look: return PadActive ? "R stick" : "Mouse";
+                default: return Name(a);
             }
         }
 
@@ -376,6 +421,7 @@ namespace OrbitalJanitors
         {
             { "{spray}", Act.Spray }, { "{foam}", Act.Foam }, { "{use}", Act.Use }, { "{jump}", Act.Jump }, { "{dirt}", Act.Dirt }, { "{notebook}", Act.Notebook },
             { "{menu}", Act.Menu }, { "{select}", Act.Select }, { "{back}", Act.Back }, { "{erase}", Act.Erase }, { "{move}", Act.Move }, { "{look}", Act.Look }, { "{talk}", Act.Talk },
+            { "{next}", Act.Next }, { "{previous}", Act.Previous }, { "{emote}", Act.Emote }, { "{tableft}", Act.TabLeft }, { "{tabright}", Act.TabRight },
         };
         public static bool Token(string s, out Act a) => tokens.TryGetValue(s, out a);
 

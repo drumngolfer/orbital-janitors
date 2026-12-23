@@ -4,14 +4,16 @@
 
 In the year 2974, humanity finally reached the stars. Within a week, the stars needed a wash. That is where you come in.
 
-Orbital Janitors is a silly space cleaning game for one to six players. Turn the power back on, find your water gun, wash
-every wall, floor and ceiling of a filthy space station, and earn enough to fix your ship and fly to the next one.
+Orbital Janitors is a silly space cleaning game for one to six players. Turn the power back on, find your squirt gun, wash
+every wall, floor and ceiling of a filthy space station, work your way up to bigger guns, find the missing parts of your
+ship and fly to the next station. Trash you pick up can be burned for money, or fed to the box monster, who sells hats.
 
 **[Download the demo for Windows](https://github.com/drumngolfer/orbital-janitors/releases/latest)** | [Watch the trailer](https://github.com/drumngolfer/orbital-janitors/releases/latest/download/OrbitalJanitors_Trailer.mp4)
 
 | | |
 |---|---|
 | ![Washing the hangar wall](docs/images/washing.jpg) | ![Talking to your crew](docs/images/crew.jpg) |
+| ![The four guns](docs/images/guns.jpg) | ![Costumes from the box monsters](docs/images/costumes.jpg) |
 
 ## Install it
 
@@ -53,10 +55,13 @@ game and are never recorded. Like the rest of the game's traffic, they aren't en
 |---|---|---|---|
 | Move and look | WASD and mouse | Sticks | Sticks |
 | Spray | Left mouse button | R2 | RT |
+| Alternative fire, once you have bought it | Right mouse button | L2 | LT |
+| Change gun | Mouse wheel | D-pad left and right | D-pad left and right |
 | Use | E | Square | X |
 | Jump, then hold in the air to fly | Space | Cross | A |
 | Show what is still dirty | Q | L1 | LB |
 | Notebook: missions and secrets | Tab | Create | View |
+| Emotes | G | D-pad up | D-pad up |
 | Talk to your crew | V | Triangle | Y |
 | Menu | Esc | Options | Menu |
 

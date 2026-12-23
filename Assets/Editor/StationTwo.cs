@@ -31,6 +31,21 @@ namespace OrbitalJanitors.EditorTools
             FuseSpot(new Vector3(-13.3f, 1.065f, 4.2f), new Vector3(90f, 30f, 0f));   // generator room, on a crate
             FuseSpot(new Vector3(11.3f, 0.062f, 13.4f), new Vector3(90f, 70f, 0f));   // diner, in the corner by the window
 
+            // Thirteen hiding places for the six parts the ship needs
+            HidingSpot(7.9f, 1.3f, -2f, 30f);        // on the pasta crate
+            HidingSpot(8.45f, 0f, -12.4f, 90f);      // dock, by the wall
+            HidingSpot(-8.4f, 0f, -5.2f, -90f);      // dock, near the closet
+            HidingSpot(-5.4f, 0f, 12.55f, 10f);      // behind the bar
+            HidingSpot(11.45f, 0f, 5.75f, 60f);      // diner, between the doors
+            HidingSpot(-0.6f, 0f, 17.4f, 80f);       // kitchen, under the chart
+            HidingSpot(-11.4f, 0f, 22.7f, -40f);     // kitchen, in the far corner
+            HidingSpot(5.8f, 0f, 20.7f, 60f);        // at the back of the cold store
+            HidingSpot(17.55f, 0f, 0.4f, 120f);      // in a cubicle
+            HidingSpot(17.75f, 0f, 8.85f, 130f);     // manager's office, in the corner
+            HidingSpot(-19.7f, 0f, 10.3f, -40f);     // beside the generator
+            HidingSpot(-12.85f, 0f, 10.4f, 40f);     // generator room, in the corner
+            HidingSpot(-9.8f, 0f, -3.7f, 140f);      // in the closet
+
             st.spawn = Pivot("Spawn", stRoot, new Vector3(0f, 0f, -14.4f));
             st.menuView = new StationRoot.View { from = new Vector3(-1.2f, 1.6f, -14.6f), at = new Vector3(0.6f, 1.7f, -7f), fov = 62f };
             st.rookieSpot = Pivot("RookieSpot", stRoot, new Vector3(1.6f, 0f, -12.3f));
@@ -63,6 +78,7 @@ namespace OrbitalJanitors.EditorTools
             Tiles("Dock roof", x0, z0, x1, z1, h, true, Grimy("ceiling", false));
             Solid("UnderFloor", stRoot, new Vector3(0f, -0.11f, -8.3f), new Vector3(18.6f, 0.2f, 16.6f));
             Solid("Lid", stRoot, new Vector3(0f, h + 0.11f, -8.3f), new Vector3(18.6f, 0.2f, 16.6f));
+            Underside(x0, z0, x1, z1);
             Box("Roof", dressing, new Vector3(0f, h + 0.12f, -8.3f), new Vector3(18.3f, 0.2f, 16.3f), mCream, 0.05f);
 
             Ship(new Vector3(0f, 1.17f, -7.6f), 160f, 1);
@@ -96,6 +112,7 @@ namespace OrbitalJanitors.EditorTools
             Crate("Crate_G", "Bun crate", new Vector3(7.2f, 0f, -14.6f), new Vector3(1.4f, 0.95f, 1.4f), "crate_b", 8f);
             Crate("Crate_H", "Pasta crate", new Vector3(7.9f, 0f, -2f), new Vector3(1.6f, 1.3f, 1.6f), "crate_a");
             Crate("Crate_I", "Salad crate", new Vector3(6f, 0f, -1.7f), new Vector3(1.5f, 1.2f, 1.5f), "crate_ctop", 4f);
+            Incinerator(new Vector3(-3.75f, 0f, z1), 0f);
             Drum(new Vector3(-8.4f, 0f, -15.6f), mRedPaint, "drum_goo", new Vector3(1f, 0f, 1f));
             Drum(new Vector3(-7.6f, 0f, -15.7f), mTeal, "drum_soap", new Vector3(0.2f, 0f, 1f));
             Drum(new Vector3(-8.45f, 0f, -14.8f), mYellow, "drum_lemon", new Vector3(1f, 0f, 0.2f));
@@ -130,6 +147,7 @@ namespace OrbitalJanitors.EditorTools
 
             int n = 0;
             foreach (float x in new[] { -10.3f, -7.4f, -4.5f, 4.5f, 7.4f, 10.3f }) Booth(new Vector3(x, 0f, 0f), 180f, n++);
+            MonsterCrate("Staff lunch crate", new Vector3(-11.15f, 0f, 3.9f), -90f, 0.8f, "crate_m"); // StationLitter.cs
             CanteenTable(new Vector3(5f, 0f, 5.6f), 0f, 1);
             CanteenTable(new Vector3(9f, 0f, 7.6f), 90f, 2);
             CanteenTable(new Vector3(-6.4f, 0f, 5f), 0f, 0);

@@ -136,8 +136,10 @@ namespace OrbitalJanitors.EditorTools
             mDuck = Paint("Duck", C(255, 206, 40), 0f, 0.75f);
             mLeaf = Paint("Leaf", C(74, 140, 60), 0f, 0.45f);
             mNoodle = Paint("Noodle", C(244, 208, 120), 0f, 0.6f);
-            Color[] skin = { C(226, 170, 134), C(150, 96, 64), C(238, 194, 160), C(104, 66, 46), C(200, 204, 206), C(126, 186, 84), C(236, 200, 178), C(244, 128, 36) };
-            Color[] hair = { C(120, 74, 44), C(38, 26, 24), C(196, 92, 38), C(150, 144, 140), C(60, 62, 70), C(64, 122, 66), C(196, 186, 214), C(255, 196, 70) };
+            Color[] skin = { C(226, 170, 134), C(150, 96, 64), C(238, 194, 160), C(104, 66, 46), C(200, 204, 206), C(126, 186, 84), C(236, 200, 178), C(244, 128, 36),
+                C(92, 170, 82), C(150, 154, 168), C(232, 184, 110), C(150, 70, 200) };
+            Color[] hair = { C(120, 74, 44), C(38, 26, 24), C(196, 92, 38), C(150, 144, 140), C(60, 62, 70), C(64, 122, 66), C(196, 186, 214), C(255, 196, 70),
+                C(50, 112, 58), C(76, 80, 98), C(150, 88, 42), C(96, 30, 130) };
             mSkin = new Material[skin.Length];
             mNose = new Material[skin.Length];
             mHair = new Material[skin.Length];
@@ -181,6 +183,10 @@ namespace OrbitalJanitors.EditorTools
             mGlass = MakeMaterial("Glass", Shader.Find("OrbitalJanitors/UnlitBlend"));
             mGlass.color = new Color(0.35f, 0.75f, 0.8f, 0.05f);
             mGlass.SetFloat("_Dst", 10f);
+            LoadGunPaint();     // JanitorGuns.cs
+            LoadFacePaint();    // JanitorFaces.cs
+            LoadCostumePaint(); // JanitorCostumes.cs
+            LoadLitterPaint();  // StationLitter.cs
             AssetDatabase.SaveAssets();
         }
 

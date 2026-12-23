@@ -31,7 +31,6 @@ namespace OrbitalJanitors
         public JanitorRig rig;
         public Transform jetpackNozzle;
         public ParticleSystem jetFx;
-        public Renderer[] tintRenderers;
         [Tooltip("Body parts that would block your own view; they still cast shadows.")]
         public Renderer[] hideForOwner;
 
@@ -47,16 +46,8 @@ namespace OrbitalJanitors
         public float fuelMax = 2.5f;
         public float fuelRegen = 0.8f;
 
-        [Header("Sprayer")]
-        public float sprayRange = 7f;
-        public float sprayRadius = 0.4f;
-        [Range(0f, 1f)] public float sprayStrength = 0.45f;
+        [Header("Guns (their numbers are in Armory.cs)")]
         public float sprayInterval = 0.04f;
-
-        [Header("Suds Cannon (right click)")]
-        public float foamCooldown = 5f;
-        public float foamRadius = 1.5f;
-        public float foamRange = 14f;
 
         [Header("Feel")]
         public float baseFov = 75f;
@@ -65,22 +56,37 @@ namespace OrbitalJanitors
 
         public static JanitorPlayer Local { get; private set; }
         public float Fuel01 => FuelMax > 0 ? fuel / FuelMax : 0f;
-        public float Foam01 => Mathf.Clamp01(1f - foamWait / foamCooldown);
+        /// <summary>How far a gun that fires shots has got with loading the next one.</summary>
+        public float Loaded01(int gun) => gun < 0 || waitFor[gun] <= 0f ? 1f : Mathf.Clamp01(1f - wait[gun] / waitFor[gun]);
         /// <summary>The name they typed, or else their janitor's own.</summary>
         public string PlayerName => netName.Value.Length > 0 ? netName.Value.ToString() : Cast.Names[Look];
         public Color Tint => Palette[Slot % Palette.Length];
         public Vector3 HeadTop => rig.head.position + Vector3.up * 0.36f;
 
-        /// <summary>Their own upgrades and gear (see Kits). The host decides.</summary>
-        public int Kit => netKit.Value;
-        public void ServerSetKit(int kit) => netKit.Value = kit;
+        /// <summary>Their own guns and upgrades. The host decides.</summary>
+        public Locker Kit => netKit.Value;
+        public void ServerSetKit(Locker kit) => netKit.Value = kit;
+
+        /// <summary>Pieces in their bin bag. The host counts them.</summary>
+        public int Trash => netTrash.Value;
+        public void ServerSetTrash(int pieces) => netTrash.Value = pieces;
+
+        /// <summary>Which gun is in their hands, or -1.</summary>
+        public int Held => IsOwner ? held : netHeld.Value;
 
         int Slot => netSeat.Value & 7;
-        int Look => (netSeat.Value >> 3) % Cast.Names.Length;
+        public int Look => Mathf.Min((netSeat.Value >> 3) & 31, Cast.Names.Length - 1);
+        public int Costume => Mathf.Min((netSeat.Value >> 8) & 31, Wardrobe.Costumes.Length - 1);
+        public void ServerSeat()
+        {
+            var (slot, look, costume) = CrewDoor.Seat(OwnerClientId);
+            netSeat.Value = slot | look << 3 | costume << 8;
+        }
 
         // Base values above, plus your upgrades and what the crew has found.
         public float FuelMax => fuelMax + CrewState.ExtraFuel;
-        public float SprayRange => sprayRange + CrewState.ExtraRange;
+        public float SprayRange => RangeOf(altFire);
+        float RangeOf(bool alt) => (held < 0 ? Armory.Guns[Armory.Squirt].range : Armory.Of(Kit, held, alt).range) + CrewState.ExtraRange;
         float WalkSpeed => walkSpeed * CrewState.SpeedMult;
 
         /// <summary>The cleanable surface under the crosshair (owner only), or null.</summary>
@@ -97,9 +103,10 @@ namespace OrbitalJanitors
         public const int SprayMask = ~(1 << BodyOnlyLayer | 1 << 2);
 
         // Dev hooks used by the automated test mode (AutoTest.cs). Not used in normal play.
-        [System.NonSerialized] public bool DevAutoSpray, DevJet;
+        [System.NonSerialized] public bool DevAutoSpray, DevAutoAlt, DevJet;
         [System.NonSerialized] public Vector3 DevWalk; // like pushing the stick this far, in this direction
-        public void DevFoam() => FireFoam();
+        public void DevFoam() => Shoot(Kit.Owns(Armory.Cannon) ? Armory.Cannon : held, !Kit.Owns(Armory.Cannon));
+        public void DevHold(int gun) => Swap(gun);
         public void DevAim(float newYaw, float newPitch)
         {
             yaw = newYaw;
@@ -168,28 +175,37 @@ namespace OrbitalJanitors
             0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<float> netPitch = new NetworkVariable<float>(
             0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        readonly NetworkVariable<bool> netSpraying = new NetworkVariable<bool>(
-            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        readonly NetworkVariable<byte> netSpraying = new NetworkVariable<byte>( // 1: the gun, 2: its alternative fire
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<bool> netJetting = new NetworkVariable<bool>(
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<FixedString32Bytes> netName = new NetworkVariable<FixedString32Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        // From the host: slot (place and colour) in 3 bits, then the face. And what they own.
+        readonly NetworkVariable<int> netHeld = new NetworkVariable<int>(
+            -1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        // From the host: slot (place and colour) in 3 bits, then the face in 5 and the costume in 5. And what they own.
         readonly NetworkVariable<int> netSeat = new NetworkVariable<int>();
-        readonly NetworkVariable<int> netKit = new NetworkVariable<int>();
+        readonly NetworkVariable<Locker> netKit = new NetworkVariable<Locker>();
+        readonly NetworkVariable<int> netTrash = new NetworkVariable<int>();
 
         CharacterController controller;
         Vector3 velocity;
         float yaw, pitch, fuel, sprayTimer, showDirt;
         static readonly int ShowDirtId = Shader.PropertyToID("_ShowDirt");
-        bool localSpraying, localJetting;
-        float foamWait, nextNag;
+        bool localSpraying, localJetting, altFire;
+        float nextNag;
+        int held = -1;
+        Locker seenKit;
+        readonly float[] wait = new float[Armory.Guns.Length], waitFor = new float[Armory.Guns.Length]; // seconds until each can fire again
 
         // Feel state
         AudioSource sprayAudio, scrubAudio, jetAudio;
         float scrubLevel, lastStrokeTime = -10f, landDip, recoil;
-        Vector3 pivotBase, gunBase;
+        Vector3 pivotBase, gunBase, cameraBase;
+        Quaternion gunTurn;
+        float dip = 1f; // 1 = the gun is up; lower while changing guns
         RaycastHit aimHit;
         bool aimHasHit;
 
@@ -198,7 +214,9 @@ namespace OrbitalJanitors
             controller = GetComponent<CharacterController>();
             fuel = fuelMax;
             pivotBase = cameraPivot.localPosition;
-            if (sprayerModel != null) gunBase = sprayerModel.localPosition;
+            cameraBase = playerCamera.transform.localPosition;
+            if (sprayerModel != null) (gunBase, gunTurn) = (sprayerModel.localPosition, sprayerModel.localRotation);
+            RememberFx();
 
             Transform sprayAt = sprayFx.Length > 0 ? sprayFx[0].transform : transform;
             sprayAudio = MakeLoop(sprayAt, ProceduralAudio.SprayLoop);
@@ -209,15 +227,9 @@ namespace OrbitalJanitors
         public override void OnNetworkSpawn()
         {
             all.Add(this);
-            if (IsServer)
-            {
-                var (slot, look) = CrewDoor.Seat(OwnerClientId);
-                netSeat.Value = slot | look << 3;
-            }
-            foreach (var r in tintRenderers)
-                if (r != null) r.material.color = Tint;
-
-            rig.SetLook(Look);
+            if (IsServer) ServerSeat();
+            Dress();
+            netSeat.OnValueChanged += OnSeatChanged;
             rig.SetFirstPerson(IsOwner);
 
             if (IsOwner)
@@ -260,6 +272,7 @@ namespace OrbitalJanitors
         public override void OnNetworkDespawn()
         {
             all.Remove(this);
+            netSeat.OnValueChanged -= OnSeatChanged;
             CleaningJob.StationApplied -= GoToSpawn;
             CleaningJob.StationApplied -= ResendMasks;
             if (IsOwner)
@@ -268,6 +281,15 @@ namespace OrbitalJanitors
                 if (Local == this) Local = null;
                 MenuCamera.Show(true);
             }
+        }
+
+        void OnSeatChanged(int was, int now) => Dress();
+
+        /// <summary>Face, clothes and suit colour.</summary>
+        void Dress()
+        {
+            rig.SetLook(Look);
+            rig.Dress(Costume, Tint);
         }
 
         void Update()
@@ -292,6 +314,8 @@ namespace OrbitalJanitors
 
             // GameUI owns the mouse: it's free while a menu or the crew terminal is open.
             bool locked = GameUI.GameplayInput;
+            OwnerEmote(locked);
+            locked &= emoting < 0;
 
             if (locked)
             {
@@ -345,6 +369,7 @@ namespace OrbitalJanitors
 
             // What are we pointing at? (drives the HUD readout and the spray)
             Transform cam = playerCamera.transform;
+            OwnerSwap(locked);
             aimHasHit = Physics.Raycast(cam.position, cam.forward, out aimHit, SprayRange, SprayMask, QueryTriggerInteraction.Ignore);
             AimSurface = aimHasHit ? aimHit.collider.GetComponentInParent<DirtMaskSurface>() : null;
             FarSurface = !aimHasHit && localSpraying && Physics.Raycast(cam.position, cam.forward, out var far, 40f, SprayMask, QueryTriggerInteraction.Ignore)
@@ -352,37 +377,14 @@ namespace OrbitalJanitors
             if (FarSurface != null && FarSurface.IsComplete) FarSurface = null;
 
             // Something to use?
-            Target = Interactable.Find(cam);
+            Target = emoting >= 0 ? null : Interactable.Find(cam);
+            if (emoting >= 0) AimSurface = null;
             var crew = CrewState.Instance;
             if (Target != null && crew != null && locked && Controls.Down(Act.Use)) Use(Target, crew);
             showDirt = Mathf.MoveTowards(showDirt, locked && Controls.Held(Act.Dirt) ? 1f : 0f, dt * 5f);
             Shader.SetGlobalFloat(ShowDirtId, showDirt * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f)));
 
-            bool trigger = (locked && Controls.Held(Act.Spray)) || DevAutoSpray;
-            localSpraying = trigger && CrewState.CanSpray;
-            if (trigger && !localSpraying && Time.time > nextNag)
-            {
-                nextNag = Time.time + 4f;
-                GameUI.Hint(CrewState.HasGun ? "The gun is dry. The water pumps need the station's power." : "You have no water gun yet. It is locked in the janitor's closet.");
-                if (JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Blip, 0.5f, 0.6f);
-            }
-            foamWait = Mathf.Max(0f, foamWait - dt);
-            if (locked && Controls.Down(Act.Foam) && CrewState.HasCannon) FireFoam();
-            if (localSpraying)
-            {
-                sprayTimer -= dt;
-                // A slow PC washes just as fast as a quick one: it does more at once instead.
-                for (int i = 0; i < 4 && sprayTimer <= 0f; i++)
-                {
-                    sprayTimer += sprayInterval;
-                    SprayTick();
-                }
-                sprayTimer = Mathf.Max(sprayTimer, 0f);
-            }
-            else
-            {
-                sprayTimer = 0f;
-            }
+            OwnerFire(locked, dt);
 
             PushState();
         }
@@ -423,42 +425,291 @@ namespace OrbitalJanitors
         bool hiddenNow;
         static readonly System.Collections.Generic.List<JanitorPlayer> all = new System.Collections.Generic.List<JanitorPlayer>();
 
-        void SprayTick()
+        // ---------- Guns ----------
+
+        /// <summary>Puts a gun in your hands. The one you had goes on your back, still loading.</summary>
+        void Swap(int gun)
+        {
+            if (gun == held || !Kit.Owns(gun)) return;
+            held = gun;
+            altFire = false;
+            dip = 0f;
+            if (JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Clunk, 0.35f, 1.7f);
+        }
+
+        void OwnerSwap(bool locked)
+        {
+            var kit = Kit;
+            if (!kit.Equals(seenKit))
+            {
+                // A new gun goes straight into your hands. When you arrive with several, that's the best one.
+                for (int g = 0; g < Armory.Guns.Length; g++) if (kit.Owns(g) && !seenKit.Owns(g) && (seenKit.Known || g != Armory.Cannon || held < 0)) Swap(g);
+                seenKit = kit;
+            }
+            if (!kit.Owns(held)) held = -1;
+            if (!locked || held < 0) return;
+            int key = Controls.NumberKey(), step = Controls.Down(Act.Next) ? 1 : Controls.Down(Act.Previous) ? -1 : 0;
+            if (key >= 0 && key < Armory.Guns.Length) Swap(key);
+            else if (step != 0)
+                for (int i = 1; i < Armory.Guns.Length; i++)
+                {
+                    int g = (held + step * i + Armory.Guns.Length * 2) % Armory.Guns.Length;
+                    if (kit.Owns(g)) { Swap(g); break; }
+                }
+        }
+
+        void OwnerFire(bool locked, float dt)
+        {
+            for (int i = 0; i < wait.Length; i++) wait[i] = Mathf.Max(0f, wait[i] - dt);
+            bool main = (locked && Controls.Held(Act.Spray)) || DevAutoSpray, alt = (locked && Controls.Held(Act.Foam)) || DevAutoAlt;
+            bool pressed = locked && (Controls.Down(Act.Spray) || Controls.Down(Act.Foam));
+            localSpraying = false;
+            if ((main || alt) && !CrewState.CanSpray)
+                Nag(CrewState.HasGun ? "The gun is dry. The water pumps need the station's power." : "You have no water gun yet. It is locked in the janitor's closet.");
+            else if ((main || alt) && held >= 0)
+            {
+                var gun = Armory.Guns[held];
+                if (alt && !Kit.HasAlt(held))
+                {
+                    if (!main) Nag($"The {gun.altName} for this gun is sold at the upgrade terminal.");
+                    alt = false;
+                }
+                altFire = alt;
+                if (main || alt)
+                {
+                    var mode = alt ? gun.alt : gun.mode;
+                    if (mode == FireMode.Stream || mode == FireMode.Sweep || mode == FireMode.Pinpoint) localSpraying = true;
+                    else if (wait[held] <= 0f) Shoot(held, alt);
+                    else if (pressed && JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Blip, 0.25f, 0.8f);
+                }
+            }
+            else altFire = false;
+
+            if (!localSpraying) { sprayTimer = 0f; return; }
+            var specs = Armory.Of(Kit, held, altFire);
+            sprayTimer -= dt;
+            // A slow PC washes just as fast as a quick one: it does more at once instead.
+            for (int i = 0; i < 4 && sprayTimer <= 0f; i++)
+            {
+                sprayTimer += specs.mode == FireMode.Sweep ? sprayInterval * 2f : sprayInterval;
+                if (specs.mode == FireMode.Sweep) SweepTick(specs);
+                else SprayTick(specs);
+            }
+            sprayTimer = Mathf.Max(sprayTimer, 0f);
+        }
+
+        void Nag(string hint)
+        {
+            if (Time.time <= nextNag) return;
+            nextNag = Time.time + 4f;
+            GameUI.Hint(hint);
+            if (JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Blip, 0.5f, 0.6f);
+        }
+
+        static float Toughness => CleaningJob.Def?.toughness ?? 1f;
+
+        void SprayTick(in Armory.Specs s)
         {
             if (!aimHasHit) return;
 
-            // Close up: small, strong spot. Far away: wide, weak spray.
-            // Upgrades make it stronger and wider; tougher grime (later stations) resists.
+            // Close up: small, strong spot. Far away: wide, weak spray. A pinpoint jet stays thin and strong all the way.
+            // Tougher grime (later stations) resists.
             float t = aimHit.distance / SprayRange;
-            float radius = sprayRadius * CrewState.RadiusMult * Mathf.Lerp(0.7f, 1.6f, t);
-            float strength = sprayStrength * CrewState.StrengthMult / (CleaningJob.Def?.toughness ?? 1f) * Mathf.Lerp(1f, 0.35f, t);
+            bool thin = s.mode == FireMode.Pinpoint;
+            float radius = s.radius * (thin ? 1f : Mathf.Lerp(0.7f, 1.6f, t));
+            float strength = Mathf.Min(1f, s.strength / Toughness * (thin ? 1f : Mathf.Lerp(1f, 0.35f, t)));
 
             ApplyStroke(aimHit.point, aimHit.normal, radius, strength);
             SprayStrokeRpc(aimHit.point, aimHit.normal, radius, strength);
         }
 
-        /// <summary>One big ball of foam: slow to reload, washes a patch as wide as a door.</summary>
-        void FireFoam()
+        const int SweepPoints = 5;
+        readonly System.Collections.Generic.List<Vector3> sweep = new System.Collections.Generic.List<Vector3>();
+
+        /// <summary>A row of brushes side by side, never quite in the same places, so it leaves no stripes.</summary>
+        void SweepTick(in Armory.Specs s)
         {
-            if (!CrewState.CanSpray || !CrewState.HasCannon || foamWait > 0f) return;
             var cam = playerCamera.transform;
-            if (!Physics.Raycast(cam.position, cam.forward, out var hit, foamRange, SprayMask, QueryTriggerInteraction.Ignore)) return;
-            foamWait = foamCooldown;
-            Controls.Thump(0.7f, 0.35f, 0.16f);
-            recoil = 6f;
-            float strength = Mathf.Min(1f, 0.95f * CrewState.StrengthMult / (CleaningJob.Def?.toughness ?? 1f));
-            Foam(hit.point, hit.normal, foamRadius, strength);
-            FoamRpc(hit.point, hit.normal, foamRadius, strength);
+            float half = 25f * s.radius / Armory.Guns[held].altRadius, gap = half * 2f / SweepPoints, shift = Random.value;
+            sweep.Clear();
+            for (int i = 0; i < SweepPoints; i++)
+            {
+                var way = Quaternion.AngleAxis(-half + gap * (i + shift), cam.up) * cam.forward;
+                if (!Physics.Raycast(cam.position, way, out var hit, SprayRange, SprayMask, QueryTriggerInteraction.Ignore)) continue;
+                sweep.Add(hit.point);
+                sweep.Add(hit.normal);
+            }
+            if (sweep.Count == 0) return;
+            float strength = Mathf.Min(1f, s.strength / Toughness);
+            var row = sweep.ToArray();
+            Sweep(row, s.radius, strength);
+            SweepRpc(row, s.radius, strength);
+        }
+
+        void Sweep(Vector3[] row, float radius, float strength)
+        {
+            for (int i = 0; i + 1 < row.Length; i += 2) ApplyStroke(row[i], row[i + 1], radius, strength);
         }
 
         [Rpc(SendTo.NotMe)]
-        void FoamRpc(Vector3 point, Vector3 normal, float radius, float strength) => Foam(point, normal, radius, strength);
+        void SweepRpc(Vector3[] row, float radius, float strength) => Sweep(row, radius, strength);
 
-        void Foam(Vector3 point, Vector3 normal, float radius, float strength)
+        /// <summary>Balloons and bubbles: one big wash where they land, then a wait for the next.</summary>
+        void Shoot(int gun, bool alt)
         {
-            var from = sprayerModel.TransformPoint(new Vector3(0f, -0.05f, 0.4f));
+            if (!CrewState.CanSpray || !Kit.Owns(gun) || (alt && !Kit.HasAlt(gun)) || wait[gun] > 0f) return;
+            var s = Armory.Of(Kit, gun, alt);
+            if (s.mode != FireMode.Balloon && s.mode != FireMode.Bubble && s.mode != FireMode.Barrage) return;
+            var cam = playerCamera.transform;
+            float strength = Mathf.Min(1f, s.strength / Toughness);
+            int fired = 0;
+            for (int i = 0; i < s.count && (i == 0 || s.mode == FireMode.Barrage); i++)
+            {
+                // The first goes straight ahead and the rest fan out to either side.
+                float side = s.mode == FireMode.Barrage ? (i + 1) / 2 * (i % 2 == 0 ? 11f : -11f) : 0f;
+                var way = Quaternion.AngleAxis(side, cam.up) * cam.forward;
+                if (!Physics.Raycast(cam.position, way, out var hit, s.range + CrewState.ExtraRange, SprayMask, QueryTriggerInteraction.Ignore)) continue;
+                Shot(hit.point, hit.normal, s.radius, strength, s.mode == FireMode.Balloon);
+                ShotRpc(hit.point, hit.normal, s.radius, strength, s.mode == FireMode.Balloon);
+                fired++;
+            }
+            if (fired == 0) return;
+            wait[gun] = waitFor[gun] = s.reload;
+            Controls.Thump(0.7f, 0.35f, 0.16f);
+            recoil = s.mode == FireMode.Barrage ? 9f : 6f;
+        }
+
+        [Rpc(SendTo.NotMe)]
+        void ShotRpc(Vector3 point, Vector3 normal, float radius, float strength, bool balloon) => Shot(point, normal, radius, strength, balloon);
+
+        void Shot(Vector3 point, Vector3 normal, float radius, float strength, bool balloon)
+        {
+            var from = Muzzle.position;
             if (JuiceDirector.Instance == null) { ApplyStroke(point, normal, radius, strength); return; }
-            JuiceDirector.Instance.FoamBall(from, point, normal, radius, () => { if (this != null) ApplyStroke(point, normal, radius, strength); });
+            JuiceDirector.Instance.FoamBall(from, point, normal, radius, balloon ? Tint : (Color?)null, () => { if (this != null) ApplyStroke(point, normal, radius, strength); });
+        }
+
+        // ---------- The look of the water ----------
+
+        Transform Muzzle => sprayFx[0].transform.parent;
+        struct FxBase { public float angle, rate, speed0, speed1, size0, size1, stretch; }
+        FxBase[] fxBase;
+        int shownFx = -1;
+
+        void RememberFx()
+        {
+            fxBase = new FxBase[sprayFx.Length];
+            for (int i = 0; i < fxBase.Length; i++)
+            {
+                var main = sprayFx[i].main;
+                fxBase[i] = new FxBase { angle = sprayFx[i].shape.angle, rate = sprayFx[i].emission.rateOverTime.constant, speed0 = main.startSpeed.constantMin, speed1 = main.startSpeed.constantMax, size0 = main.startSize.constantMin, size1 = main.startSize.constantMax, stretch = sprayFx[i].GetComponent<ParticleSystemRenderer>().velocityScale };
+            }
+        }
+
+        /// <summary>A small gun squirts and a big one roars. Same water, different amounts.</summary>
+        void ShapeFx(int gun, bool alt)
+        {
+            int want = gun < 0 ? 0 : gun * 2 + (alt ? 1 : 0);
+            if (shownFx != want)
+            {
+                shownFx = want;
+                var def = Armory.Guns[want / 2];
+                Muzzle.localPosition = def.muzzle;
+                bool thin = alt && def.alt == FireMode.Pinpoint, wide = alt && def.alt == FireMode.Sweep;
+                float size = gun == Armory.Squirt ? 0.62f : gun == Armory.Geyser ? 1.55f : 1f;
+                float angle = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.35f : 1f, rate = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.4f : 1f, speed = gun == Armory.Squirt ? 0.72f : 1.05f;
+                if (thin) (size, angle, speed) = (0.8f, 0.12f, 1.9f);
+                for (int i = 0; i < sprayFx.Length; i++)
+                {
+                    var f = fxBase[i];
+                    var main = sprayFx[i].main;
+                    main.startSpeed = new ParticleSystem.MinMaxCurve(f.speed0 * speed, f.speed1 * speed);
+                    main.startSize = new ParticleSystem.MinMaxCurve(f.size0 * size, f.size1 * size);
+                    var shape = sprayFx[i].shape;
+                    shape.angle = f.angle * angle;
+                    var emission = sprayFx[i].emission;
+                    emission.rateOverTime = f.rate * rate * (wide ? 1.6f : 1f);
+                    // Long drops look like a jet, but sideways ones would stick out behind the gun.
+                    sprayFx[i].GetComponent<ParticleSystemRenderer>().velocityScale = f.stretch * (wide ? 0.22f : 1f);
+                }
+            }
+            // The sweeper's nozzle whips from side to side, too fast to see.
+            bool fan = gun >= 0 && alt && Armory.Guns[gun].alt == FireMode.Sweep;
+            Muzzle.localRotation = fan ? Quaternion.Euler(0f, 25f * Mathf.Sin(Time.time * 47f), 0f) : Quaternion.identity;
+        }
+
+        // ---------- Emotes ----------
+
+        int emoting = -1;
+        float emoteUntil;
+        public bool Emoting => emoting >= 0;
+
+        /// <summary>Shows off for everybody. You see yourself from the front while it lasts.</summary>
+        public void Emote(int which)
+        {
+            if (!IsOwner || which < 0 || which >= Wardrobe.Emotes.Length) return;
+            EmoteRpc(which);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Owner)]
+        void EmoteRpc(int which)
+        {
+            if (which < 0 || which >= Wardrobe.Emotes.Length) return;
+            StartEmote(which);
+            if (JuiceDirector.Instance != null) JuiceDirector.Instance.EmoteSound(which, transform.position, IsOwner ? 0.3f : 1f);
+        }
+
+        void StartEmote(int which)
+        {
+            emoting = which;
+            emoteUntil = which < 0 ? 0f : Time.time + Wardrobe.Emotes[which].seconds;
+            rig.Emote(which);
+            if (!IsOwner) return;
+            bool show = which >= 0;
+            if (show) FrameEmote();
+            foreach (var r in hideForOwner)
+                if (r != null) r.shadowCastingMode = show ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            rig.SetFirstPerson(!show);
+            if (show) return;
+            playerCamera.transform.localPosition = cameraBase;
+            playerCamera.transform.localRotation = Quaternion.identity;
+            sprayerModel.localRotation = gunTurn;
+            dip = 0f;
+        }
+
+        [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
+        void EmoteOverRpc() => StartEmote(-1);
+
+        void OwnerEmote(bool locked)
+        {
+            if (emoting < 0) return;
+            // Walking off, jumping or reaching for the gun ends it early.
+            bool enough = locked && (Controls.Move.sqrMagnitude > 0.1f || Controls.Down(Act.Jump) || Controls.Down(Act.Spray) || Controls.Down(Act.Use) || Controls.Down(Act.Back));
+            if (enough) { StartEmote(-1); EmoteOverRpc(); return; }
+            var cam = playerCamera.transform;
+            cam.position = transform.position + EmoteHead + emoteView;
+            cam.LookAt(transform.position + Vector3.up * 1.12f);
+        }
+
+        static readonly Vector3 EmoteHead = Vector3.up * 1.35f;
+        static readonly float[] EmoteAngles = { 16f, -16f, 45f, -45f, 80f, -80f, 120f, -120f, 180f };
+        Vector3 emoteView;
+
+        /// <summary>Finds a place to film from: in front if there's room, or else wherever there's most of it.</summary>
+        void FrameEmote()
+        {
+            const float Far = 2.6f;
+            float best = 0f;
+            foreach (float angle in EmoteAngles)
+            {
+                var way = Quaternion.AngleAxis(angle, Vector3.up) * transform.forward + Vector3.up * 0.13f;
+                float far = Far;
+                if (Physics.SphereCast(transform.position + EmoteHead, 0.2f, way.normalized, out var hit, Far, SprayMask & ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) far = Mathf.Max(0.8f, hit.distance);
+                if (far <= best + 0.1f) continue;
+                best = far;
+                emoteView = way.normalized * far;
+                if (far > Far * 0.85f) return;
+            }
         }
 
         /// <summary>Paints a stroke and plays its feedback. Same code for local and remote strokes.</summary>
@@ -485,7 +736,8 @@ namespace OrbitalJanitors
             netPosition.Value = transform.position;
             netYaw.Value = yaw;
             netPitch.Value = pitch;
-            netSpraying.Value = localSpraying;
+            netSpraying.Value = (byte)(!localSpraying ? 0 : altFire ? 2 : 1);
+            netHeld.Value = held;
             netJetting.Value = localJetting;
         }
 
@@ -521,6 +773,7 @@ namespace OrbitalJanitors
             }
             if (it.kind == Interactable.Kind.Terminal) GameUI.OpenShop();
             else if (it.kind == Interactable.Kind.Ship) GameUI.OpenShip();
+            else if (it.kind == Interactable.Kind.Monster) GameUI.OpenMonster();
             else crew.RequestUse(it.kind, it.index);
         }
 
@@ -541,10 +794,12 @@ namespace OrbitalJanitors
         void UpdateEffects()
         {
             float dt = Time.deltaTime;
-            bool spraying = IsOwner ? localSpraying : netSpraying.Value;
+            bool spraying = IsOwner ? localSpraying : netSpraying.Value != 0, alt = IsOwner ? altFire : netSpraying.Value == 2;
             bool jetting = IsOwner ? localJetting : netJetting.Value;
             bool hitting = Time.time - lastStrokeTime < 0.15f;
 
+            if (emoting >= 0 && Time.time > emoteUntil) StartEmote(-1);
+            ShapeFx(Held, alt);
             foreach (var fx in sprayFx)
             {
                 var emission = fx.emission;
@@ -560,19 +815,21 @@ namespace OrbitalJanitors
             torch.enabled = CrewState.Instance != null && !CrewState.Instance.PowerOn;
 
             sprayAudio.volume = Mathf.MoveTowards(sprayAudio.volume, spraying ? 0.32f * volume : 0f, dt * 4f);
-            sprayAudio.pitch = Mathf.Lerp(sprayAudio.pitch, hitting ? 0.92f : 1.08f, dt * 8f);
+            float voice = Held == Armory.Squirt ? 1.3f : Held == Armory.Geyser ? 0.76f : 1f; // small guns hiss, big ones roar
+            sprayAudio.pitch = Mathf.Lerp(sprayAudio.pitch, (hitting ? 0.92f : 1.08f) * voice * (alt ? 1.12f : 1f), dt * 8f);
             scrubAudio.volume = scrubLevel * 0.5f * volume;
             scrubAudio.pitch = 0.9f + 0.3f * scrubLevel;
             jetAudio.volume = Mathf.MoveTowards(jetAudio.volume, jetting ? 0.45f * volume : 0f, dt * 3f);
             jetAudio.pitch = 0.95f + 0.08f * Mathf.PerlinNoise(Time.time * 2f, 0.3f);
 
             // Sprayer kicks a little while firing (everyone sees it).
-            rig.Carry(Kits.Has(Kit, Gear.Sudslinger), Kits.Has(Kit, Gear.SudsCannon));
+            rig.Carry(emoting >= 0 ? -1 : Held);
             recoil = Mathf.MoveTowards(recoil, spraying ? 1f : 0f, dt * (recoil > 1f ? 16f : 10f));
             if (sprayerModel != null)
             {
                 float buzz = recoil * (0.006f + 0.006f * Mathf.Sin(Time.time * 70f));
-                sprayerModel.localPosition = gunBase + new Vector3(0f, 0f, -buzz);
+                dip = Mathf.MoveTowards(dip, 1f, dt * 4.5f);
+                sprayerModel.localPosition = gunBase + new Vector3(0f, -0.22f * (1f - Mathf.SmoothStep(0f, 1f, dip)), -buzz);
             }
 
             rig.pitch = pitch;

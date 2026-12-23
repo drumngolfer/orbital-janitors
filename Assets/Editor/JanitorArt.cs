@@ -7,7 +7,7 @@ namespace OrbitalJanitors.EditorTools
 {
     /// <summary>
     /// The janitors and their water blaster, built from MeshKit shapes. Every joint is a transform
-    /// that JanitorRig.cs poses at runtime. Eight heads are built in (see Cast); each player gets a different one.
+    /// that JanitorRig.cs poses at runtime. Every head in Cast is built in; each player gets a different one.
     /// </summary>
     public static partial class PrototypeSetup
     {
@@ -177,6 +177,10 @@ namespace OrbitalJanitors.EditorTools
                 if (i == Robot) BuildRobot(face, rig);
                 else if (i == Alien) BuildAlien(face, rig);
                 else if (i == Goldfish) BuildGoldfish(face, rig);
+                else if (i == Cactus) BuildCactus(face, rig); // JanitorFaces.cs
+                else if (i == Cat) BuildCat(face, rig);
+                else if (i == Toast) BuildToast(face, rig);
+                else if (i == Jelly) BuildJelly(face, rig);
                 else BuildFace(i, face, rig);
                 Add(face.gameObject);
                 rig.heads[i] = face.gameObject;
@@ -313,12 +317,6 @@ namespace OrbitalJanitors.EditorTools
             return parts;
         }
 
-        static Renderer[] Append(Renderer[] list, Renderer r)
-        {
-            ArrayUtility.Add(ref list, r);
-            return list;
-        }
-
         /// <summary>
         /// All those buttons and bolts would be hundreds of draws, so everything that moves together and
         /// shares a material becomes one mesh. Lists are updated to match.
@@ -333,7 +331,13 @@ namespace OrbitalJanitors.EditorTools
             joints.UnionWith(rig.eyes);
             joints.UnionWith(rig.brows);
             joints.UnionWith(rig.swimmers);
-            joints.Add(rig.cannon);
+            joints.UnionWith(rig.spinners);
+            joints.UnionWith(rig.flaps);
+            joints.Add(rig.mop.transform);
+            foreach (var o in rig.outfits) if (o.body != null) { joints.Add(o.body.transform); joints.Add(o.head.transform); }
+            var guns = new HashSet<Transform> { gun };
+            foreach (var g in rig.guns) guns.Add(g.transform);
+            joints.UnionWith(guns);
             Transform JointOf(Transform t)
             {
                 while (!joints.Contains(t)) t = t.parent;
@@ -370,9 +374,7 @@ namespace OrbitalJanitors.EditorTools
                     r.shadowCastingMode = shadows;
                     if (tinted) look.tint.Add(r);
                     if (ownOnly) own.Add(r);
-                    if (joint == gun && !ownOnly) rig.gunParts = Append(rig.gunParts, r);
-                    else if (joint == rig.cannon) rig.cannonParts = Append(rig.cannonParts, r);
-                    else if (joint != gun) look.all.Add(r);
+                    if (!guns.Contains(joint)) look.all.Add(r);
                 }
             }
             void Tidy(Transform t)
@@ -382,6 +384,9 @@ namespace OrbitalJanitors.EditorTools
             }
             foreach (var joint in joints)
                 if (joint != null) for (int i = joint.childCount - 1; i >= 0; i--) Tidy(joint.GetChild(i));
+            rig.gun = gun;
+            rig.ownHands = own.ToArray();
+            rig.suit = look.tint.ToArray();
         }
 
         static void BuildFist(Transform t, int k)
@@ -660,11 +665,8 @@ namespace OrbitalJanitors.EditorTools
             for (int i = 0; i < 5; i++) Part(PrimitiveType.Sphere, "AirBubble", f, new Vector3(0.1f + i % 2 * 0.018f, -0.05f + i * 0.045f, 0.08f - i * 0.008f), Vector3.one * (0.012f + i % 3 * 0.004f), mBubble);
         }
 
-        /// <summary>
-        /// The Sudslinger water blaster. `tint` takes the player's colour; `ownOnly` are the hands and
-        /// sleeves only the player holding it sees (everyone else sees the real arms).
-        /// </summary>
-        static void BuildSprayer(Transform gun, List<Renderer> tint, List<Renderer> ownOnly)
+        /// <summary>The Sudslinger: a proper water blaster, with a bottle on top and a lucky duck.</summary>
+        static void BuildSudslinger(Transform gun)
         {
             Box("Body", gun, Vector3.zero, new Vector3(0.078f, 0.09f, 0.28f), mShell, 0.026f);
             Box("Stripe", gun, new Vector3(0f, 0f, 0.075f), new Vector3(0.082f, 0.094f, 0.03f), mOrange, 0.026f);
@@ -731,32 +733,6 @@ namespace OrbitalJanitors.EditorTools
             // Lucky duck on a chain
             Rod("DuckChain", gun, new Vector3(-0.034f, -0.046f, 0.1f), new Vector3(-0.036f, -0.074f, 0.1f), 0.0014f, mBrass);
             Duck(gun, new Vector3(-0.036f, -0.102f, 0.1f), 0.036f, -40f);
-
-            // First-person hands
-            int before = gun.childCount;
-            void OwnHand(int k, Vector3 at, Vector3 wrist, Vector3 elbow)
-            {
-                var h = Pivot("OwnHand", gun, at);
-                h.localRotation = Quaternion.Euler(14f, 0f, 0f);
-                BuildFist(h, k);
-                var dir = Quaternion.FromToRotation(Vector3.up, elbow - wrist).eulerAngles;
-                Shape(MeshKit.SmoothLathe("OwnCuff", V(0.034f, -0.03f), V(0.042f, 0f), V(0.05f, 0.03f), V(0.066f, 0.06f), V(0.06f, 0.06f), V(0.045f, 0.03f)), "OwnCuff", gun, wrist, mGlove, dir);
-                tint.Add(Rod("OwnSleeve", gun, wrist, elbow, 0.047f, mSuit).GetComponent<Renderer>());
-                for (int i = 0; i < 3; i++)
-                    tint.Add(Shape(MeshKit.Torus(0.047f, 0.009f), "OwnFold", gun, Vector3.Lerp(wrist, elbow, 0.3f + i * 0.055f), mSuit, dir).GetComponent<Renderer>());
-            }
-            OwnHand(1, new Vector3(0f, -0.092f, -0.088f), new Vector3(0.012f, -0.115f, -0.15f), new Vector3(0.1f, -0.33f, -0.52f));
-            OwnHand(-1, new Vector3(0f, -0.085f, 0.073f), new Vector3(-0.035f, -0.12f, 0.03f), new Vector3(-0.3f, -0.38f, -0.32f));
-            Shape(MeshKit.Tube("OwnHose", 0.0135f, new Vector3(0f, -0.012f, -0.17f), new Vector3(0.02f, -0.03f, -0.24f), new Vector3(0.1f, -0.15f, -0.3f), new Vector3(0.22f, -0.42f, -0.34f)), "OwnHose", gun, Vector3.zero, mHose);
-            for (int i = before; i < gun.childCount; i++) ownOnly.AddRange(gun.GetChild(i).GetComponentsInChildren<Renderer>());
-            foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
-        }
-
-        static void AddCannon(JanitorRig rig, Transform gun)
-        {
-            rig.cannon = Pivot("Cannon", gun, Vector3.zero);
-            BuildCannon(rig.cannon); // StationSecrets.cs
-            foreach (var r in rig.cannon.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         /// <summary>The rookie: a janitor with no player attached, for the title screen and the intro.</summary>
@@ -768,12 +744,10 @@ namespace OrbitalJanitors.EditorTools
             var look = BuildJanitorBody(root);
             var gun = Pivot("Sprayer", root, new Vector3(0.1f, 1.1f, 0.35f));
             var own = new List<Renderer>();
-            BuildSprayer(gun, look.tint, own);
-            AddCannon(look.rig, gun);
+            BuildGuns(look.rig, gun, look.tint, own); // JanitorGuns.cs
+            BuildCostumes(look.rig); // JanitorCostumes.cs
             MergeJanitor(look, gun, own);
             foreach (var r in own) r.enabled = false;
-            look.rig.gun = gun;
-            look.rig.ownHands = own.ToArray();
             var suit = Paint("RookieSuit", new Color(1f, 0.55f, 0.1f), 0f, 0.4f, "fabric");
             foreach (var r in look.tint) r.sharedMaterial = suit;
             look.rig.PoseStill();

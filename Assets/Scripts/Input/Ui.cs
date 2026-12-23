@@ -232,8 +232,12 @@ namespace OrbitalJanitors
             return line * 100 + n;
         }
 
+        /// <summary>The control drawn last is the one the controller's highlight is on.</summary>
+        public static bool OnIt { get; private set; }
+
         static void Note(int id, string text, Rect r, Action press, Action<int> nudge = null)
         {
+            OnIt = Pad && id == focus;
             if (Event.current.type != EventType.Repaint) return;
             drawing.Add(new Item { id = id, text = text, rect = ToScreen(r), enabled = GUI.enabled, press = press, nudge = nudge, inPage = inPage, top = r.yMin, bottom = r.yMax });
         }
@@ -501,7 +505,7 @@ namespace OrbitalJanitors
             {
                 int close = s.IndexOf('}', open);
                 if (close < 0 || !Controls.Token(s.Substring(open, close - open + 1), out var a)) return s;
-                s = s.Substring(0, open) + "[" + Controls.Name(a) + "]" + s.Substring(close + 1);
+                s = s.Substring(0, open) + "[" + Controls.Short(a) + "]" + s.Substring(close + 1);
             }
             return s;
         }
@@ -528,7 +532,7 @@ namespace OrbitalJanitors
             }
             else
             {
-                string name = a == Act.Move ? "L stick" : a == Act.Look ? "R stick" : Controls.Name(a);
+                string name = Controls.Short(a);
                 letter.fontSize = Mathf.RoundToInt(size * 0.52f);
                 width = Mathf.Max(size * 1.3f, letter.CalcSize(new GUIContent(name)).x + size * 0.6f);
                 if (!draw) return width;

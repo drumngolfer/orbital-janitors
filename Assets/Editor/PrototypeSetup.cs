@@ -126,7 +126,7 @@ namespace OrbitalJanitors.EditorTools
         }
 
         /// <summary>Shown on the title screen. Friends can only play together with the same one, so raise it for every release.</summary>
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         [MenuItem("Orbital Janitors/Build Windows Game")]
         public static void BuildWindows()
@@ -179,11 +179,9 @@ namespace OrbitalJanitors.EditorTools
             gun.SetParent(pivot, false);
             gun.localPosition = new Vector3(0.28f, -0.25f, 0.45f);
             var own = new System.Collections.Generic.List<Renderer>();
-            BuildSprayer(gun, look.tint, own);
-            AddCannon(look.rig, gun);
+            BuildGuns(look.rig, gun, look.tint, own); // JanitorGuns.cs
+            BuildCostumes(look.rig); // JanitorCostumes.cs
             MergeJanitor(look, gun, own);
-            look.rig.gun = gun;
-            look.rig.ownHands = own.ToArray();
             player.rig = look.rig;
 
             // Torch on the shoulder: on by itself until the station has power
@@ -211,7 +209,6 @@ namespace OrbitalJanitors.EditorTools
             player.sprayerModel = gun;
             player.jetpackNozzle = jetNozzle.transform;
             player.jetFx = jetFx;
-            player.tintRenderers = look.tint.ToArray();
             player.hideForOwner = look.all.ToArray();
 
             MeshKit.Keep(root);

@@ -42,7 +42,7 @@ namespace OrbitalJanitors
                 lines = new[] { "This is the canteen. The food here was always a bit strange.", "They finally closed it when the soup learned how to open the fridge." } },
 
             // The crate that hums
-            new Shot { from = V(4.1f, 1.25f, -6.6f), to = V(5.2f, 0.8f, -4.9f), lookFrom = V(5.9f, 1.1f, -3f), lookTo = V(6.4f, 0.55f, -3f), fov = 50f,
+            new Shot { from = V(4.1f, 1.25f, -6.6f), to = V(5.2f, 0.8f, -4.9f), lookFrom = V(5.6f, 1.25f, -3f), lookTo = V(5.6f, 0.85f, -3f), fov = 50f,
                 lines = new[] { "Please do not open this crate. It started humming on Tuesday.", "By Wednesday it was taking requests." },
                 act = (d, t) => d.Shake(t) },
 

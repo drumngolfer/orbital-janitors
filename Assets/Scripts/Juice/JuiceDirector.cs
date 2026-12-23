@@ -216,7 +216,56 @@ namespace OrbitalJanitors
                 case CrewState.Cue.Gear: Bells(0.11f, 0.75f, 1f, 1.25f, 1.5f); break;
                 case CrewState.Cue.Secret: Bells(0.09f, 1.5f, 1.26f, 1.5f, 2f, 2.52f); break;
                 case CrewState.Cue.Mission: StartCoroutine(Delayed(0.8f, () => Play2D(ProceduralAudio.Fanfare, 0.55f, 1.2f))); break;
+                case CrewState.Cue.Part: Play2D(ProceduralAudio.Clunk, 0.6f, 1.5f); Bells(0.1f, 1f, 1.33f); break;
+                case CrewState.Cue.Burn:
+                    var fire = StationRoot.Current != null ? StationRoot.Current.incinerator : null;
+                    if (fire != null) { Flames(fire); PlayAt(ProceduralAudio.Whoosh, fire.position, 1f, Random.Range(0.92f, 1.08f), 0.7f); }
+                    StartCoroutine(Delayed(0.35f, () => Play2D(ProceduralAudio.Ding, 0.45f, 1.5f)));
+                    break;
+                case CrewState.Cue.Fed:
+                    if (StationRoot.Current != null && StationRoot.Current.monster != null) StationRoot.Current.monster.Chew();
+                    Bells(0.12f, 1f, 1.2f, 1.5f, 1.8f);
+                    break;
                 case CrewState.Cue.TakeOff: Play2D(ProceduralAudio.PowerUp, 1f, 1.4f); break;
+            }
+        }
+
+        /// <summary>Rustling, chewing, fire and the rest of it.</summary>
+        public void Rustle(int pieces)
+        {
+            Play2D(ProceduralAudio.Rustle, 0.6f, Random.Range(0.9f, 1.15f));
+            for (int i = 0; i < pieces; i++) StartCoroutine(Delayed(0.12f + i * 0.07f, () => Play2D(ProceduralAudio.Blip, 0.3f, 1.4f)));
+        }
+
+        /// <summary>What an emote sounds like, for everyone near it.</summary>
+        public void EmoteSound(int which, Vector3 at, float spatial)
+        {
+            at += Vector3.up * 1.4f;
+            void Note(float when, AudioClip clip, float volume, float pitch) => StartCoroutine(Delayed(when, () => PlayAt(clip, at, volume, pitch, spatial)));
+            switch (which)
+            {
+                case 1: Note(0.05f, ProceduralAudio.Ding, 0.4f, 1.5f); Note(0.6f, ProceduralAudio.Ding, 0.4f, 1.7f); Note(1.15f, ProceduralAudio.Ding, 0.4f, 2f); break;
+                case 3: Note(0.25f, ProceduralAudio.Blip, 0.5f, 1.2f); Note(2f, ProceduralAudio.Clunk, 0.5f, 1.6f); break;
+                case 4: for (int i = 0; i < 12; i++) Note(i / 2.6f, ProceduralAudio.Blip, 0.35f, i % 2 == 0 ? 0.55f : 0.8f); break;
+                case 5: for (int i = 0; i < 9; i++) Note(0.2f + i * 0.5f, ProceduralAudio.Buzz, 0.3f, new[] { 1f, 1.19f, 1.33f, 1f, 1.19f, 1.41f, 1.33f, 1.19f, 1f }[i]); break;
+                case 6: for (int i = 0; i < 9; i++) Note(0.1f + i * 0.62f, ProceduralAudio.Ding, i % 3 == 0 ? 0.35f : 0.2f, i % 3 == 0 ? 0.75f : 1.12f); break;
+                case 7: Note(0f, ProceduralAudio.PowerUp, 0.5f, 1.6f); Note(2.4f, ProceduralAudio.Blip, 0.5f, 0.5f); break;
+            }
+        }
+
+        /// <summary>Flames shoot out of the incinerator, and a few sparks with them.</summary>
+        void Flames(Transform at)
+        {
+            var p = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+            for (int i = 0; i < 46; i++)
+            {
+                bool spark = i % 4 == 0;
+                p.position = at.position + Random.insideUnitSphere * 0.16f;
+                p.velocity = at.forward * Random.Range(0.4f, spark ? 3.2f : 1.7f) + Vector3.up * Random.Range(0.3f, 1.6f) + Random.insideUnitSphere * 0.4f;
+                p.startSize = spark ? Random.Range(0.02f, 0.04f) : Random.Range(0.12f, 0.34f);
+                p.startLifetime = Random.Range(0.3f, spark ? 1.2f : 0.75f);
+                p.startColor = Color.Lerp(new Color(1f, 0.32f, 0.05f, 0.9f), new Color(1f, 0.85f, 0.3f, 0.9f), Random.value);
+                particles.Emit(p, 1);
             }
         }
 
@@ -244,14 +293,14 @@ namespace OrbitalJanitors
             }
         }
 
-        /// <summary>The Suds Cannon's shot: a wobbling ball in an arc, then a great many bubbles.</summary>
-        public void FoamBall(Vector3 from, Vector3 to, Vector3 normal, float radius, System.Action landed)
+        /// <summary>A shot from a gun: a wobbling ball in an arc, then a great many bubbles. With a colour it's a water balloon.</summary>
+        public void FoamBall(Vector3 from, Vector3 to, Vector3 normal, float radius, Color? balloon, System.Action landed)
         {
-            PlayAt(ProceduralAudio.Thud, from, 0.9f, 1.8f, 0.5f);
-            StartCoroutine(FoamFlight(from, to, normal, radius, landed));
+            PlayAt(ProceduralAudio.Thud, from, balloon != null ? 0.6f : 0.9f, balloon != null ? 2.4f : 1.8f, 0.5f);
+            StartCoroutine(FoamFlight(from, to, normal, radius, balloon, landed));
         }
 
-        System.Collections.IEnumerator FoamFlight(Vector3 from, Vector3 to, Vector3 normal, float radius, System.Action landed)
+        System.Collections.IEnumerator FoamFlight(Vector3 from, Vector3 to, Vector3 normal, float radius, Color? balloon, System.Action landed)
         {
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(ball.GetComponent<Collider>());
@@ -259,20 +308,22 @@ namespace OrbitalJanitors
             var r = ball.GetComponent<Renderer>();
             r.sharedMaterial = foamMaterial;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            float far = Vector3.Distance(from, to), time = Mathf.Max(0.12f, far / 16f);
+            if (balloon != null) r.material.color = balloon.Value;
+            float big = Mathf.Lerp(0.2f, 0.4f, Mathf.InverseLerp(0.7f, 1.6f, radius));
+            float far = Vector3.Distance(from, to), time = Mathf.Max(0.12f, far / (balloon != null ? 12f : 16f)), arc = balloon != null ? 0.14f : 0.06f;
             for (float t = 0f; t < time; t += Time.deltaTime)
             {
-                float k = t / time, size = Mathf.Lerp(0.07f, 0.34f, k), wob = Mathf.Sin(t * 45f) * 0.14f;
-                ball.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * far * 0.06f);
+                float k = t / time, size = Mathf.Lerp(0.07f, big, k), wob = Mathf.Sin(t * 45f) * 0.14f;
+                ball.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * far * arc);
                 ball.transform.localScale = new Vector3(1f + wob, 1f - wob, 1f + wob) * size;
-                Suds(ball.transform.position, Vector3.zero, size * 0.6f, 2);
+                if (balloon == null) Suds(ball.transform.position, Vector3.zero, size * 0.6f, 2);
                 yield return null;
             }
             Destroy(ball);
             PlayAt(ProceduralAudio.Thud, to, 1f, 1.3f, 0.6f);
             PlayAt(ProceduralAudio.ScrubLoop, to, 0.5f, 1.1f, 0.6f);
             landed();
-            Suds(to + normal * 0.08f, normal, radius * 0.8f, 110);
+            Suds(to + normal * 0.08f, normal, radius * 0.8f, Mathf.RoundToInt(Mathf.Clamp(60f * radius * radius, 26f, 130f)));
         }
 
         void Suds(Vector3 at, Vector3 normal, float radius, int count)

@@ -48,8 +48,8 @@ namespace OrbitalJanitors
             var closet = new Mission { name = crew.Station == 0 ? "Tools of the Trade" : "Something in the Closet", reward = 40 };
             for (int i = 0; i < def.gear.Length; i++)
             {
-                bool own = Kits.IsPersonal(def.gear[i].gear);
-                closet.Step($"Take {(own ? "your" : "the")} {def.gear[i].name} from the closet", own && mine ? Kits.Has(CrewState.MyKit, def.gear[i].gear) : Finds.HasGear(crew.FindsHere, i));
+                bool own = Locker.IsPersonal(def.gear[i].gear);
+                closet.Step($"Take {(own ? "your" : "the")} {def.gear[i].name} from the closet", own && mine ? CrewState.MyKit.Has(def.gear[i].gear) : Finds.HasGear(crew.FindsHere, i));
             }
             list.Add(closet.Finish());
 
@@ -57,6 +57,7 @@ namespace OrbitalJanitors
                 .Step($"Wash the terminal in the {def.terminalRoom}", crew.TerminalOnline).Finish());
 
             list.Add(new Mission { name = "Fixer-Upper", reward = 100 }
+                .Step($"Find the ship's missing parts ({CrewState.BitCount(crew.PartsFound)} of {crew.PartCount})", crew.ShipReady || CrewState.BitCount(crew.PartsFound) >= crew.PartCount)
                 .Step($"Earn credits and repair the ship ({CrewState.BitCount(crew.Repairs)} of {def.repairs.Length})", crew.ShipReady).Finish());
 
             bool more = crew.Station + 1 < CrewData.Stations.Length;

@@ -5,6 +5,13 @@ namespace OrbitalJanitors
     {
         public string name, blurb;
         public int cost;
+        public string[] parts;         // CrewData.PartsPerRepair of them, lying about somewhere on the station
+    }
+
+    /// <summary>The box monster who buys trash and sells things to wear.</summary>
+    public class MonsterDef
+    {
+        public string name, hello;
     }
 
     /// <summary>A space station: one level.</summary>
@@ -21,37 +28,17 @@ namespace OrbitalJanitors
         public GearDef[] gear;         // locked in the janitor's closet until the power is on
         public SecretDef[] secrets;    // one per room (at most 8); StationOne.cs and StationTwo.cs place them
         public BuffDef buff;           // for finding every secret
+        public MonsterDef monster;
     }
 
-    /// <summary>An upgrade: paid for from the shared bank, owned by whoever bought it.</summary>
-    public class UpgradeDef
-    {
-        public string name;
-        public string blurb;
-        public int[] costs;            // cost of each level; length = max level
-        public string effectPerLevel;  // shown in the shop
-
-        public int MaxLevel => costs.Length;
-    }
-
-    /// <summary>All the stations, repairs and upgrades. Tune numbers here.</summary>
+    /// <summary>All the stations and repairs. Tune numbers here (guns and upgrades are in Armory.cs).</summary>
     public static class CrewData
     {
-        public const int Pressure = 0, FanTip = 1, Hose = 2, Tank = 3, Boots = 4;
+        /// <summary>Every repair needs this many parts found first.</summary>
+        public const int PartsPerRepair = 2;
 
-        public static readonly UpgradeDef[] Upgrades =
-        {
-            new UpgradeDef { name = "Nozzle Pressure", blurb = "Blasts grime off faster.",
-                costs = new[] { 120, 260, 450, 700 }, effectPerLevel = "+30% cleaning power" },
-            new UpgradeDef { name = "Wide Fan Tip", blurb = "A wider spray pattern.",
-                costs = new[] { 100, 220, 400, 650 }, effectPerLevel = "+20% spray width" },
-            new UpgradeDef { name = "Hose Extension", blurb = "Reach high walls from the floor.",
-                costs = new[] { 80, 180, 320 }, effectPerLevel = "+2 m range" },
-            new UpgradeDef { name = "Jetpack Tank", blurb = "Stay up longer.",
-                costs = new[] { 90, 200, 350 }, effectPerLevel = "+1 s of thrust" },
-            new UpgradeDef { name = "Mag Boots", blurb = "Move faster on deck.",
-                costs = new[] { 70, 160, 300 }, effectPerLevel = "+12% walk speed" },
-        };
+        /// <summary>What the incinerator pays for a piece of trash, and how many it takes at once.</summary>
+        public const int BurnPay = 8, BurnAtOnce = 5;
 
         public static readonly StationDef[] Stations =
         {
@@ -63,14 +50,14 @@ namespace OrbitalJanitors
                 toughness = 1f, payMultiplier = 1f, bonus = 500,
                 repairs = new[]
                 {
-                    new RepairDef { name = "Patch the hull", cost = 200, blurb = "There is a hole in the side, and it whistles." },
-                    new RepairDef { name = "Refit the left engine", cost = 350, blurb = "It fell off during parking and has been sulking since." },
-                    new RepairDef { name = "Replace the flight computer", cost = 500, blurb = "The old one only knows how to play chess." },
+                    new RepairDef { name = "Patch the hull", cost = 600, parts = new[] { "hull plate", "tub of space glue" }, blurb = "There is a hole in the side, and it whistles." },
+                    new RepairDef { name = "Refit the left engine", cost = 900, parts = new[] { "spark plug", "fan belt" }, blurb = "It fell off during parking and has been sulking since." },
+                    new RepairDef { name = "Replace the flight computer", cost = 1300, parts = new[] { "circuit board", "instruction manual" }, blurb = "The old one only knows how to play chess." },
                 },
                 chartRoom = "Canteen", terminalRoom = "Supply Office",
                 gear = new[]
                 {
-                    new GearDef { gear = Gear.Sudslinger, name = "Sudslinger", blurb = "Hold {spray} to spray. Now you can clean the station." },
+                    new GearDef { gear = Gear.SquirtGun, name = "Squirt Gun", blurb = "Hold {spray} to spray. It is a small start, and the terminal sells better ones." },
                 },
                 secrets = new[]
                 {
@@ -90,6 +77,7 @@ namespace OrbitalJanitors
                         hint = "One gnome is guarding the cleaning products.", found = "He has been on shift for forty-three years, and he would like a break." },
                 },
                 buff = new BuffDef { name = "Gnome Luck", perk = Perk.Pay, blurb = "Everything you clean pays 15% more, on every station." },
+                monster = new MonsterDef { name = "Gulp", hello = "Gulp lives in this crate and eats trash. Gulp also has a surprisingly good eye for fashion." },
             },
             new StationDef
             {
@@ -99,14 +87,14 @@ namespace OrbitalJanitors
                 toughness = 1.4f, payMultiplier = 1.5f, bonus = 900,
                 repairs = new[]
                 {
-                    new RepairDef { name = "Unblock the fuel line", cost = 600, blurb = "It is full of gravy. Do not ask how." },
-                    new RepairDef { name = "Weld the landing skids", cost = 800, blurb = "They bent when you landed on somebody's hot dog stand." },
-                    new RepairDef { name = "Fit a long-range tank", cost = 1100, blurb = "The next station is a very long way away." },
+                    new RepairDef { name = "Unblock the fuel line", cost = 1300, parts = new[] { "pipe bend", "giant plunger" }, blurb = "It is full of gravy. Do not ask how." },
+                    new RepairDef { name = "Weld the landing skids", cost = 1700, parts = new[] { "steel spring", "welding torch" }, blurb = "They bent when you landed on somebody's hot dog stand." },
+                    new RepairDef { name = "Fit a long-range tank", cost = 2200, parts = new[] { "fuel cap", "pressure gauge" }, blurb = "The next station is a very long way away." },
                 },
                 chartRoom = "Kitchen", terminalRoom = "Manager's Office",
                 gear = new[]
                 {
-                    new GearDef { gear = Gear.SudsCannon, name = "Suds Cannon", blurb = "It clips under your gun. Press {foam} to fire a big ball of foam." },
+                    new GearDef { gear = Gear.SudsCannon, name = "Suds Cannon", blurb = "Hold {spray} to fire big bubbles of foam. Press {next} to change guns, and find its upgrades at the terminal." },
                     new GearDef { gear = Gear.ShipDuck, name = "Ship's Duck", blurb = "It is now on the front of your ship. It does nothing, and it does it beautifully." },
                 },
                 secrets = new[]
@@ -129,6 +117,7 @@ namespace OrbitalJanitors
                         hint = "There is more than soap on the top shelf of the closet.", found = "Suit upgrade: your spray now reaches 1.5 metres further." },
                 },
                 buff = new BuffDef { name = "The Golden Spoon Club", perk = Perk.Discount, blurb = "Upgrades and ship repairs cost 15% less, on every station." },
+                monster = new MonsterDef { name = "Burp", hello = "Burp is Gulp's cousin. Burp has eaten here every day for nine years and has only complained once." },
             },
         };
 
@@ -141,8 +130,5 @@ namespace OrbitalJanitors
             new[] { 2, 0, 3, 1 }, new[] { 3, 1, 0, 2 }, new[] { 1, 3, 2, 0 },
             new[] { 0, 3, 1, 2 }, new[] { 2, 1, 3, 0 }, new[] { 3, 0, 2, 1 },
         };
-
-        static readonly string[] Roman = { "", "I", "II", "III", "IV", "V", "VI" };
-        public static string LevelName(int level) => level >= 0 && level < Roman.Length ? Roman[level] : level.ToString();
     }
 }

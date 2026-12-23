@@ -154,7 +154,10 @@ namespace OrbitalJanitors.EditorTools
         /// Spins a profile of (radius, height) points around Y. List points bottom to top along the
         /// outside. Corners sharper than ~35 degrees stay crisp, the rest are smoothed.
         /// </summary>
-        public static Mesh Lathe(string key, params Vector2[] p)
+        public static Mesh Lathe(string key, params Vector2[] p) => Slice(key, 0f, 360f, p);
+
+        /// <summary>A slice of a lathed shape, like a segment of an orange's peel. Angles in degrees.</summary>
+        public static Mesh Slice(string key, float from, float to, params Vector2[] p)
         {
             key = "Lathe_" + key;
             if (cache.TryGetValue(key, out var hit) && hit != null) return hit;
@@ -177,7 +180,7 @@ namespace OrbitalJanitors.EditorTools
                 int start = v.Count;
                 for (int s = 0; s <= seg; s++)
                 {
-                    float a = s / (float)seg * Mathf.PI * 2f, c = Mathf.Cos(a), q = Mathf.Sin(a);
+                    float a = Mathf.Lerp(from, to, s / (float)seg) * Mathf.Deg2Rad, c = Mathf.Cos(a), q = Mathf.Sin(a);
                     v.Add(new Vector3(p[i].x * c, p[i].y, p[i].x * q)); n.Add(new Vector3(n0.x * c, n0.y, n0.x * q)); uv.Add(new Vector2(s * wrap / seg, p[i].y));
                     v.Add(new Vector3(p[i + 1].x * c, p[i + 1].y, p[i + 1].x * q)); n.Add(new Vector3(n1.x * c, n1.y, n1.x * q)); uv.Add(new Vector2(s * wrap / seg, p[i + 1].y));
                 }
@@ -203,6 +206,17 @@ namespace OrbitalJanitors.EditorTools
             var pts = new Vector2[17];
             for (int i = 0; i <= 16; i++) { float a = i / 16f * Mathf.PI * 2f; pts[i] = new Vector2(R + r * Mathf.Cos(a), r * Mathf.Sin(a)); }
             return Lathe($"Tor_{R:0.###}_{r:0.###}", pts);
+        }
+
+        /// <summary>A flat piece cut out of a picture, facing -Z. The corners are where in the picture it comes from.</summary>
+        public static Mesh Pane(float w, float h, float u0, float v0, float u1, float v1)
+        {
+            string key = $"Pane_{w:0.###}_{h:0.###}_{u0:0.###}_{v0:0.###}_{u1:0.###}_{v1:0.###}";
+            if (cache.TryGetValue(key, out var hit) && hit != null) return hit;
+            var v = new List<Vector3> { new Vector3(-w / 2f, -h / 2f), new Vector3(w / 2f, -h / 2f), new Vector3(-w / 2f, h / 2f), new Vector3(w / 2f, h / 2f) };
+            var n = new List<Vector3> { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+            var uv = new List<Vector2> { new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u0, v1), new Vector2(u1, v1) };
+            return Store(key, v, n, uv, new List<int> { 0, 2, 1, 1, 2, 3 });
         }
 
         /// <summary>Flat ring in the XZ plane; texture U runs from the inner to the outer edge.</summary>

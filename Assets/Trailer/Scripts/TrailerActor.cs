@@ -15,7 +15,6 @@ namespace OrbitalJanitors.Trailer
         Light torch;
         ParticleSystem[] sprayFx;
         ParticleSystem jetFx;
-        Renderer[] tint;
         AudioSource spraySound, jetSound;
         float strokeTimer, yaw, pitch;
 
@@ -33,7 +32,6 @@ namespace OrbitalJanitors.Trailer
             a.torch = p.torch;
             a.sprayFx = p.sprayFx;
             a.jetFx = p.jetFx;
-            a.tint = p.tintRenderers;
             DestroyImmediate(p.playerCamera.gameObject);
             DestroyImmediate(p);
             DestroyImmediate(go.GetComponent<NetworkObject>());
@@ -99,7 +97,7 @@ namespace OrbitalJanitors.Trailer
             pivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             if (first)
             {
-                foreach (var r in tint) if (r != null) r.material.color = JanitorPlayer.Suit(c.suit);
+                rig.Dress(0, JanitorPlayer.Suit(c.suit));
                 strokeTimer = 0f;
                 gameObject.SetActive(true); // after moving, or the legs would run to catch up
                 foreach (var fx in sprayFx) fx.Clear();
@@ -108,7 +106,7 @@ namespace OrbitalJanitors.Trailer
                 jetSound.Play();
             }
 
-            rig.Carry(c.gun, c.cannon);
+            rig.Carry(!c.gun ? -1 : c.cannon ? Armory.Cannon : Armory.Slinger);
             rig.pitch = pitch;
             rig.spraying = spraying;
             rig.wave = c.wave && t >= c.waveAfter ? 1f : 0f;

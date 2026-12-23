@@ -48,6 +48,15 @@ namespace OrbitalJanitors
         public GameObject shipDuck;
         public SecretSpot[] secrets;    // same order as in CrewData
 
+        [Header("Lying about")]
+        public Interactable[] trash;    // at most 60; a bit each in the save, so only ever add at the end
+        [Tooltip("One per ship part. The seed decides which of the hiding places each ends up in.")]
+        public Interactable[] partItems;
+        public Transform[] partSpots;
+        [Tooltip("Where the flames come out.")]
+        public Transform incinerator;
+        public BoxMonster monster;
+
         [Header("Terminal and ship")]
         public DirtMaskSurface terminal;
         public Renderer terminalScreen;
@@ -103,7 +112,7 @@ namespace OrbitalJanitors
             return "";
         }
 
-        public void Show(bool power, int fusesFound, int fusesIn, int breakers, int repairs, int finds, bool duck, int newSeed, bool instantly)
+        public void Show(bool power, int fusesFound, int fusesIn, int breakers, int repairs, int partsFound, int finds, bool duck, int newSeed, bool instantly)
         {
             bool turnedOn = power && !Power;
             Power = power;
@@ -131,11 +140,43 @@ namespace OrbitalJanitors
             shipDuck.SetActive(duck);
             for (int i = 0; i < secrets.Length; i++) secrets[i].Show(Finds.Steps(finds, i), Finds.Found(finds, index, i), instantly);
 
+            if (instantly) HideParts();
+            for (int i = 0; i < partItems.Length; i++) partItems[i].gameObject.SetActive((partsFound & (1 << i)) == 0);
+
             for (int i = 0; i < brokenParts.Length; i++) if (brokenParts[i] != null) brokenParts[i].SetActive((repairs & (1 << i)) == 0);
             for (int i = 0; i < repairedParts.Length; i++) if (repairedParts[i] != null) repairedParts[i].SetActive((repairs & (1 << i)) != 0);
             Light(instantly ? 1f : 0f);
             if (instantly) Settle(1000f);
             if (turnedOn && !instantly) PoweredUp?.Invoke();
+        }
+
+        // ---------- Ship parts and trash ----------
+
+        /// <summary>Deals the ship's parts out over the hiding places. Everybody with the same seed gets the same answer.</summary>
+        void HideParts()
+        {
+            var rnd = new System.Random(seed * 13 + index * 7 + 5);
+            var free = new System.Collections.Generic.List<Transform>(partSpots);
+            foreach (var p in partItems)
+            {
+                int n = rnd.Next(free.Count);
+                p.transform.SetPositionAndRotation(free[n].position, free[n].rotation);
+                free.RemoveAt(n);
+            }
+        }
+
+        /// <summary>The room a ship part is hiding in, for the hints.</summary>
+        public string PartRoom(int i) => i < partItems.Length ? RoomAt(partItems[i].transform.position + Vector3.up * 0.1f) : "";
+
+        public void ShowTrash(long gone, bool instantly)
+        {
+            for (int i = 0; i < trash.Length; i++)
+            {
+                bool here = (gone & (1L << i)) == 0;
+                if (trash[i].gameObject.activeSelf == here) continue;
+                trash[i].gameObject.SetActive(here);
+                if (!here && !instantly && JuiceDirector.Instance != null) JuiceDirector.Instance.Glint(trash[i].transform.position);
+            }
         }
 
         void Update()

@@ -11,7 +11,7 @@ namespace OrbitalJanitors
         const int Rate = 44100;
         const float TwoPi = Mathf.PI * 2f;
 
-        static AudioClip sprayLoop, scrubLoop, jetLoop, hum, ding, fanfare, thud, blip, liftMusic, clunk, buzz, powerUp, generatorLoop;
+        static AudioClip sprayLoop, scrubLoop, jetLoop, hum, ding, fanfare, thud, blip, liftMusic, clunk, buzz, powerUp, generatorLoop, rustle, whoosh, chomp;
         static System.Random rng = new System.Random(12345);
 
         public static AudioClip SprayLoop => sprayLoop != null ? sprayLoop : sprayLoop = MakeSprayLoop();
@@ -29,6 +29,10 @@ namespace OrbitalJanitors
         public static AudioClip Buzz => buzz != null ? buzz : buzz = MakeBuzz();
         public static AudioClip GeneratorLoop => generatorLoop != null ? generatorLoop : generatorLoop = MakeGeneratorLoop();
         public static AudioClip PowerUp => powerUp != null ? powerUp : powerUp = MakePowerUp();
+
+        public static AudioClip Rustle => rustle != null ? rustle : rustle = MakeRustle();
+        public static AudioClip Whoosh => whoosh != null ? whoosh : whoosh = MakeWhoosh();
+        public static AudioClip Chomp => chomp != null ? chomp : chomp = MakeChomp();
 
         static float Noise() => (float)(rng.NextDouble() * 2.0 - 1.0);
 
@@ -189,6 +193,55 @@ namespace OrbitalJanitors
                      + (t > 0.055f ? (Mathf.Sin(TwoPi * 88f * late) * 0.9f + Noise() * 0.3f * Mathf.Exp(-late * 60f)) * Mathf.Exp(-late * 18f) : 0f);
             }
             return Clip("Clunk", d, 0.85f);
+        }
+
+        /// A bin bag being opened, and something dropped into it.
+        static AudioClip MakeRustle()
+        {
+            int n = (int)(Rate * 0.34f);
+            var d = new float[n];
+            float lp = 0f, grain = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                if (rng.NextDouble() < 0.012) grain = 0.35f + 0.65f * (float)rng.NextDouble(); // crinkles
+                grain *= 0.9965f;
+                lp += 0.55f * (Noise() - lp);
+                d[i] = (Noise() - lp) * grain * Mathf.Clamp01(t / 0.01f) * Mathf.Exp(-t * 5f);
+            }
+            return Clip("Rustle", d, 0.6f);
+        }
+
+        /// The incinerator's flames.
+        static AudioClip MakeWhoosh()
+        {
+            int n = (int)(Rate * 1.1f);
+            var d = new float[n];
+            float lp = 0f, brown = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, swell = Mathf.Clamp01(t / 0.12f) * Mathf.Exp(-t * 3.2f);
+                lp += Mathf.Lerp(0.06f, 0.22f, swell) * (Noise() - lp);
+                brown = Mathf.Clamp(brown * 0.996f + Noise() * 0.05f, -1f, 1f);
+                d[i] = (lp * 2.2f + brown * (0.7f + 0.3f * Mathf.Sin(TwoPi * 17f * t))) * swell;
+            }
+            return Clip("Whoosh", d, 0.8f);
+        }
+
+        /// One bite of a box monster: teeth, then a wet sort of crunch.
+        static AudioClip MakeChomp()
+        {
+            int n = (int)(Rate * 0.28f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, late = Mathf.Max(0f, t - 0.03f);
+                lp += 0.2f * (Noise() - lp);
+                float crunch = rng.NextDouble() < 0.02 ? Noise() : 0f;
+                d[i] = Mathf.Sin(TwoPi * (140f - 260f * t) * t) * Mathf.Exp(-t * 24f) + Noise() * 0.4f * Mathf.Exp(-t * 130f) + (lp * 1.4f + crunch * 0.6f) * Mathf.Exp(-late * 16f) * (t > 0.03f ? 1f : 0f);
+            }
+            return Clip("Chomp", d, 0.85f);
         }
 
         /// Wrong breaker.

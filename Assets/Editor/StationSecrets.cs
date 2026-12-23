@@ -310,33 +310,6 @@ namespace OrbitalJanitors.EditorTools
             st.gear[slot] = p.gameObject;
         }
 
-        static void SudslingerOnRack(Transform p)
-        {
-            var g = Pivot("Gun", p, Vector3.zero);
-            g.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            g.localScale = Vector3.one * 1.7f;
-            var own = new List<Renderer>();
-            BuildSprayer(g, new List<Renderer>(), own);
-            foreach (var r in own) if (r != null) Object.DestroyImmediate(r.gameObject);
-            foreach (int k in Both) Rod("Hook", p, new Vector3(k * 0.13f, -0.09f, 0.14f), new Vector3(k * 0.13f, -0.09f, -0.1f), 0.012f, mBrass);
-        }
-
-        /// <summary>
-        /// The Suds Cannon: a fat brass-mouthed barrel with a foam canister, clipped under the
-        /// Sudslinger. Also used for the one on the rack. Runs along +Z like the gun.
-        /// </summary>
-        static void BuildCannon(Transform c)
-        {
-            Shape(MeshKit.Lathe("CannonTube", V(0, 0), V(0.024f, 0), V(0.03f, 0.012f), V(0.03f, 0.12f), V(0.027f, 0.13f), V(0.03f, 0.15f), V(0.044f, 0.19f), V(0.047f, 0.2f), V(0.041f, 0.2f), V(0.028f, 0.16f), V(0, 0.155f)), "Tube", c, new Vector3(0f, -0.062f, 0.125f), mTeal, FaceForward);
-            Shape(MeshKit.Torus(0.046f, 0.0055f), "Mouth", c, new Vector3(0f, -0.062f, 0.325f), mBrass, FaceForward);
-            for (int i = 0; i < 3; i++) Shape(MeshKit.Torus(0.031f, 0.0045f), "Band", c, new Vector3(0f, -0.062f, 0.155f + i * 0.036f), i == 1 ? mOrange : mSteel, FaceForward);
-            foreach (float z in new[] { 0.15f, 0.215f }) Box("Clamp", c, new Vector3(0f, -0.028f, z), new Vector3(0.034f, 0.03f, 0.016f), mChar, 0.005f);
-            Shape(MeshKit.Capsule(0.021f, 0.1f), "Canister", c, new Vector3(0.05f, -0.052f, 0.17f), mPlunger, FaceForward);
-            Shape(MeshKit.Lathe("CanCap", V(0.012f, 0), V(0.012f, 0.014f), V(0, 0.016f)), "CanCap", c, new Vector3(0.05f, -0.052f, 0.219f), mBrass, FaceForward);
-            Shape(MeshKit.Tube("FoamFeed", 0.005f, new Vector3(0.05f, -0.052f, 0.23f), new Vector3(0.048f, -0.05f, 0.25f), new Vector3(0.034f, -0.055f, 0.258f), new Vector3(0.022f, -0.06f, 0.25f)), "Feed", c, Vector3.zero, mBrass);
-            for (int i = 0; i < 4; i++) Part(PrimitiveType.Sphere, "Foam", c, new Vector3(-0.014f + i * 0.0095f, -0.062f + (i % 2) * 0.012f, 0.292f), Vector3.one * (0.02f + i % 3 * 0.004f), mEye);
-        }
-
         /// <summary>Joins up a model's many shapes, one mesh per material, for things that aren't washable.</summary>
         static void Merge(Transform root)
         {
@@ -372,7 +345,7 @@ namespace OrbitalJanitors.EditorTools
             Room("Janitor's Closet", 10.3f, 6.3f, 13.9f, 10f, 3f, "room_machine", "floor_deck", Hole.Door('N', 12.1f));
             Doorway(new Vector3(12.1f, 0f, 10.15f), true, 2f, 2.5f, null, "closet", powered: true, window: true);
             GearRack(new Vector3(12.1f, 0f, 6.3f), 180f);
-            GearOnRack(0, new Vector3(12.1f, 1.5f, 6.52f), 180f, SudslingerOnRack);
+            GearOnRack(0, new Vector3(12.1f, 1.5f, 6.52f), 180f, p => OnHooks(p, BuildSquirtGun, 2f, 0.09f));
             SoapShelves(new Vector3(10.3f, 0f, 8.3f), -90f);
             MopRack(new Vector3(13.9f, 0f, 8f), 90f);
             MopBucket(new Vector3(10.85f, 0f, 6.85f), 0f);
@@ -415,15 +388,7 @@ namespace OrbitalJanitors.EditorTools
             Room("Janitor's Closet", -12.3f, -4.2f, -9.3f, -0.3f, 3f, "room_machine", "floor_deck", Hole.Door('E', -2.2f));
             Doorway(new Vector3(-9.15f, 0f, -2.2f), false, 2f, 2.5f, null, "closet", powered: true, window: true);
             GearRack(new Vector3(-12.3f, 0f, -2.2f), -90f);
-            GearOnRack(0, new Vector3(-12.08f, 1.62f, -2.2f), -90f, p =>
-            {
-                var c = Pivot("Cannon", p, new Vector3(0f, 0.16f, 0f));
-                c.localRotation = Quaternion.Euler(0f, 90f, 0f);
-                c.localScale = Vector3.one * 2.3f;
-                c.localPosition = new Vector3(-0.52f, 0.14f, 0f);
-                BuildCannon(c);
-                foreach (int k in Both) Rod("Hook", p, new Vector3(k * 0.13f, -0.08f, 0.16f), new Vector3(k * 0.13f, -0.08f, -0.08f), 0.012f, mBrass);
-            });
+            GearOnRack(0, new Vector3(-12.08f, 1.62f, -2.2f), -90f, p => OnHooks(p, BuildSudsCannon, 1.6f, 0.06f));
             GearOnRack(1, new Vector3(-12.08f, 0.89f, -2.65f), -90f, p => ShipDuck(p, 0.34f, 180f));
             SoapShelves(new Vector3(-10.9f, 0f, -0.3f), 0f);
             MopRack(new Vector3(-10.8f, 0f, -4.2f), 180f);

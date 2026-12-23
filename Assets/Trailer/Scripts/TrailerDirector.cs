@@ -98,7 +98,7 @@ namespace OrbitalJanitors.Trailer
             yield return null;
             AudioListener.volume = 0.66f; // leaves room for the music and the splashing together
             FindAnyObjectByType<GameUI>().DevSolo(false);
-            while (JanitorPlayer.Local == null || CrewState.Instance == null || CrewState.Instance.Station < 0 || JanitorPlayer.Local.Kit == 0) yield return null;
+            while (JanitorPlayer.Local == null || CrewState.Instance == null || CrewState.Instance.Station < 0 || !JanitorPlayer.Local.Kit.Known) yield return null;
             QualitySettings.antiAliasing = 8;
             QualitySettings.shadowDistance = 60f;
 
@@ -230,9 +230,10 @@ namespace OrbitalJanitors.Trailer
             StationRoot.Activate(s.station); // so its things are known
             var clean = new List<int>();
             foreach (var d in CleaningJob.Surfaces) if (Matches(s.clean, d) && !Matches(s.dirty, d)) clean.Add(d.surfaceId);
-            int kit = Kits.With(0, Gear.Sudslinger), finds = s.station == 0 ? Finds.GearBit(0) : 0;
-            for (int i = 0; i < s.upgrades.Length; i++) kit = Kits.WithLevel(kit, i, s.upgrades[i]);
-            if (s.cannon) { kit = Kits.With(kit, Gear.SudsCannon); if (s.station == 1) finds |= Finds.GearBit(0); }
+            int finds = s.station == 0 ? Finds.GearBit(0) : 0;
+            var kit = new Locker().WithGun(Armory.Squirt).WithGun(Armory.Slinger).WithAlt(Armory.Slinger);
+            for (int i = 0; i < 3 && i < s.upgrades.Length; i++) kit = kit.WithLevel(Armory.Slinger, i, s.upgrades[i]);
+            if (s.cannon) { kit = kit.WithGun(Armory.Cannon); if (s.station == 1) finds |= Finds.GearBit(0); }
             if (s.duck && s.station == 1) finds |= Finds.GearBit(1);
             repairs = s.repairs;
             CrewState.Instance.Stage(s.station, s.seed, clean.ToArray(), s.power, s.breakers, s.repairs, finds, kit, s.money);

@@ -612,15 +612,70 @@ def names():
     """Stitched name tags for the janitors (same order as Cast in CrewDoor.cs) and a sticker for the blaster."""
     def pic(name, w, h, bg, fn, ppm):
         s = Sheet(w, h, ppm, bg); fn(s); s.rgb.save(os.path.join(OUT, name + ".png")); print(name)
-    for i, who in enumerate(("GUS", "DOT", "PIP", "MOE", "BEEP", "ZIB", "NAN", "FINN")):
+    for i, who in enumerate(("GUS", "DOT", "PIP", "MOE", "BEEP", "ZIB", "NAN", "FINN", "SPIKE", "MITZI", "CRISPIN", "GLOOP")):
         def tag(s, who=who):
-            s.frame(.006, .006, .114, .044, RED, .003, .008); s.text(.06, .025, who, .03, (30, 44, 74))
+            s.frame(.006, .006, .114, .044, RED, .003, .008); s.text(.06, .025, who, .03 if len(who) < 6 else .024, (30, 44, 74))
             for x in range(18): s.rect(.008 + x * .006, .0015, .011 + x * .006, .003, RED); s.rect(.008 + x * .006, .047, .011 + x * .006, .0485, RED)
         pic("name_%d" % (i + 1), .12, .05, (246, 240, 224), tag, 4000)
     pic("soap_sticker", .1, .1, (250, 226, 110), lambda s: (s.frame(.006, .006, .094, .094, INK, .004, .01), s.text(.05, .066, "99%", .034, RED), s.text(.05, .036, "SOAP", .024, INK), s.text(.05, .017, "1% HOPE", .013, INK)), 3000)
 
 
+def litter():
+    """The box monsters' faces, the incinerator's sign and what's printed on the trash and the ship parts."""
+    def pic(name, w, h, bg, fn, ppm=600):
+        s = Sheet(w, h, ppm, bg); fn(s); s.rgb.save(os.path.join(OUT, name + ".png")); print(name)
+    G = ((230, 218, 188), (58, 62, 72), "C-22", "DO NOT OPEN", "WE MEAN IT THIS TIME!")
+    B = ((150, 62, 92), (66, 26, 48), "M-13", "STAFF LUNCH", "DO NOT LET IT SEE YOURS!")
+    for name, (col, dark, big, one, two) in (("crate_c_face", G), ("crate_m_face", B)):
+        s = Sheet(3, 2, 400, dark, .6); m = .11
+        s.rect(0, 0, 3, 2, dark, height=170); s.rect(m, m, 3 - m, 2 - m, col, height=110, r=.05)
+        for i in range(1, 9):
+            x = m + i * (3 - 2 * m) / 9; s.rect(x - .035, m + .1, x + .035, 2 - m - .1, tuple(int(v * .93) for v in col), height=150, r=.03)
+        s.rect(.62, 1.12, 2.38, 1.52, WHITE, height=150, r=.04)      # the label, above the eyes
+        s.text(1.5, 1.375, one, .2, INK); s.text(1.5, 1.2, two, .078, RED)
+        for x in (.055, 2.945):
+            for k in range(8): s.rivet(x, .12 + k * 1.76 / 7, .02)
+        s.save(name, scuffs=40, wear=.10, edge=.25)
+    crate("crate_m_front", 3, 2, *B); crate("crate_m_side", 2, 2, *B); crate("crate_m_top", 3, 2, *B, top=True)
+
+    def sign(s):
+        s.rect(.01, .01, 1.19, .41, (120, 34, 24), r=.03); s.frame(.025, .025, 1.175, .395, YELLOW, .012, .025)
+        s.text(.6, .275, "TRASH IN, CASH OUT", .1, YELLOW)
+        s.text(.6, .13, "PLEASE KEEP YOUR EYEBROWS OUTSIDE", .046, WHITE)
+    pic("sign_incinerator", 1.2, .42, (28, 30, 36), sign, 1100)
+
+    def note(s):
+        s.text(.27, .315, "FEED ME", .07, INK); s.text(.27, .215, "TRASH", .085, RED)
+        s.text(.27, .125, "I HAVE HATS.", .042, INK); s.text(.27, .06, "NO REFUNDS.", .024, (120, 110, 96))
+        for x in (.05, .49): s.disc(x, .06, .022, (96, 76, 48), .004)
+    pic("sign_monster", .54, .4, (244, 236, 206), note, 1400)
+
+    def pizza(s):
+        s.frame(.01, .01, .35, .35, RED, .006, .01); s.disc(.18, .2, .1, RED); s.disc(.18, .2, .085, (244, 200, 96))
+        for x, y in ((.15, .23), (.21, .22), (.17, .16), (.22, .17)): s.disc(x, y, .016, RED)
+        s.text(.18, .06, "SPACE PIZZA", .036, INK); s.text(.18, .325, "NOW WITH GRAVITY", .017, RED)
+    pic("pizza_box", .36, .36, (226, 204, 166), pizza, 1400)
+
+    def manual(s):
+        s.rect(0, 0, .22, .3, (22, 92, 118)); s.rect(.015, .175, .205, .285, WHITE, r=.006)
+        s.text(.11, .252, "HOW TO FLY", .03, INK); s.text(.11, .216, "A SPACESHIP", .026, INK); s.text(.11, .188, "FOR BEGINNERS", .015, RED)
+        s.disc(.11, .1, .045, YELLOW); s.text(.11, .1, "?", .07, INK); s.text(.11, .03, "PAGES 1 TO 3 ARE MISSING", .0115, WHITE)
+    pic("manual", .22, .3, (22, 92, 118), manual, 2200)
+
+    def board(s):
+        r = np.random.default_rng(5)
+        for i in range(16):
+            y = .015 + i * .0125; x0, x1 = sorted(r.uniform(.01, .29, 2)); s.rect(x0, y, x1, y + .003, (120, 196, 110))
+            s.disc(x0, y + .0015, .004, (226, 190, 96)); s.disc(x1, y + .0015, .004, (226, 190, 96))
+        for i in range(9): x = .02 + i * .0325; s.rect(x, .03, x + .003, .17, (92, 170, 92))
+    pic("circuit", .3, .2, (20, 84, 52), board, 2400)
+
+    def tag(s):
+        s.frame(.004, .004, .096, .056, (150, 120, 80), .002, .004); s.text(.05, .039, "LOST PROPERTY", .0105, INK); s.text(.05, .021, "OWNER: NOBODY", .0085, RED)
+    pic("lost_tag", .1, .06, (232, 206, 156), tag, 5000)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    jobs = dict(walls=walls, floor=floor, crates=crates, solar=solar, signs=signs, details=details, space=space, rooms=rooms, stations=stations, names=names)
+    jobs = dict(walls=walls, floor=floor, crates=crates, solar=solar, signs=signs, details=details, space=space, rooms=rooms, stations=stations, names=names, litter=litter)
     for name in (sys.argv[1:] or jobs): jobs[name]()   # e.g. "make_textures.py details" redraws only those

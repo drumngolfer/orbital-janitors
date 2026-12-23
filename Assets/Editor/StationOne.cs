@@ -13,7 +13,7 @@ namespace OrbitalJanitors.EditorTools
         static StationVisuals BuildStationOne()
         {
             BeginStation(0, "Bay 7 Station", Vector3.zero);
-            Hangar(out var watchers, out var eyes, out var fan, out var beacons, out var hum);
+            Hangar(out var watchers, out var fan, out var beacons, out var hum);
             Corridor();
             Canteen();
             SupplyOffice();
@@ -31,6 +31,20 @@ namespace OrbitalJanitors.EditorTools
             FuseSpot(new Vector3(5.95f, 0.85f, 16.1f), new Vector3(90f, 10f, 0f));     // office desk
             FuseSpot(new Vector3(-9.3f, 1.015f, 21.9f), new Vector3(90f, 45f, 0f));     // canteen, on a crate in the corner
 
+            // Twelve hiding places for the six parts the ship needs
+            HidingSpot(-5.3f, 1.5f, 2.6f, 40f);      // on the noodle crate
+            HidingSpot(9.35f, 0f, 6.05f, -60f);      // by the fuel tanks
+            HidingSpot(-9.4f, 0f, -9.2f, 140f);      // in the corner, past the lockers
+            HidingSpot(1.05f, 0f, 10.75f, 200f);     // corridor, behind the crate
+            HidingSpot(-0.95f, 0f, 20.45f, 80f);     // canteen, between the counter and the fridge
+            HidingSpot(-9.45f, 0f, 16.0f, -90f);     // canteen, under the chart
+            HidingSpot(1.0f, 0f, 14.15f, 160f);      // office, behind the door
+            HidingSpot(14.0f, 0f, 20.1f, 60f);       // beside the generator
+            HidingSpot(13.7f, 0.8f, 14.4f, 200f);    // on the parts crate, where nobody would ever look
+            HidingSpot(-15.2f, 0f, 3.95f, 180f);     // between the bunks
+            HidingSpot(-10.85f, 0f, 9.45f, 30f);     // crew quarters, behind the door
+            HidingSpot(10.8f, 0f, 9.45f, -30f);      // in the closet, on the way out
+
             st.spawn = Pivot("Spawn", stRoot, new Vector3(0f, 0f, -7f));
             st.menuView = new StationRoot.View { from = new Vector3(-0.35f, 1.5f, -6.9f), at = new Vector3(0.45f, 1.75f, 0f), fov = 60f };
             st.rookieSpot = Pivot("RookieSpot", stRoot, new Vector3(1.7f, 0f, -4.6f));
@@ -46,7 +60,6 @@ namespace OrbitalJanitors.EditorTools
 
             var fx = EndStation(C(150, 144, 136), C(78, 82, 98));
             fx.watchers = watchers;
-            fx.crateEyes = eyes;
             fx.fan = fan;
             fx.beacons = beacons;
             return fx;
@@ -54,7 +67,7 @@ namespace OrbitalJanitors.EditorTools
 
         // ---------------- Hangar ----------------
 
-        static void Hangar(out Transform[] watchers, out Transform[] eyes, out Transform fan, out Transform[] beacons, out DirtMaskSurface hum)
+        static void Hangar(out Transform[] watchers, out Transform fan, out Transform[] beacons, out DirtMaskSurface hum)
         {
             const float top = 9f;
             RoomInfo("Hangar", -10f, -10f, 10f, 10f, top);
@@ -77,6 +90,7 @@ namespace OrbitalJanitors.EditorTools
             Tiles("Hangar roof", -10f, -10f, -4.35f, 10f, top, true, Grimy("ceiling", false));
             Tiles("Hangar roof", 4.35f, -10f, 10f, 10f, top, true, Grimy("ceiling", false));
             Solid("Lid", stRoot, new Vector3(0f, 9.32f, 0f), new Vector3(20.6f, 0.4f, 20.6f));
+            Underside(-10f, -10f, 10f, 10f);
             foreach (int k in Both) Box("RoofSlab", dressing, new Vector3(k * 7.3f, top + 0.17f, 0f), new Vector3(6.2f, 0.3f, 20.6f), mChar);
 
             // The big window and the skylight
@@ -148,7 +162,7 @@ namespace OrbitalJanitors.EditorTools
 
             ControlRoom(dressing);
             beacons = Airlock();
-            HangarStuff(out eyes, out hum);
+            HangarStuff(out hum);
             Overhead(out watchers, out fan);
             Ship(new Vector3(0f, 1.17f, 0f), 168f, 0);
 
@@ -242,23 +256,15 @@ namespace OrbitalJanitors.EditorTools
             return beacons.ToArray();
         }
 
-        static void HangarStuff(out Transform[] eyes, out DirtMaskSurface hum)
+        static void HangarStuff(out DirtMaskSurface hum)
         {
             // Cargo
             Crate("Crate_A", "Noodle crate", new Vector3(-5f, 0f, 3f), new Vector3(2f, 1.5f, 2f), "crate_a");
             Crate("Crate_B", "Small crate", new Vector3(-2.9f, 0f, 4.2f), new Vector3(1.5f, 1f, 1.5f), "crate_b");
-            hum = Crate("Crate_C", "Humming crate", new Vector3(5.6f, 0f, -2f), new Vector3(3f, 2f, 2f), "crate_c");
+            hum = MonsterCrate("Humming crate", new Vector3(5.6f, 0f, -2f), 0f, 1f, "crate_c"); // StationLitter.cs
             hum.gameObject.name = "Crate_C"; // the story looks for it
             Crate("Crate_C_Top", "Plant crate", new Vector3(5.6f, 2f, -2f), new Vector3(1.5f, 1.2f, 1.5f), "crate_ctop");
-            var list = new List<Transform>();
-            foreach (int k in Both)
-            {
-                var eye = Pivot("SomethingsEye", hum.transform, new Vector3(0.85f + k * 0.085f, 0.352f, -1.017f));
-                Part(PrimitiveType.Sphere, "Glow", eye, Vector3.zero, new Vector3(0.11f, 0.125f, 0.012f), mAmber);
-                Part(PrimitiveType.Sphere, "Slit", eye, new Vector3(0f, 0f, -0.005f), new Vector3(0.024f, 0.09f, 0.012f), mPupil);
-                list.Add(eye);
-            }
-            eyes = list.ToArray();
+            Incinerator(new Vector3(-10f, 0f, 0.4f), -90f);
 
             Prop("Solar panel", new Vector3(4.2f, 0f, 6.4f), 0f, SolarPanel);
 

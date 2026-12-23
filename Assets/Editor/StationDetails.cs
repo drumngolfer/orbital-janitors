@@ -91,30 +91,6 @@ namespace OrbitalJanitors.EditorTools
                 for (int i = 0; i < 6; i++)
                     Squash(Shape(leaf, "VineLeaf", crate, new Vector3(0.54f, size.y - 0.15f - i * 0.14f, -0.79f), mLeaf, new Vector3(35f, i % 2 == 0 ? 110f : -110f, 0f)), 0.55f, 0.5f, 0.17f);
             }
-
-            if (name == "Crate_C") // whatever is in here, it is awake
-            {
-                float face = -size.z / 2f;
-                var link = MeshKit.Torus(0.042f, 0.0125f);
-                for (int i = 0; i < 44; i++)
-                {
-                    float k = i / 43f * 2f - 1f;
-                    var go = Shape(link, "Chain", crate, new Vector3(k * 1.44f, 1.7f - 0.13f * (1f - k * k), face - 0.035f), mSteel, new Vector3(i % 2 == 0 ? 90f : 35f, 0f, 0f));
-                    Squash(go, 1.25f, 1f, 0.85f);
-                }
-                Box("Padlock", crate, new Vector3(0f, 1.47f, face - 0.06f), new Vector3(0.2f, 0.17f, 0.075f), mBrass, 0.025f);
-                Shape(MeshKit.Tube("Shackle", 0.017f, new Vector3(-0.062f, 0.07f, 0f), new Vector3(-0.06f, 0.15f, 0f), new Vector3(0f, 0.19f, 0f), new Vector3(0.06f, 0.15f, 0f), new Vector3(0.062f, 0.07f, 0f)), "Shackle", crate, new Vector3(0f, 1.47f, face - 0.06f), mSteel);
-                Box("Keyhole", crate, new Vector3(0f, 1.46f, face - 0.099f), new Vector3(0.022f, 0.05f, 0.006f), mRubber, 0.002f);
-
-                var vent = Pivot("Vent", crate, new Vector3(0.85f, 0.34f, face));
-                Box("VentDark", vent, new Vector3(0f, 0f, -0.004f), new Vector3(0.6f, 0.26f, 0.02f), mRubber, 0.006f);
-                foreach (int k in new[] { -1, 1 })
-                {
-                    Box("VentSide", vent, new Vector3(k * 0.31f, 0f, -0.025f), new Vector3(0.05f, 0.32f, 0.06f), mChar, 0.015f);
-                    Box("VentEdge", vent, new Vector3(0f, k * 0.145f, -0.025f), new Vector3(0.66f, 0.05f, 0.06f), mChar, 0.015f);
-                }
-                for (int i = 0; i < 3; i++) Box("Bar", vent, new Vector3(-0.2f + i * 0.2f, 0f, -0.045f), new Vector3(0.022f, 0.27f, 0.02f), mSteel, 0.006f);
-            }
         }
     }
 }

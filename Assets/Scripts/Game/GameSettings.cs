@@ -114,11 +114,34 @@ namespace OrbitalJanitors
 
         public static string RawPlayerName => PlayerPrefs.GetString(Prefix + "playerName", "");
 
-        /// <summary>Which janitor you are (see Cast).</summary>
+        /// <summary>Which janitor you are (see Cast). One you no longer own turns back into the first.</summary>
         public static int Look
         {
-            get => LookOverride ?? Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "look", 0), 0, Cast.Names.Length - 1);
+            get
+            {
+                int look = LookOverride ?? Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "look", 0), 0, Cast.Names.Length - 1);
+                return LookOverride != null || Wardrobe.Owns(Wardrobe.Shelf.Character, look) ? look : 0;
+            }
             set => PlayerPrefs.SetInt(Prefix + "look", value);
+        }
+
+        /// <summary>What you wear over your overalls (see Wardrobe).</summary>
+        public static int Costume
+        {
+            get
+            {
+                int c = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "costume", 0), 0, Wardrobe.Costumes.Length - 1);
+                return Wardrobe.Owns(Wardrobe.Shelf.Costume, c) ? c : 0;
+            }
+            set => PlayerPrefs.SetInt(Prefix + "costume", value);
+        }
+
+        /// <summary>What you've bought from the box monsters: a bit each.</summary>
+        public static int Bought(Wardrobe.Shelf s) => PlayerPrefs.GetInt(Prefix + "bought" + s, 0);
+        public static void SetBought(Wardrobe.Shelf s, int bits)
+        {
+            PlayerPrefs.SetInt(Prefix + "bought" + s, bits);
+            Save();
         }
 
         /// <summary>Set by the autotest.</summary>

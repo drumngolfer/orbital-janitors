@@ -78,7 +78,8 @@ namespace OrbitalJanitors.EditorTools
 
             var fx = stRoot.gameObject.AddComponent<StationVisuals>();
             fx.probes = probes.ToArray();
-            fx.beacons = fx.watchers = fx.crateEyes = new Transform[0];
+            fx.beacons = fx.watchers = new Transform[0];
+            ScatterLitter(); // StationLitter.cs
             BakeReach();
             return fx;
         }
@@ -139,6 +140,18 @@ namespace OrbitalJanitors.EditorTools
                     Flat(display, stRoot, c, rot, w, h, mat, new Vector4(a / tw, y0 / th, w / tw, h / th), noise + new Vector2(a, y0));
                     Solid("Blocker", stRoot, c + back * 0.15f, new Vector3(w, h, 0.25f)).transform.localRotation = rot;
                 }
+                // The wall itself is a picture that only faces into the room. This is the hull behind it, for anyone
+                // looking at the room from outside through another room's window. It reaches round the corners.
+                float e0 = u0 <= 0f ? 0.15f : 0f, e1 = u1 >= length ? 0.15f : 0f, up = y1 >= height ? 0.06f : 0f;
+                Hull(leftBottom + right * ((u0 - e0 + u1 + e1) / 2f) + back * 0.125f + Vector3.up * ((y0 + y1 + up) / 2f), new Vector3(u1 - u0 + e0 + e1, y1 - y0 + up, 0.04f), mCream);
+                if (y1 - y0 < 1.5f) return;
+                for (int i = 0, ribs = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 2.4f)); i <= ribs; i++)
+                    Hull(leftBottom + right * Mathf.Lerp(u0 - e0 + 0.07f, u1 + e1 - 0.07f, i / (float)ribs) + back * 0.15f + Vector3.up * ((y0 + y1) / 2f), new Vector3(0.14f, y1 - y0, 0.05f), mChar);
+            }
+            void Hull(Vector3 at, Vector3 size, Material m)
+            {
+                var plate = Box("Hull", dressing, at, size, m, 0.008f, rot.eulerAngles);
+                plate.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; // the wall already casts one
             }
             holes.Sort((p, q) => p.u0.CompareTo(q.u0));
             float u = 0f;
@@ -191,7 +204,12 @@ namespace OrbitalJanitors.EditorTools
             Solid("UnderFloor", stRoot, new Vector3((x0 + x1) / 2f, -0.11f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.6f, 0.2f, z1 - z0 + 0.6f));
             Solid("Lid", stRoot, new Vector3((x0 + x1) / 2f, h + 0.11f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.6f, 0.2f, z1 - z0 + 0.6f));
             Box("Roof", dressing, new Vector3((x0 + x1) / 2f, h + 0.12f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.3f, 0.2f, z1 - z0 + 0.3f), mCream, 0.05f);
+            Underside(x0, z0, x1, z1);
         }
+
+        /// <summary>The bottom of a room, so that it looks solid from outside.</summary>
+        static void Underside(float x0, float z0, float x1, float z1) =>
+            Box("Underside", dressing, new Vector3((x0 + x1) / 2f, -0.2f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.3f, 0.3f, z1 - z0 + 0.3f), mChar, 0.05f);
 
         static void RoomInfo(string name, float x0, float z0, float x1, float z1, float h)
         {
@@ -517,7 +535,7 @@ namespace OrbitalJanitors.EditorTools
             {
                 var d = point - e;
                 float dist = d.magnitude;
-                if (dist > 6.6f || dist < 0.2f || Vector3.Dot(d, normal) > -0.08f * dist) return false;
+                if (dist > 5.2f || dist < 0.2f || Vector3.Dot(d, normal) > -0.08f * dist) return false;
                 // Water spreads, so landing a hand's width short is as good as hitting it.
                 return !Physics.Raycast(e, d / dist, out var h, dist - 0.02f, JanitorPlayer.SprayMask) || h.distance > dist - 0.18f;
             }

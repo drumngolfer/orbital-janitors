@@ -3,7 +3,7 @@ using System;
 namespace OrbitalJanitors
 {
     /// <summary>Things waiting in a janitor's closet.</summary>
-    public enum Gear { Sudslinger, SudsCannon, ShipDuck }
+    public enum Gear { SquirtGun, SudsCannon, ShipDuck }
 
     /// <summary>Lasting extras from secrets and from finding every secret on a station.</summary>
     public enum Perk { None, Jump, Refill, Thrust, Range, Pay, Discount }
