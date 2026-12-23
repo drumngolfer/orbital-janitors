@@ -1,0 +1,4 @@
+# Keep every file exactly as it is, line endings included
+* -text
+Assets/Meshes/*.asset binary
+Assets/Scenes/*.unity -diff
