@@ -186,7 +186,9 @@ namespace OrbitalJanitors.EditorTools
             LoadGunPaint();     // JanitorGuns.cs
             LoadFacePaint();    // JanitorFaces.cs
             LoadCostumePaint(); // JanitorCostumes.cs
-            LoadLitterPaint();  // StationLitter.cs
+            LoadLitterPaint(); // StationLitter.cs
+            LoadHotelPaint();  // StationHotel.cs
+            LoadMallPaint();   // StationMall.cs
             AssetDatabase.SaveAssets();
         }
 

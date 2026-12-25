@@ -3,8 +3,8 @@ using UnityEngine;
 namespace OrbitalJanitors
 {
     /// <summary>
-    /// Runtime upkeep for a station's look: quality settings the lighting relies on, spinning
-    /// warning beacons, watching cameras, and reflections that refresh as rooms get cleaner.
+    /// Runtime upkeep for a station's look: spinning warning beacons, watching cameras, and
+    /// reflections that refresh as rooms get cleaner.
     /// </summary>
     public class StationVisuals : MonoBehaviour
     {
@@ -16,15 +16,14 @@ namespace OrbitalJanitors
         public Transform[] watchers;   // security cameras that follow whoever is watching
 
         float nextProbe;
+        float[] seen;       // how clean each room was at its last picture, plus 1 with the lights on
         int catchUp;
+        StationRoot rooms;
 
         void Awake()
         {
+            rooms = GetComponent<StationRoot>();
             Physics.IgnoreLayerCollision(0, JanitorPlayer.SprayOnlyLayer); // exact shapes are for water; feet use the simple boxes
-            QualitySettings.pixelLightCount = 6;
-            QualitySettings.antiAliasing = 4;
-            QualitySettings.shadowDistance = 45f;
-            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
         }
 
         void OnEnable()
@@ -39,6 +38,8 @@ namespace OrbitalJanitors
             CleaningJob.StationApplied -= RefreshAll;
             StationRoot.PoweredUp -= RefreshAll;
         }
+
+        void LateUpdate() => DirtMaskSurface.UploadAll();
 
         void RefreshAll() => catchUp = probes.Length * 2; // round them all twice: the light may still be coming up
 
@@ -58,7 +59,8 @@ namespace OrbitalJanitors
                 foreach (var w in watchers)
                     w.rotation = Quaternion.RotateTowards(w.rotation, Quaternion.LookRotation(you - w.position), 35f * dt);
 
-            // One room's reflections at a time: every room after a big change, then just the one you're in.
+            // One room's reflections at a time: every room after a big change, then just the one you're in,
+            // and only if something in it looks different. Each time costs as much as drawing the room six times.
             if (probes.Length > 0 && t >= nextProbe)
             {
                 int which = -1;
@@ -66,8 +68,13 @@ namespace OrbitalJanitors
                 else
                     for (int i = 0; i < probes.Length; i++)
                         if (probes[i].bounds.Contains(you)) which = i;
-                nextProbe = t + (catchUp > 0 ? 0.35f : 5f);
-                if (which >= 0) probes[which].RenderProbe(); // spread over several frames (time slicing)
+                nextProbe = t + (catchUp > 0 ? 0.35f : PictureQuality.ReflectionPause);
+                if (which < 0) return;
+                if (seen == null) seen = new float[probes.Length];
+                float now = CleaningJob.Progress(rooms.rooms[which].name) + (rooms.Lit ? 1f : 0f);
+                if (catchUp == 0 && Mathf.Abs(now - seen[which]) < 0.004f) return;
+                seen[which] = now;
+                probes[which].RenderProbe(); // spread over several frames (time slicing)
             }
         }
     }

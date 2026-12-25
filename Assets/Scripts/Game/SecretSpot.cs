@@ -24,6 +24,8 @@ namespace OrbitalJanitors
         public ParticleSystem[] drips = new ParticleSystem[0];
         [Tooltip("Plays a different tune for each step.")]
         public AudioSource music;
+        [Tooltip("Dings for each step.")]
+        public Transform bell;
         [Tooltip("Found by washing this.")]
         public DirtMaskSurface wash;
 
@@ -51,6 +53,8 @@ namespace OrbitalJanitors
                         music.Play();
                         musicEnds = Time.time + 14f;
                     }
+            if (bell != null && !instantly && steps >= 0 && done != steps && JuiceDirector.Instance != null)
+                JuiceDirector.Instance.PlayAt(ProceduralAudio.Ding, bell.position, 0.9f, 1.34f, 0.8f);
             steps = done;
             for (int i = 0; i < uses.Length; i++)
             {

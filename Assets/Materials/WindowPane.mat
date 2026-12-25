@@ -37,5 +37,6 @@ Material:
     - _DirtColor2: {r: 0.37999994, g: 0.28999996, b: 0.21999997, a: 1}
     - _FlashColor: {r: 0.45, g: 0.9, b: 1, a: 1}
     - _NoiseScale: {r: 10, g: 10, b: 0, a: 0}
+    - _Runs: {r: 5, g: 0.5, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

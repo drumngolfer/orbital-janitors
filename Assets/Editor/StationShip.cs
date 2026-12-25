@@ -31,7 +31,52 @@ namespace OrbitalJanitors.EditorTools
             foreach (float z in new[] { -0.8f, 0.8f }) Rod("Leg", p, new Vector3(k * 0.55f, -0.7f, z), new Vector3(k * 0.62f, -1.1f, z), 0.045f, mSteel);
         }
 
-        /// <summary>`broken`: which set of damage, 0 or 1 (one per station).</summary>
+        static void Fin(Transform p, int k)
+        {
+            Box("Fin", p, new Vector3(k * 0.62f, 0.95f, -1.6f), new Vector3(0.08f, 0.7f, 0.6f), mTeal, 0.03f, new Vector3(-18f, 0f, k * -14f));
+            Part(PrimitiveType.Sphere, "NavLight", p, new Vector3(k * 0.72f, 1.3f, -1.75f), Vector3.one * 0.09f, k > 0 ? mRed : mLampCool);
+        }
+
+        static void WindscreenWiper(Transform p) => Rod("Wiper", p, new Vector3(0.05f, 0.44f, 1.86f), new Vector3(0.3f, 0.83f, 1.42f), 0.013f, mRubber);
+
+        /// <summary>The extra long tank from the second station.</summary>
+        static void LongTank(Transform p)
+        {
+            Shape(MeshKit.Capsule(0.3f, 1.5f), "LongTank", p, new Vector3(0f, 1.24f, -0.2f), mOrange, FaceForward);
+            foreach (float z in new[] { -0.6f, 0.2f }) Shape(MeshKit.Torus(0.302f, 0.02f), "TankStrap", p, new Vector3(0f, 1.24f, z), mChar, FaceForward);
+            Card("TankLabel", p, new Vector3(0.305f, 1.24f, -0.2f), V(0.3f, 0.3f), Picture("spicy"), new Vector3(0f, -90f, 0f));
+        }
+
+        static void FuelLine(Transform p)
+        {
+            Shape(MeshKit.Tube("FuelLine", 0.045f, new Vector3(1.0f, -0.55f, -0.9f), new Vector3(1.16f, -0.6f, -0.6f), new Vector3(1.17f, -0.62f, 0.1f), new Vector3(1.02f, -0.55f, 0.7f)), "FuelLine", p, Vector3.zero, mBrass);
+            foreach (float z in new[] { -0.45f, 0f }) Shape(MeshKit.Torus(0.05f, 0.016f), "Clamp", p, new Vector3(1.165f, -0.61f, z), mSteel, FaceForward);
+        }
+
+        /// <summary>A point on top of the canopy, a little off the glass.</summary>
+        static Vector3 OnCanopy(float x, float z)
+        {
+            var s = new[] { (0.6f, 0.62f, 0.36f, 0.6f), (1f, 0.72f, 0.42f, 0.5f), (1.5f, 0.6f, 0.34f, 0.32f), (1.95f, 0.05f, 0.03f, 0.1f) }; // z, half width, half height, middle
+            int i = z < 1f ? 0 : z < 1.5f ? 1 : 2;
+            float k = Mathf.InverseLerp(s[i].Item1, s[i + 1].Item1, z), w = Mathf.Lerp(s[i].Item2, s[i + 1].Item2, k), h = Mathf.Lerp(s[i].Item3, s[i + 1].Item3, k), y = Mathf.Lerp(s[i].Item4, s[i + 1].Item4, k);
+            return new Vector3(x, y + h * Mathf.Pow(Mathf.Max(0.01f, 1f - Mathf.Pow(Mathf.Min(1f, Mathf.Abs(x) / w), 2.8f)), 1f / 2.8f) + 0.008f, z);
+        }
+
+        /// <summary>Neon round the belly of the ship, from the closet on the third station.</summary>
+        static void Underglow(Transform p, float s)
+        {
+            var ring = new List<Vector3>();
+            for (int i = 0; i <= 28; i++)
+            {
+                float a = i * Mathf.PI / 14f, x = Mathf.Cos(a), z = Mathf.Sin(a); // a rounded box
+                float r = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(x), 4f) + Mathf.Pow(Mathf.Abs(z), 4f), 0.25f);
+                ring.Add(new Vector3(x * r * 0.78f, 0f, z * r * 1.45f) * s);
+            }
+            Shape(MeshKit.Tube($"Underglow{s:0.00}", 0.028f * Mathf.Max(s, 0.45f), ring.ToArray()), "Tube", p, Vector3.zero, mNeonPink);
+            for (int i = 0; i < 4; i++) Box("Clip", p, ring[i * 7 + 3] + Vector3.up * 0.02f * s, new Vector3(0.09f, 0.09f, 0.09f) * Mathf.Max(s, 0.4f), mChar, 0.008f);
+        }
+
+        /// <summary>`broken`: which set of damage, 0 to 2 (one per station). What you mended before stays mended.</summary>
         static void Ship(Vector3 pos, float yaw, int broken)
         {
             st.brokenParts = new GameObject[3];
@@ -51,7 +96,7 @@ namespace OrbitalJanitors.EditorTools
                 {
                     Card("Name", ship, new Vector3(k * 1.095f, 0.12f, -0.55f), V(1.3f, 0.36f), name, new Vector3(0f, k * -90f, 0f));
                     if (k > 0 || broken != 0) Engine(ship, new Vector3(k * 1.38f, -0.05f, -1.35f), FaceForward);
-                    Box("Fin", ship, new Vector3(k * 0.62f, 0.95f, -1.6f), new Vector3(0.08f, 0.7f, 0.6f), mTeal, 0.03f, new Vector3(-18f, 0f, k * -14f));
+                    if (broken != 2) Fin(ship, k);
                     if (k < 0 || broken != 1) Skid(ship, k);
                     Shape(headlight, "Headlight", ship, new Vector3(k * 0.42f, -0.3f, 2.02f), mLampWarm, new Vector3(75f, k * 14f, 0f));
                 }
@@ -63,7 +108,6 @@ namespace OrbitalJanitors.EditorTools
                 foreach (int k in new[] { -1, 1 })
                 {
                     Part(PrimitiveType.Sphere, "TailLight", ship, new Vector3(k * 0.6f, 0.2f, -2.1f), new Vector3(0.13f, 0.13f, 0.06f), mRed);
-                    Part(PrimitiveType.Sphere, "NavLight", ship, new Vector3(k * 0.72f, 1.3f, -1.75f), Vector3.one * 0.09f, k > 0 ? mRed : mLampCool);
                     // Porthole
                     var o = new Vector3(k, 0f, 0.1f);
                     var at = new Vector3(k * 1.035f, 0.12f, 0.85f);
@@ -79,7 +123,7 @@ namespace OrbitalJanitors.EditorTools
                     Shape(MeshKit.Tube("TugPipe", 0.035f, new Vector3(0.95f, 0.5f, -0.75f), new Vector3(1.16f, 0.5f, -0.95f), new Vector3(1.3f, 0.42f, -1.15f), new Vector3(1.38f, 0.32f, -1.3f)), "TugPipe", plumbing, Vector3.zero, mBrass);
                 }
                 // Wiper, dish and roof box
-                Rod("Wiper", ship, new Vector3(0.05f, 0.44f, 1.86f), new Vector3(0.3f, 0.83f, 1.42f), 0.013f, mRubber);
+                if (broken != 2) WindscreenWiper(ship);
                 Shape(MeshKit.SmoothLathe("Dish", V(0, 0), V(0.12f, 0.03f), V(0.24f, 0.12f), V(0.3f, 0.24f), V(0.285f, 0.24f), V(0.11f, 0.05f), V(0, 0.02f)), "Dish", ship, new Vector3(0.1f, 1.1f, -0.95f), mShell, new Vector3(42f, 20f, 0f));
                 Rod("DishPost", ship, new Vector3(0.1f, 0.78f, -0.95f), new Vector3(0.1f, 1.12f, -0.95f), 0.03f, mSteel);
 
@@ -101,6 +145,11 @@ namespace OrbitalJanitors.EditorTools
                 var duck = Pivot("Swap duck", Keep(ship), new Vector3(0f, 0.12f, 2.08f));
                 ShipDuck(duck, 0.42f, 0f);
                 st.shipDuck = duck.gameObject;
+                var neon = Pivot("Swap neon", Keep(ship), new Vector3(0f, -0.9f, 0f));
+                Underglow(neon, 1f);
+                var shine = Lamp("NeonShine", neon, LightType.Point, new Vector3(0f, 0.1f, 0f), C(255, 70, 160), 2.2f, 4.5f);
+                shine.renderMode = LightRenderMode.Auto;
+                st.shipNeon = neon.gameObject;
 
                 // The patch on the hull, once it's done
                 void Patch(Transform p)
@@ -137,15 +186,13 @@ namespace OrbitalJanitors.EditorTools
                     Box("Panel", good, new Vector3(0.955f, -0.02f, 1.3f), new Vector3(0.06f, 0.32f, 0.42f), mTeal, 0.02f, new Vector3(0f, -14f, 0f));
                     for (int i = 0; i < 3; i++) Box("Light", good, new Vector3(0.99f - i * 0.024f, 0.06f, 1.2f + i * 0.1f), new Vector3(0.02f, 0.05f, 0.05f), mLampCool, 0.008f, new Vector3(0f, -14f, 0f));
                 }
-                else
+                else if (broken == 1)
                 {
                     Patch(ship);
                     var gravy = Swap(0, false);
                     Shape(MeshKit.Tube("BadHose", 0.045f, new Vector3(1.0f, -0.55f, -0.9f), new Vector3(1.25f, -0.62f, -0.6f), new Vector3(1.3f, -0.95f, -0.35f), new Vector3(1.42f, -1.1f, 0.05f)), "BadHose", gravy, Vector3.zero, mRubber);
                     for (int i = 0; i < 6; i++) Part(PrimitiveType.Sphere, "Gravy", gravy, new Vector3(1.45f + i % 3 * 0.09f, -1.14f, 0.12f + i * 0.07f), new Vector3(0.24f - i * 0.02f, 0.06f, 0.2f), mLeather);
-                    var line = Swap(0, true);
-                    Shape(MeshKit.Tube("FuelLine", 0.045f, new Vector3(1.0f, -0.55f, -0.9f), new Vector3(1.16f, -0.6f, -0.6f), new Vector3(1.17f, -0.62f, 0.1f), new Vector3(1.02f, -0.55f, 0.7f)), "FuelLine", line, Vector3.zero, mBrass);
-                    foreach (float z in new[] { -0.45f, 0f }) Shape(MeshKit.Torus(0.05f, 0.016f), "Clamp", line, new Vector3(1.165f, -0.61f, z), mSteel, FaceForward);
+                    FuelLine(Swap(0, true));
 
                     var bent = Swap(1, false);
                     Box("BentSkid", bent, new Vector3(0.78f, -1.08f, -0.7f), new Vector3(0.16f, 0.1f, 1.1f), mChar, 0.04f, new Vector3(4f, 22f, 0f));
@@ -153,16 +200,76 @@ namespace OrbitalJanitors.EditorTools
                     foreach (float z in new[] { -0.8f, 0.8f }) Rod("BentLeg", bent, new Vector3(0.55f, -0.7f, z), new Vector3(0.76f, -0.98f, z * 0.8f), 0.045f, mSteel);
                     Skid(Swap(1, true), 1);
 
-                    var tank = Swap(2, true);
-                    Shape(MeshKit.Capsule(0.3f, 1.5f), "LongTank", tank, new Vector3(0f, 1.24f, -0.2f), mOrange, FaceForward);
-                    foreach (float z in new[] { -0.6f, 0.2f }) Shape(MeshKit.Torus(0.302f, 0.02f), "TankStrap", tank, new Vector3(0f, 1.24f, z), mChar, FaceForward);
-                    Card("TankLabel", tank, new Vector3(0.305f, 1.24f, -0.2f), V(0.3f, 0.3f), Picture("spicy"), new Vector3(0f, -90f, 0f));
+                    LongTank(Swap(2, true));
                     foreach (float z in new[] { -0.6f, 0.2f }) Box("Cradle", ship, new Vector3(0f, 0.9f, z), new Vector3(0.7f, 0.12f, 0.1f), mSteel, 0.02f);
+                }
+                else
+                {
+                    Patch(ship);
+                    FuelLine(ship);
+                    LongTank(ship);
+                    foreach (float z in new[] { -0.6f, 0.2f }) Box("Cradle", ship, new Vector3(0f, 0.9f, z), new Vector3(0.7f, 0.12f, 0.1f), mSteel, 0.02f);
+
+                    // Two spiderwebs of cracks, a missing piece and a sticking plaster
+                    var cracked = Swap(0, false);
+                    int nth = 0;
+                    foreach (var c in new[] { new Vector2(0.16f, 1.22f), new Vector2(-0.28f, 0.92f) })
+                        for (int i = 0; i < 9; i++, nth++)
+                        {
+                            float a = i * 0.7f + c.x * 5f, r = 0.17f + 0.09f * (i * 5 % 3);
+                            Vector3 On(float k, float bend) => OnCanopy(Mathf.Clamp(c.x + Mathf.Cos(a + bend) * r * k, -0.52f, 0.52f), Mathf.Clamp(c.y + Mathf.Sin(a + bend) * r * k, 0.66f, 1.78f));
+                            Shape(MeshKit.Tube($"Crack{nth}", 0.007f, On(0f, 0f), On(0.45f, 0.25f), On(0.75f, -0.1f), On(1f, 0.12f)), "Crack", cracked, Vector3.zero, mEye);
+                        }
+                    var hole = OnCanopy(0.16f, 1.22f);
+                    Shape(MeshKit.Disc(0.055f), "Gap", cracked, hole + new Vector3(0f, 0.004f, 0.002f), mPupil, new Vector3(28f, 0f, 0f));
+                    var tape = Pivot("Tape", cracked, OnCanopy(-0.2f, 1.36f) + new Vector3(0f, 0.012f, 0f));
+                    tape.localRotation = Quaternion.Euler(30f, 24f, 8f);
+                    foreach (int k in Both) Box("Plaster", tape, Vector3.zero, new Vector3(0.38f, 0.012f, 0.1f), mPlunger, 0.005f, new Vector3(0f, k * 45f, 0f));
+                    Rod("WiperStump", cracked, new Vector3(0.05f, 0.44f, 1.86f), new Vector3(0.1f, 0.52f, 1.78f), 0.013f, mRubber);
+                    WindscreenWiper(Swap(0, true));
+
+                    // Both fins hit the floor first
+                    var bent = Swap(1, false);
+                    foreach (int k in Both)
+                    {
+                        var f = Pivot("BentFin", bent, new Vector3(k * 0.62f, 0.72f, -1.6f));
+                        f.localRotation = Quaternion.Euler(k > 0 ? 10f : -24f, k * 20f, k > 0 ? -76f : 44f);
+                        Box("FinLow", f, new Vector3(0f, 0.16f, 0f), new Vector3(0.08f, 0.36f, 0.6f), mTeal, 0.03f);
+                        Box("FinHigh", f, new Vector3(k * 0.09f, 0.42f, 0f), new Vector3(0.08f, 0.38f, 0.54f), mTeal, 0.03f, new Vector3(0f, 0f, k * -42f));
+                        Part(PrimitiveType.Sphere, "NavLight", f, new Vector3(k * 0.24f, 0.56f, 0f), Vector3.one * 0.09f, k > 0 ? mRed : mLampCool);
+                    }
+                    var straight = Swap(1, true);
+                    foreach (int k in Both)
+                    {
+                        Fin(straight, k);
+                        for (int i = 0; i < 4; i++) Bolt(straight, new Vector3(k * 0.62f, 0.74f, -1.82f + i * 0.14f) + new Vector3(k * 0.05f, 0f, 0f), new Vector3(k, 0.2f, 0f), 0.022f);
+                    }
+
+                    // The gravity drive: a hoop of coils behind the tail. Before that, just the brackets for it
+                    foreach (int i in new[] { 0, 1, 2 })
+                    {
+                        var d = Quaternion.Euler(0f, 0f, i * 120f) * Vector3.up;
+                        Rod("DriveArm", ship, new Vector3(d.x * 0.5f, d.y * 0.4f, -2.05f), d * 0.86f + new Vector3(0f, 0f, -2.5f), 0.035f, mSteel);
+                    }
+                    var nothing = Swap(2, false);
+                    for (int i = 0; i < 3; i++)
+                        Shape(MeshKit.Tube($"DriveLead{i}", 0.014f, Vector3.zero, new Vector3(0.02f, 0.04f, -0.1f), new Vector3(0.05f - i * 0.04f, -0.08f, -0.17f), new Vector3(0.06f - i * 0.05f, -0.26f - i * 0.05f, -0.15f)), "Lead", nothing, new Vector3(0f, 0.86f, -2.5f), i == 0 ? mRedPaint : i == 1 ? mYellow : mTeal);
+                    var drive = Swap(2, true);
+                    Shape(MeshKit.Torus(0.92f, 0.085f), "Hoop", drive, new Vector3(0f, 0f, -2.52f), mBrass, FaceForward);
+                    Shape(MeshKit.Torus(0.78f, 0.026f), "HoopGlow", drive, new Vector3(0f, 0f, -2.52f), mNeonBlue, FaceForward);
+                    var copper = Paint("Copper", C(214, 112, 62), 0.95f, 0.78f);
+                    for (int i = 0; i < 12; i++)
+                    {
+                        var q = Quaternion.Euler(0f, 0f, i * 30f + 15f);
+                        for (int j = -1; j <= 1; j++) Shape(MeshKit.Torus(0.1f, 0.018f), "Coil", drive, new Vector3(0f, 0f, -2.52f) + q * Quaternion.Euler(0f, 0f, j * 3.4f) * new Vector3(0f, 0.92f, 0f), copper, (q * Quaternion.Euler(0f, 0f, 90f)).eulerAngles);
+                    }
+                    foreach (int k in Both) Card("DriveLabel", drive, new Vector3(k * 0.55f, 0.82f, -2.62f), V(0.36f, 0.144f), Picture("gravity_drive"), new Vector3(0f, 0f, k * -34f));
                 }
                 if (broken != 0) return;
                 Box("RoofBox", ship, new Vector3(0f, 0.95f, -0.1f), new Vector3(0.7f, 0.24f, 0.55f), mTeal, 0.05f);
                 foreach (float z in new[] { -0.25f, 0.05f }) Box("RoofStrap", ship, new Vector3(0f, 0.95f, z), new Vector3(0.72f, 0.255f, 0.05f), mLeather, 0.015f);
             }, 3.2f);
+            st.ship = s.gameObject;
             Use(s.transform, new Vector3(0f, 0f, 0f), Interactable.Kind.Ship, 0, 4.2f);
         }
     }

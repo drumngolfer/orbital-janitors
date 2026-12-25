@@ -22,7 +22,11 @@ ship and fly to the next station. Trash you pick up can be burned for money, or 
 3. Run **OrbitalJanitors.exe**. Windows may say it doesn't know the publisher, because this is a small home-made demo that
    isn't signed. Choose **More info > Run anyway** if you're happy to go on.
 
-It needs 64-bit Windows 10 or 11 and about 600 MB of space. A mouse and keyboard or a PlayStation, Xbox or Steam controller all work.
+It needs 64-bit Windows 10 or 11 and about 1 GB of space. A mouse and keyboard or a PlayStation, Xbox or Steam controller all work.
+
+**If it doesn't run smoothly,** open **Settings** and pick a lower **Picture quality**. The same page can show an **FPS counter**,
+and it names the graphics card the game is using. On a laptop with two of them, make sure that it is the fast one. If it isn't,
+open Windows **Settings > System > Display > Graphics**, add the game and choose **High performance**.
 
 ## Play together
 
@@ -67,7 +71,7 @@ game and are never recorded. Like the rest of the game's traffic, they aren't en
 
 ## This is a demo
 
-There are two stations, the sounds are placeholders, and something will probably go wrong. If it does, please
+There are three stations, the sounds are placeholders, and something will probably go wrong. If it does, please
 [write it down here](https://github.com/drumngolfer/orbital-janitors/issues) with what you were doing at the time. If you're
 asked for `Player.log` (in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Orbital Janitors`), send it privately, because it
 contains your Windows user name.

@@ -35,6 +35,7 @@ Shader "OrbitalJanitors/Dirtable"
         fixed4 _Color, _DirtColor, _DirtColor2, _FlashColor;
         half _Glossiness, _Metallic, _Flash, _DirtCover, _Streak, _DirtBump, _DirtGloss, _BumpScale;
         float4 _NoiseScale;
+        float _PlainGrime; // set for everything at once by the quality setting: dirt without lumps
         float _ShowDirt; // set for everything at once while a player holds Q
 
         struct Input
@@ -71,14 +72,29 @@ Shader "OrbitalJanitors/Dirtable"
         {
             float mask = tex2D(_MaskTex, IN.uv_MaskTex).r;
             float2 np = IN.uv_MaskTex * _NoiseScale.xy + _NoiseScale.zw; // runs on across panel seams
-            float n = Grime(np);
-            // Fine grit, faded out with distance so it never shimmers.
             float2 gp = np * 26.0;
-            float speck = lerp(ValueNoise(gp) * 0.6 + ValueNoise(gp * 2.3 + 9.1) * 0.4, 0.5, saturate(length(fwidth(gp)) * 1.2 - 0.2));
-
-            // Crusty mid-size clumps, for when your nose is against it.
+            float distant = saturate(length(fwidth(gp)) * 1.2 - 0.2);
             float2 cp = mul(float2x2(0.82, -0.57, 0.57, 0.82), np) * 9.0;
             float closeUp = 1.0 - saturate(length(fwidth(cp)) * 1.6 - 0.25);
+            fixed4 paint = tex2D(_MainTex, IN.uv_MainTex);
+            fixed3 clean = paint.rgb * _Color.rgb;
+            float3 cleanN = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), _BumpScale);
+
+            // Clean already? Then none of the dirt has to be worked out.
+            o.Albedo = clean;
+            o.Normal = cleanN;
+            o.Metallic = _Metallic;
+            o.Smoothness = _Glossiness * paint.a;
+            o.Emission = _FlashColor.rgb * _Flash;
+            o.Alpha = 1;
+            UNITY_BRANCH
+            if (mask > 0.001)
+            {
+            float g0 = Grime(np), n = g0;
+            // Fine grit, faded out with distance so it never shimmers.
+            float speck = lerp(ValueNoise(gp) * 0.6 + ValueNoise(gp * 2.3 + 9.1) * 0.4, 0.5, distant);
+
+            // Crusty mid-size clumps, for when your nose is against it.
             const float2x2 Q = float2x2(0.6, -0.8, 0.8, 0.6);
             float2 cq = mul(Q, cp) * 2.3 + 5.1, cr = mul(Q, cq) * 2.4 + 1.7;
             float clump = lerp(0.5, ValueNoise(cp) * 0.4 + ValueNoise(cq) * 0.35 + ValueNoise(cr) * 0.25, closeUp);
@@ -88,27 +104,28 @@ Shader "OrbitalJanitors/Dirtable"
             float thick = saturate(mask * (0.55 + 0.9 * n));
             float dirt = smoothstep(0.05, 0.42, thick);
 
-            fixed4 paint = tex2D(_MainTex, IN.uv_MainTex);
-            fixed3 clean = paint.rgb * _Color.rgb;
             fixed3 grime = lerp(_DirtColor.rgb, _DirtColor2.rgb, smoothstep(0.3, 0.68, n));
             grime *= (0.72 + 0.56 * speck) * (0.7 + 0.6 * clump);
 
             // Freshly rinsed rim around the grime reads as wet.
             float wet = smoothstep(0.0, 0.05, mask) * (1.0 - dirt);
 
-            float e = 0.06, g0 = Grime(np);
-            float2 slope = float2(Grime(np + float2(e, 0)) - g0, Grime(np + float2(0, e)) - g0) / e;
-            float ce = 0.12;
-            slope += float2(ValueNoise(cp + float2(ce, 0)) - ValueNoise(cp), ValueNoise(cp + float2(0, ce)) - ValueNoise(cp)) / ce * 1.5 * closeUp;
+            float2 slope = 0;
+            UNITY_BRANCH
+            if (_PlainGrime < 0.5)
+            {
+                float e = 0.06, ce = 0.12, c0 = ValueNoise(cp);
+                slope = float2(Grime(np + float2(e, 0)) - g0, Grime(np + float2(0, e)) - g0) / e;
+                slope += float2(ValueNoise(cp + float2(ce, 0)) - c0, ValueNoise(cp + float2(0, ce)) - c0) / ce * 1.5 * closeUp;
+            }
             float3 dirtN = normalize(float3(-slope * _DirtBump * 0.22, 1));
-            float3 cleanN = UnpackScaleNormal(tex2D(_BumpMap, IN.uv_MainTex), _BumpScale);
 
             o.Albedo = lerp(clean * (1.0 - 0.18 * wet), grime, dirt * _DirtCover);
             o.Normal = normalize(lerp(cleanN, dirtN, dirt * 0.85));
             o.Metallic = lerp(_Metallic, 0.0, dirt);
             o.Smoothness = lerp(lerp(_Glossiness * paint.a, 0.9, wet * 0.6), _DirtGloss, dirt);
             o.Emission = _FlashColor.rgb * _Flash + float3(1, 0.42, 0.05) * (_ShowDirt * smoothstep(0.02, 0.12, mask));
-            o.Alpha = 1;
+            }
         }
         ENDCG
     }

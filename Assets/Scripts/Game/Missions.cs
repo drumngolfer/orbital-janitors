@@ -41,7 +41,7 @@ namespace OrbitalJanitors
 
             list.Add(new Mission { name = "Turn On the Power", reward = 60 }
                 .Step($"Find the generator's fuses ({found} of {CrewState.FuseCount})", found == CrewState.FuseCount)
-                .Step($"Fit them in the Generator Room ({fitted} of {CrewState.FuseCount})", fitted == CrewState.FuseCount)
+                .Step($"Fit them in the {def.powerRoom} ({fitted} of {CrewState.FuseCount})", fitted == CrewState.FuseCount)
                 .Step($"Read the start-up chart in the {def.chartRoom}", on || crew.ChartWiped)
                 .Step("Throw the breakers in that order", on).Finish());
 
@@ -54,7 +54,7 @@ namespace OrbitalJanitors
             list.Add(closet.Finish());
 
             list.Add(new Mission { name = "Open for Business", reward = 60 }
-                .Step($"Wash the terminal in the {def.terminalRoom}", crew.TerminalOnline).Finish());
+                .Step($"Wash the terminal in the {def.terminalRoom}", on && crew.TerminalClean).Finish());
 
             list.Add(new Mission { name = "Fixer-Upper", reward = 100 }
                 .Step($"Find the ship's missing parts ({CrewState.BitCount(crew.PartsFound)} of {crew.PartCount})", crew.ShipReady || CrewState.BitCount(crew.PartsFound) >= crew.PartCount)

@@ -29,6 +29,7 @@ namespace OrbitalJanitors.Dev
     ///   use                press E on whatever we're looking at
     ///   at X Y Z           stand there (station coordinates)
     ///   look X Y Z         look at that point
+    ///   fly X Y Z          get there with the real jetpack and land on it, with feet at that height
     ///   spray 1|0          hold or let go of the sprayer (sweep 1|0 waves it about)
     ///   scan 1|0           like sweep, but works its way from the floor to the ceiling over 20 s
     ///   order              throw the breakers in the right order
@@ -39,9 +40,13 @@ namespace OrbitalJanitors.Dev
     ///   career [greedy]    wash everything and shop along the way: sensibly, or spending every credit as soon as the shop allows
     ///   speed N            run the clock N times faster
     ///   finish 1|0         wash one thing per frame until told to stop
-    ///   buy N / repair N / travel N
+    ///   jump N             skip to shot N of the story that is on
+    ///   buy N / repair N / travel N;  station N   go there even if the ship is in bits (host)
+    ///   event blackout|gravity|surge|meteors|off   make something go wrong now (host)
     ///   screen shop|ship|pause|notebook|none
     ///   gallery FOLDER     line-ups of every character, costume, gun and emote, away from the station
+    ///   bench [SECONDS] [here]   full speed at every photo spot, and what each one costs;  gfx quality|fps|msaa|lights|shadows|cascades|post|hiding N
+    ///   hidecheck N [FOLDER]   looks around from N random places: is anything left out because the game thinks it is hidden?
     ///   shot FILE          screenshot;  tour FOLDER   picture from every photo spot, plus close-ups in menu mode
     ///   pad ps5|xbox|steam|off   plug in a pretend controller, or pull out the last one
     ///   press south|east|west|north|start|select|l1|r1|up|down|left|right [SECONDS]
@@ -55,7 +60,7 @@ namespace OrbitalJanitors.Dev
     ///   page voice|settings|none   while a menu is open
     /// Played by typing: see AgentPlayer.cs.
     /// -voicefile FILE.wav   say this (16,000 samples a second, 16 bit, mono) over and over instead of using a microphone
-    /// Others: -seconds N -delay N -port N -address IP -name NAME -savefile FILE -freshsave -uncapped -quiet -badnet -gameversion X
+    /// Others: -quality N (0 low, 1 medium, 2 high, 3 as filmed) -seconds N -delay N -port N -address IP -name NAME -savefile FILE -freshsave -uncapped -quiet -badnet -gameversion X
     /// </summary>
     public class AutoTest : MonoBehaviour
     {
@@ -106,6 +111,7 @@ namespace OrbitalJanitors.Dev
                     case "-router": PortOpener.DevRouter = Arg(i + 1); break;
                     case "-savefile": CrewSave.FileName = Arg(i + 1); break;
                     case "-freshsave": freshSave = true; break;
+                    case "-quality": PictureQuality.Override = (int)F(Arg(i + 1)); break;
                     case "-storyboard": storyboard = Arg(i + 1); break;
                     case "-do":
                         foreach (var line in Arg(i + 1).Split(';'))
@@ -116,6 +122,7 @@ namespace OrbitalJanitors.Dev
                         break;
                 }
             GameSettings.Prefix = "autotest.";
+            PictureQuality.Apply();
             Controls.DevAnyFocus = true;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             Application.targetFrameRate = 60;
@@ -404,6 +411,7 @@ namespace OrbitalJanitors.Dev
                 case "grab": StartCoroutine(Grab(me, n)); break;
                 case "use": me.DevUse(); break;
                 case "at": me.DevTeleport(StationRoot.Current.transform.TransformPoint(new Vector3(F(A(2)), F(A(3)), F(A(4))))); break;
+                case "fly": StartCoroutine(FlyTo(me, StationRoot.Current.transform.TransformPoint(new Vector3(F(A(2)), F(A(3)), F(A(4)))))); break;
                 case "look": LookAt(me, StationRoot.Current.transform.TransformPoint(new Vector3(F(A(2)), F(A(3)), F(A(4))))); break;
                 case "spray": me.DevAutoSpray = n != 0; break;
                 case "sweep": sweeping = n != 0; break;
@@ -421,6 +429,9 @@ namespace OrbitalJanitors.Dev
                 case "buy": crew.RequestBuy(n); break;
                 case "repair": crew.RequestRepair(n); break;
                 case "travel": crew.RequestTravel(n); break;
+                case "jump": FindAnyObjectByType<IntroDirector>().DevJump(n); break;
+                case "station": crew.DevStation(n); break;
+                case "event": crew.DevEvent(A(2)); break;
                 case "screen": GameUI.DevOpen(A(2) == "shop" ? 0 : A(2) == "ship" ? 1 : A(2) == "pause" ? 2 : A(2) == "notebook" ? 3 : A(2) == "monster" ? 4 : A(2) == "emotes" ? 5 : -1); break;
                 case "voice": GameSettings.VoiceMode = A(2) == "off" ? VoiceMode.Off : A(2) == "open" ? VoiceMode.OpenMic : VoiceMode.HoldToTalk; break;
                 case "talk": VoiceChat.DevTalk = n != 0; break;
@@ -432,6 +443,19 @@ namespace OrbitalJanitors.Dev
                 case "window": Screen.SetResolution((int)F(A(2)), (int)F(A(3)), A(4) == "full" ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed); break;
                 case "shot": ScreenCapture.CaptureScreenshot(A(2)); break;
                 case "tour": tour = A(2); break;
+                case "bench": StartCoroutine(Bench(A(2) == "" ? 1.5f : F(A(2)), A(3) == "here")); break;
+                case "hidecheck": StartCoroutine(HideCheck(n, A(3))); break;
+                case "gfx":
+                    if (A(2) == "msaa") QualitySettings.antiAliasing = (int)F(A(3));
+                    else if (A(2) == "lights") QualitySettings.pixelLightCount = (int)F(A(3));
+                    else if (A(2) == "shadows") QualitySettings.shadows = (ShadowQuality)(int)F(A(3));
+                    else if (A(2) == "cascades") QualitySettings.shadowCascades = (int)F(A(3));
+                    else if (A(2) == "quality") GameSettings.Quality = (int)F(A(3));
+                    else if (A(2) == "fps") GameSettings.FpsCounter = A(3) == "1";
+                    else if (A(2) == "scale") PictureQuality.DevScale = F(A(3));
+                    else if (A(2) == "hiding") foreach (var x in FindObjectsByType<Camera>()) x.useOcclusionCulling = A(3) == "1";
+                    else if (A(2) == "post") foreach (var x in FindObjectsByType<StationPost>()) x.enabled = A(3) == "1";
+                    break;
                 case "gallery": StartCoroutine(Gallery(A(2))); break;
                 default: Log("unknown command " + w[1]); break;
             }
@@ -516,6 +540,16 @@ namespace OrbitalJanitors.Dev
                 int stuck = 0;
                 while (!s.IsComplete && stuck < 6)
                 {
+                    if (CrewState.Instance.Blackout) // walks to the breakers and back
+                    {
+                        float dark = clock;
+                        me.DevAutoSpray = false;
+                        while (clock - dark < 40f) { yield return null; if (me == null) yield break; Tick(); }
+                        yield return Order(CrewState.Instance);
+                        while (CrewState.Instance.Blackout && clock - dark < 120f) { yield return null; if (me == null) yield break; Tick(); }
+                        Log($"power cut fixed at minute {clock / 60f:0.0}{(CrewState.Instance.Blackout ? ", PROBLEM: it was not" : "")}");
+                    }
+                    if (CrewState.Weightless > 0f) s.DevSpots(spots); // it won't keep still
                     // Where to stand: try places round it, keep the one that sees most dirt
                     var dirty = new List<Vector3>();
                     foreach (var p in spots) if (s.Pixels[p.pixel] > 0) dirty.Add(p.at);
@@ -526,7 +560,10 @@ namespace OrbitalJanitors.Dev
                     {
                         var near = dirty[UnityEngine.Random.Range(0, dirty.Count)];
                         var off = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward * UnityEngine.Random.Range(0.6f, 4f);
-                        var foot = new Vector3(near.x + off.x, tr.transform.position.y + 0.05f + (i % 2 == 0 ? 0f : UnityEngine.Random.Range(0f, 5.5f)), near.z + off.z);
+                        // On the ground floor, on whatever is below, or in the air
+                        var foot = new Vector3(near.x + off.x, tr.transform.position.y + 0.05f, near.z + off.z);
+                        if (i % 3 == 1 && Physics.Raycast(new Vector3(foot.x, near.y + 0.5f, foot.z), Vector3.down, out var ground, 12f, body, QueryTriggerInteraction.Ignore)) foot.y = ground.point.y + 0.05f;
+                        if (i % 3 == 2) foot.y = Mathf.Max(foot.y, near.y + UnityEngine.Random.Range(-5f, 1f));
                         if (tr.RoomAt(foot + Vector3.up * 1.6f) == "" || Physics.CheckCapsule(foot + Vector3.up * 0.42f, foot + Vector3.up * 1.4f, 0.36f, body)) continue;
                         int sees = 0;
                         for (int k = 0; k < 24; k++) if (Sees(me, foot + Vector3.up * 1.55f, dirty[UnityEngine.Random.Range(0, dirty.Count)])) sees++;
@@ -603,6 +640,7 @@ namespace OrbitalJanitors.Dev
         static bool FromFloor(JanitorPlayer me, Vector3 at, float range)
         {
             float floor = StationRoot.Current.transform.position.y;
+            if (at.y > floor + 3f) floor = at.y - 0.1f; // upstairs
             for (float r = 0.5f; r <= range; r += 0.25f)
             for (int i = 0; i < 24; i++)
             {
@@ -634,6 +672,30 @@ namespace OrbitalJanitors.Dev
             yield return Order(crew);
             yield return new WaitForSecondsRealtime(0.3f);
             for (int i = 0; i < CrewData.Stations[crew.Station].gear.Length; i++) crew.RequestUse(Interactable.Kind.Gear, i);
+        }
+
+        /// <summary>Jumps, flies over and lands, steering the way a careful player would.</summary>
+        IEnumerator FlyTo(JanitorPlayer me, Vector3 to)
+        {
+            var body = me.GetComponent<CharacterController>();
+            float began = Time.time, least = 1f, still = 0f;
+            bool up = false;
+            while (me != null && Time.time - began < 9f && still < 0.4f)
+            {
+                var gap = to - me.transform.position;
+                var flat = new Vector3(gap.x, 0f, gap.z);
+                up |= gap.y < -0.7f;
+                float rise = me.DevVelocity.y;
+                me.DevJet = !up && (body.isGrounded || rise < 2.2f) || up && gap.y > -0.35f && flat.magnitude > 0.5f;
+                me.DevWalk = up || gap.y < 0.2f ? Vector3.ClampMagnitude(flat - new Vector3(me.DevVelocity.x, 0f, me.DevVelocity.z) * 0.25f, 1f) : Vector3.zero;
+                least = Mathf.Min(least, me.Fuel01);
+                still = body.isGrounded && flat.magnitude < 0.6f && Mathf.Abs(gap.y) < 0.3f ? still + Time.deltaTime : 0f;
+                yield return null;
+            }
+            if (me == null) yield break;
+            me.DevJet = false;
+            me.DevWalk = Vector3.zero;
+            Log($"{(still >= 0.4f ? "landed" : "PROBLEM: did not land")} at {StationRoot.Current.transform.InverseTransformPoint(me.transform.position)} after {Time.time - began:0.0} s, lowest fuel {least * 100f:0}%");
         }
 
         /// <summary>Gets a secret the way a player has to: from the floor, with a real jump and the real jetpack.</summary>
@@ -801,6 +863,126 @@ namespace OrbitalJanitors.Dev
             Destroy(root.gameObject);
             film.Release();
             Log("gallery done");
+        }
+
+        /// <summary>Test hook: how fast is it? Full speed at every photo spot (or just from where you stand), and what it takes.</summary>
+        IEnumerator Bench(float time, bool here)
+        {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            var me = JanitorPlayer.Local;
+            var from = me != null ? me.playerCamera : Camera.main;
+            GameObject go = null;
+            Camera cam = null;
+            if (!here)
+            {
+                go = new GameObject("BenchCamera") { tag = "MainCamera" };
+                cam = go.AddComponent<Camera>();
+                cam.CopyFrom(from);
+                cam.enabled = true;
+                Log($"bench quality {PictureQuality.Level}, hiding {cam.useOcclusionCulling}, {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsMemorySize} MB, suggested {PictureQuality.Suggested}");
+                go.AddComponent<StationPost>().shader = from.GetComponent<StationPost>().shader;
+                from.enabled = false;
+            }
+            Unity.Profiling.ProfilerRecorder Rec(Unity.Profiling.ProfilerCategory c, string name) => Unity.Profiling.ProfilerRecorder.StartNew(c, name);
+            var R = Unity.Profiling.ProfilerCategory.Render;
+            var M = Unity.Profiling.ProfilerCategory.Memory;
+            var draws = Rec(R, "Draw Calls Count"); var sets = Rec(R, "SetPass Calls Count"); var tris = Rec(R, "Triangles Count"); var casters = Rec(R, "Shadow Casters Count");
+            var gfx = Rec(M, "Gfx Used Memory"); var used = Rec(M, "Total Used Memory"); var gc = Rec(M, "GC Allocated In Frame"); var system = Rec(M, "System Used Memory");
+            var spots = here ? new StationRoot.View[1] : StationRoot.Current.photoSpots;
+            double sum = 0, sumGpu = 0, sumCpu = 0, sumRender = 0, worst = 0;
+            var timing = new FrameTiming[1];
+            foreach (var v in spots)
+            {
+                if (!here)
+                {
+                    go.transform.position = StationRoot.Current.transform.TransformPoint(v.from);
+                    go.transform.LookAt(StationRoot.Current.transform.TransformPoint(v.at));
+                    cam.fieldOfView = v.fov;
+                }
+                yield return new WaitForSecondsRealtime(0.5f);
+                float start = Time.realtimeSinceStartup, slow = 0f;
+                int n = 0, m = 0;
+                double gpu = 0, cpu = 0, render = 0, garbage = 0;
+                while (Time.realtimeSinceStartup - start < time)
+                {
+                    yield return null;
+                    n++;
+                    slow = Mathf.Max(slow, Time.unscaledDeltaTime);
+                    garbage += gc.LastValue;
+                    FrameTimingManager.CaptureFrameTimings();
+                    if (FrameTimingManager.GetLatestTimings(1, timing) > 0)
+                    {
+                        m++;
+                        gpu += timing[0].gpuFrameTime;
+                        cpu += timing[0].cpuMainThreadFrameTime;
+                        render += timing[0].cpuRenderThreadFrameTime;
+                    }
+                }
+                double ms = (Time.realtimeSinceStartup - start) * 1000.0 / n;
+                gpu /= Math.Max(1, m); cpu /= Math.Max(1, m); render /= Math.Max(1, m);
+                sum += ms; sumGpu += gpu; sumCpu += cpu; sumRender += render; worst = Math.Max(worst, ms);
+                Log(FormattableString.Invariant($"bench {(here ? "here" : v.name),-22} {ms,6:0.00} ms {1000.0 / ms,5:0} fps | gpu {gpu,6:0.00} main {cpu,5:0.00} render {render,5:0.00} slowest {slow * 1000f,5:0.0} | draws {draws.LastValue} setpass {sets.LastValue} casters {casters.LastValue} tris {tris.LastValue / 1000}k garbage {garbage / n / 1024.0:0.0}k"));
+            }
+            Log(FormattableString.Invariant($"bench MEAN station {CleaningJob.Station} {Screen.width}x{Screen.height}: {sum / spots.Length:0.00} ms = {1000.0 * spots.Length / sum:0} fps, worst spot {worst:0.00} ms | gpu {sumGpu / spots.Length:0.00} main {sumCpu / spots.Length:0.00} render {sumRender / spots.Length:0.00} | gfx memory {gfx.LastValue >> 20} MB, used {used.LastValue >> 20} MB, process {system.LastValue >> 20} MB"));
+            foreach (var r in new[] { draws, sets, tris, casters, gfx, used, gc, system }) r.Dispose();
+            if (!here) { Destroy(go); from.enabled = true; }
+        }
+
+        /// <summary>Test hook: the same view with and without leaving out what is hidden. Any difference is a hole in the picture.</summary>
+        IEnumerator HideCheck(int count, string folder)
+        {
+            var from = JanitorPlayer.Local.playerCamera;
+            var go = new GameObject("HideCheckCamera");
+            var cam = go.AddComponent<Camera>();
+            cam.CopyFrom(from);
+            cam.enabled = false;
+            cam.fieldOfView = 75f;
+            cam.renderingPath = RenderingPath.DeferredShading;
+            var film = new RenderTexture(480, 270, 24);
+            cam.targetTexture = film;
+            var tex = new Texture2D(480, 270, TextureFormat.RGBA32, false);
+            Color32[] Take(bool hiding)
+            {
+                cam.useOcclusionCulling = hiding;
+                cam.Render();
+                RenderTexture.active = film;
+                tex.ReadPixels(new Rect(0, 0, 480, 270), 0, 0);
+                RenderTexture.active = null;
+                return tex.GetPixels32();
+            }
+            var dice = new System.Random(4711);
+            float R(float a, float b) => a + (b - a) * (float)dice.NextDouble();
+            var rooms = StationRoot.Current.rooms;
+            int bad = 0, tries = 0, looked = 0, worst = 0;
+            while (looked < count && tries++ < count * 20)
+            {
+                var b = rooms[looked % rooms.Length].bounds;
+                var at = new Vector3(R(b.min.x + 0.4f, b.max.x - 0.4f), R(b.min.y + 0.5f, b.max.y - 0.5f), R(b.min.z + 0.4f, b.max.z - 0.4f));
+                if (Physics.CheckSphere(at, 0.3f, 1 << 0 | 1 << JanitorPlayer.BodyOnlyLayer)) continue;
+                looked++;
+                go.transform.SetPositionAndRotation(at, Quaternion.Euler(R(-60f, 70f), R(0f, 360f), 0f));
+                var all = Take(false);
+                var some = Take(true);
+                int wrong = 0;
+                for (int i = 0; i < all.Length; i++)
+                    if (Mathf.Abs(all[i].r - some[i].r) + Mathf.Abs(all[i].g - some[i].g) + Mathf.Abs(all[i].b - some[i].b) > 24) wrong++;
+                worst = Mathf.Max(worst, wrong);
+                if (wrong > 6)
+                {
+                    if (bad++ < 12) Log($"hidecheck: {wrong} pixels differ in {rooms[(looked - 1) % rooms.Length].name} at {at - StationRoot.Current.transform.position:0.00} looking {go.transform.eulerAngles:0}");
+                    if (folder != "" && bad <= 6)
+                    {
+                        System.IO.File.WriteAllBytes($"{folder}/hide{bad}-b.png", tex.EncodeToPNG());
+                        Take(false);
+                        System.IO.File.WriteAllBytes($"{folder}/hide{bad}-a.png", tex.EncodeToPNG());
+                    }
+                }
+                if (looked % 10 == 0) yield return null;
+            }
+            Log($"{(bad > 0 ? "PROBLEM: " : "")}hidecheck station {CleaningJob.Station}: {looked} views, {bad} with something missing, worst {worst} pixels");
+            film.Release();
+            Destroy(go);
         }
 
         IEnumerator Tour()

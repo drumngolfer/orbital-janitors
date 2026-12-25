@@ -34,6 +34,15 @@ namespace OrbitalJanitors
             if (instance.rookie != null) instance.rookie.transform.SetPositionAndRotation(s.rookieSpot.position, s.rookieSpot.rotation);
         }
 
+        /// <summary>Lends the camera and the rookie to a story during play, or takes them back.</summary>
+        public static void Lend(bool on)
+        {
+            if (instance == null) return;
+            instance.GetComponent<AudioListener>().enabled = !on; // you still hear things from where you stand
+            instance.cam.depth = on ? 10f : 0f;
+            Show(on);
+        }
+
         public static void Show(bool visible)
         {
             if (instance == null) return;

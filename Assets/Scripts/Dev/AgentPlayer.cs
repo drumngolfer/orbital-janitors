@@ -150,7 +150,8 @@ namespace OrbitalJanitors.Dev
 
         // ---------- What's happening ----------
 
-        int seenFinds = -1, seenStation = -1;
+        int seenStation = -1;
+        long seenFinds = -1;
         float nextMinute = 60f;
         readonly Dictionary<ulong, Locker> seenKits = new Dictionary<ulong, Locker>();
         readonly HashSet<string> cleanRooms = new HashSet<string>();

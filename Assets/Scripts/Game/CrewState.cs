@@ -12,7 +12,7 @@ namespace OrbitalJanitors
     /// guns, upgrades and trash (see Locker). The host spawns one when it starts and loads/saves it. Anyone in
     /// the crew can ask for things; the host checks and applies.
     /// </summary>
-    public class CrewState : NetworkBehaviour
+    public partial class CrewState : NetworkBehaviour
     {
         public static CrewState Instance { get; private set; }
 
@@ -21,22 +21,22 @@ namespace OrbitalJanitors
 
         /// <summary>Something happened worth a sound for everyone.</summary>
         public static event Action<Cue> Cued;
-        public enum Cue { Purchase, Pickup, Clunk, Wrong, PowerOn, Repair, TakeOff, Wipe, Gear, Step, Secret, Mission, Burn, Fed, Part }
+        public enum Cue { Purchase, Pickup, Clunk, Wrong, PowerOn, Repair, TakeOff, Wipe, Gear, Step, Secret, Mission, Burn, Fed, Part, Alarm, PowerCut, Float, Surge, Meteors, Rock }
 
         readonly NetworkVariable<int> bank = new NetworkVariable<int>();
         // Station and dirt seed in one value, so clients always see them change together. -1 = not yet.
         readonly NetworkVariable<int> place = new NetworkVariable<int>(-1);
         readonly NetworkVariable<int> unlocked = new NetworkVariable<int>();
-        // Power puzzle and ship packed together: fuses found 4 bits, fitted 4, breakers thrown 4, power 1, then from bit 16 repairs 8 and ship parts found 6.
+        // Power puzzle and ship packed together: fuses found 4 bits, fitted 4, breakers thrown 4, power 1, power cut 1, then from bit 16 repairs 8 and ship parts found 6.
         readonly NetworkVariable<int> works = new NetworkVariable<int>();
         readonly NetworkVariable<long> trashGone = new NetworkVariable<long>(); // a bit per pile that has been picked up
         readonly NetworkVariable<int> career = new NetworkVariable<int>();      // thousandths of a station cleaned, over all stations
         readonly NetworkVariable<int> toEarn = new NetworkVariable<int>();      // what this station can still pay
-        NetworkList<int> finds; // per station, see Finds
+        NetworkList<long> finds; // per station, see Finds
 
         CrewSaveData save;
-        int appliedPlace = -1, shownWorks = -1, shownFinds, shownDuck;
-        long shownTrash;
+        int appliedPlace = -1, shownWorks = -1, shownDuck;
+        long shownTrash, shownFinds;
         float nextTick, nextLitter;
         readonly Dictionary<ulong, MemberSave> members = new Dictionary<ulong, MemberSave>(); // host only: who's here
 
@@ -49,7 +49,12 @@ namespace OrbitalJanitors
         public int FusesFound => works.Value & 15;
         public int FusesIn => (works.Value >> 4) & 15;
         public int BreakersThrown => (works.Value >> 8) & 15;
+        /// <summary>The generator has been started. That's for good: a power cut (Blackout) is only a break from it.</summary>
         public bool PowerOn => (works.Value & (1 << 12)) != 0;
+        public bool Blackout => (works.Value & BlackoutBit) != 0;
+        const int BlackoutBit = 1 << 13;
+        /// <summary>There is power right now: the lights, the pumps, the terminal and the incinerator work.</summary>
+        public bool Lit => PowerOn && !Blackout;
         public int Repairs => (works.Value >> 16) & 255;
         public int PartsFound => (works.Value >> 24) & 63;
         public int PartCount => CrewData.Stations[Station].repairs.Length * CrewData.PartsPerRepair;
@@ -65,15 +70,16 @@ namespace OrbitalJanitors
         /// <summary>Thousandths of a station cleaned, added up over every station.</summary>
         public int Career => career.Value;
         public int Rank => Armory.RankAt(career.Value);
-        public int FindsOf(int station) => finds != null && station >= 0 && station < finds.Count ? finds[station] : 0;
-        public int FindsHere => FindsOf(Station);
+        public long FindsOf(int station) => finds != null && station >= 0 && station < finds.Count ? finds[station] : 0;
+        public long FindsHere => FindsOf(Station);
         public bool ChartWiped => (FindsHere & Finds.ChartWiped) != 0 || (StationRoot.Current != null && StationRoot.Current.orderChart.IsComplete);
         public bool HasDuck => Finds.Owns(Gear.ShipDuck, FindsOf);
+        public bool HasNeon => Finds.Owns(Gear.ShipNeon, FindsOf);
         public bool Visited(int station) => (FindsOf(station) & Finds.BeenHere) != 0;
 
         /// <summary>The gun runs on the station's water pumps, so no power means no cleaning.</summary>
         public static bool HasGun => MyKit.Armed;
-        public static bool CanSpray => HasGun && Instance != null && Instance.PowerOn;
+        public static bool CanSpray => HasGun && Instance != null && Instance.Lit;
 
         /// <summary>What this player owns. Nobody else's upgrades count for you.</summary>
         public static Locker MyKit => JanitorPlayer.Local != null ? JanitorPlayer.Local.Kit : default;
@@ -82,7 +88,7 @@ namespace OrbitalJanitors
         public int[] BreakerOrder => CrewData.BreakerOrders[(Seed + Station * 5) % CrewData.BreakerOrders.Length];
 
         /// <summary>The upgrade terminal works once the station has power and somebody has cleaned it.</summary>
-        public bool TerminalOnline => PowerOn && TerminalClean;
+        public bool TerminalOnline => Lit && TerminalClean;
         public bool TerminalClean => StationRoot.Current != null && StationRoot.Current.terminal != null && StationRoot.Current.terminal.IsComplete;
 
         static int Pack(int found, int fitted, int thrown, bool power, int repairs, int parts) =>
@@ -107,7 +113,10 @@ namespace OrbitalJanitors
         /// <summary>What something costs this crew.</summary>
         public static int Price(int cost) => Has(Perk.Discount) ? Mathf.RoundToInt(cost * 0.85f / 5f) * 5 : cost;
         static bool Has(Perk p) => Instance != null && Finds.Has(p, Instance.FindsOf);
-        public static float SpeedMult => 1f + Suit(Stat.Walk);
+        public static float SpeedMult => (1f + Suit(Stat.Walk)) * (Has(Perk.Speed) ? 1.1f : 1f);
+        /// <summary>How much wider and harder every gun of yours works, with what the crew has found and what's going on.</summary>
+        public static float WidthMult => (Has(Perk.Shine) ? 1.1f : 1f) * (Surging ? 1.2f : 1f);
+        public static float PowerMult => (Has(Perk.Power) ? 1.1f : 1f) * (Has(Perk.Shine) ? 1.1f : 1f) * (Surging ? 2f : 1f);
         static float Suit(Stat s) => Armory.Sum(MyKit, Armory.Suit, s);
 
         // ---------- Money for the ship comes first ----------
@@ -155,7 +164,7 @@ namespace OrbitalJanitors
 
         void Awake()
         {
-            finds = new NetworkList<int>();
+            finds = new NetworkList<long>();
         }
 
         public override void OnNetworkSpawn()
@@ -186,6 +195,7 @@ namespace OrbitalJanitors
                 CleaningJob.StationCompleted -= ServerOnStationCompleted;
             }
             if (Instance == this) Instance = null;
+            ForgetEvents();
         }
 
         void OnPlaceChanged(int previous, int current) => ApplyPlace();
@@ -205,26 +215,29 @@ namespace OrbitalJanitors
             {
                 ServerWelcome();
                 if (Time.time >= nextTick) { nextTick = Time.time + 1f; ServerTick(); }
+                ServerEvents(Time.deltaTime);
             }
             Refresh();
+            ShowEvents();
         }
 
         /// <summary>Shows the station the way things stand, if anything has changed.</summary>
         void Refresh()
         {
-            int duck = HasDuck ? 1 : 0, seen = Closet(FindsHere);
+            int duck = (HasDuck ? 1 : 0) | (HasNeon ? 2 : 0);
+            long seen = Closet(FindsHere);
             if (shownWorks >= 0 && shownTrash != trashGone.Value) StationRoot.Current.ShowTrash(shownTrash = trashGone.Value, false);
             if (shownWorks == works.Value && shownFinds == seen && shownDuck == duck) return;
             bool first = shownWorks < 0;
             shownWorks = works.Value;
             shownFinds = seen;
             shownDuck = duck;
-            StationRoot.Current.Show(PowerOn, FusesFound, FusesIn, PowerOn ? 4 : BreakersThrown, Repairs, PartsFound, seen, duck != 0, Seed, first);
+            StationRoot.Current.Show(PowerOn, FusesFound, FusesIn, Lit ? 4 : BreakersThrown, Repairs, PartsFound, seen, duck, Seed, first, Blackout);
             if (first) StationRoot.Current.ShowTrash(shownTrash = trashGone.Value, true);
         }
 
         /// <summary>There is a gun in the closet for everyone: it's only gone from the rack once you have yours.</summary>
-        int Closet(int found)
+        long Closet(long found)
         {
             var gear = CrewData.Stations[Station].gear;
             for (int i = 0; i < gear.Length; i++)
@@ -248,7 +261,7 @@ namespace OrbitalJanitors
         // ---------- For filming the trailer ----------
 
         /// <summary>Puts everything the crew has done in a given state at once. The save file is the trailer's own.</summary>
-        public void Stage(int station, int seed, int[] clean, bool power, int thrown, int repairs, int found, Locker kit, int money, int trash = 0, bool litter = false, bool parts = false, int rank = 0)
+        public void Stage(int station, int seed, int[] clean, bool power, int thrown, int repairs, long found, Locker kit, int money, int trash = 0, bool litter = false, bool parts = false, int rank = 0)
         {
             stageParts = parts ? 0 : 63;
             foreach (var one in save.stations) one.cleaned = 0;
@@ -323,7 +336,7 @@ namespace OrbitalJanitors
         Locker WithOldGear(Locker kit)
         {
             for (int s = 0; s < Station; s++)
-                foreach (var g in CrewData.Stations[s].gear) if (Locker.IsPersonal(g.gear)) kit = kit.WithGun(Armory.GunOf(g.gear));
+                foreach (var g in CrewData.Stations[s].gear) if (Locker.IsPersonal(g.gear)) kit = kit.WithGear(g.gear);
             return kit;
         }
 
@@ -478,7 +491,12 @@ namespace OrbitalJanitors
                 ServerUseLitter(what, index, who, from.Receive.SenderClientId);
                 return;
             }
-            if (PowerOn) return;
+            if (what == Interactable.Kind.Rock) { ServerTakeRock(index, who); return; }
+            if (PowerOn)
+            {
+                if (Blackout && what == Interactable.Kind.Breaker) ServerResetBreaker(index, who);
+                return;
+            }
             switch (what)
             {
                 case Interactable.Kind.Fuse:
@@ -519,10 +537,10 @@ namespace OrbitalJanitors
         void ServerUseFind(Interactable.Kind what, int index, FixedString32Bytes who, ulong user)
         {
             var def = CrewData.Stations[Station];
-            int now = FindsHere;
+            long now = FindsHere;
             if (what == Interactable.Kind.Chart)
             {
-                if (PowerOn || ChartWiped) return;
+                if (Lit || ChartWiped) return;
                 finds[Station] = now | Finds.ChartWiped;
                 Tell(Cue.Wipe, "You can read the start-up chart now. Your sleeve will never be the same.");
             }
@@ -531,7 +549,7 @@ namespace OrbitalJanitors
                 if (!PowerOn || index < 0 || index >= def.gear.Length || !members.TryGetValue(user, out var m)) return;
                 var gear = def.gear[index].gear;
                 if (Locker.IsPersonal(gear) ? m.locker.Open().Has(gear) : Finds.HasGear(now, index)) return;
-                if (Locker.IsPersonal(gear)) ServerSetKit(user, m.locker.Open().WithGun(Armory.GunOf(gear)));
+                if (Locker.IsPersonal(gear)) ServerSetKit(user, m.locker.Open().WithGear(gear));
                 finds[Station] = now | Finds.GearBit(index);
                 Tell(Cue.Gear, $"{Who(who)} picked up the {def.gear[index].name}!");
             }
@@ -562,7 +580,7 @@ namespace OrbitalJanitors
             else
             {
                 int burn = Mathf.Min(m.locker.trash, CrewData.BurnAtOnce);
-                if (!PowerOn || burn <= 0) return;
+                if (!Lit || burn <= 0) return;
                 ServerSetTrash(user, m.locker.trash - burn);
                 bank.Value += burn * CrewData.BurnPay;
                 Tell(Cue.Burn, $"{Who(who)} burned {burn} {(burn == 1 ? "piece" : "pieces")} of trash for {burn * CrewData.BurnPay} cr.");
@@ -576,7 +594,7 @@ namespace OrbitalJanitors
         {
             var def = CrewData.Stations[Station];
             if (secret < 0 || secret >= def.secrets.Length || step < 0 || step >= def.secrets[secret].steps) return;
-            int now = FindsHere, next = now | Finds.StepBit(secret, step);
+            long now = FindsHere, next = now | Finds.StepBit(secret, step);
             if (next == now) return;
             finds[Station] = next;
             if (!Finds.Found(next, Station, secret))
@@ -635,11 +653,29 @@ namespace OrbitalJanitors
         [Rpc(SendTo.Server)]
         void TravelRpc(int station, FixedString32Bytes who)
         {
-            if (!ShipReady || station < 0 || station > unlocked.Value || station == Station) return;
+            if (!ShipReady || station < 0 || station > unlocked.Value || station == Station || flying) return;
+            StartCoroutine(ServerFly(station));
+        }
+
+        bool flying;
+
+        /// <summary>Everybody watches the trip. The station changes while their screens are still black.</summary>
+        System.Collections.IEnumerator ServerFly(int station)
+        {
+            flying = true;
             Tell(Cue.TakeOff, "");
             Save();
+            FlyRpc(Station, station, !Visited(station));
+            yield return new WaitForSecondsRealtime(0.25f);
             ServerGoTo(station);
+            flying = false;
         }
+
+        /// <summary>The ship leaves: from, to, and whether it's the first time. GameUI plays the story.</summary>
+        public static event Action<int, int, bool> Flew;
+
+        [Rpc(SendTo.Everyone)]
+        void FlyRpc(int from, int to, bool first) => Flew?.Invoke(from, to, first);
 
         void Tell(Cue cue, string text) => TellRpc((int)cue, text);
 
@@ -658,6 +694,7 @@ namespace OrbitalJanitors
             var s = save.stations[station];
             works.Value = Pack(s.fusesFound, s.fusesIn, 0, s.power, s.repairs, s.parts);
             trashGone.Value = s.trashGone;
+            ServerNoEvent();
             place.Value = save.seed * 8 + station;
             finds[station] = s.finds | Finds.BeenHere;
             foreach (var id in new List<ulong>(members.Keys)) ServerSetKit(id, WithOldGear(members[id].locker.Open()));
@@ -697,7 +734,7 @@ namespace OrbitalJanitors
             var s = save.stations[Station];
             s.fusesFound = FusesFound;
             s.fusesIn = FusesIn;
-            s.power = PowerOn;
+            s.power = PowerOn; // a power cut isn't saved: the lights are on when you come back
             s.repairs = Repairs;
             s.parts = PartsFound;
             s.trashGone = trashGone.Value;

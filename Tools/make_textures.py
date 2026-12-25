@@ -675,7 +675,513 @@ def litter():
     pic("lost_tag", .1, .06, (232, 206, 156), tag, 5000)
 
 
+def hotel():
+    """The Grand Gravity: plum, gold and carpets that should not be looked at for long. It has its own dice, so nothing else changes."""
+    global rng
+    rng = np.random.default_rng(93)
+    PLUM, PLUM2, GOLD, ROSE, AQUA, MUST = (104, 40, 70), (66, 24, 48), (222, 172, 78), (226, 140, 150), (120, 200, 204), (226, 178, 92)
+    shade = lambda c, k: tuple(int(max(0, min(255, v * k))) for v in c)
+    def pic(name, w, h, bg, fn, ppm=400):
+        s = Sheet(w, h, ppm, bg); fn(s); s.rgb.save(os.path.join(OUT, name + ".png")); print(name)
+
+    # ---- Walls, 4 m wide and 4 m high ----
+    def wall(name, base, kick, paper, rail=1.0, panel=True, trim=GOLD):
+        s = Sheet(4, 4, 256, base)
+        paper(s)
+        s.rect(0, 0, 4, rail, kick, height=128, gloss=.6)
+        if panel:
+            for i in range(4):                                  # wooden panels with a moulded edge
+                s.rect(i + .1, .22, i + .9, rail - .14, shade(kick, .8), height=100, gloss=.6, r=.02); s.rect(i + .14, .26, i + .86, rail - .18, shade(kick, 1.16), height=165, gloss=.7, r=.02)
+        s.rect(0, 0, 4, .12, INK, height=150)
+        s.rect(0, rail, 4, rail + .07, trim, height=200, gloss=.95); s.rect(0, rail + .1, 4, rail + .125, trim, height=160, gloss=.95)
+        s.rect(0, 3.66, 4, 3.72, trim, height=190, gloss=.95); s.rect(0, 3.72, 4, 4, shade(base, .86), height=140)
+        s.save(name, scuffs=70, edge=0)
+    def striped(a, b, n=16):
+        def f(s):
+            for i in range(n): s.rect(i * 4 / n, 1, (i + 1) * 4 / n, 3.66, a if i % 2 else b)
+        return f
+    def fan(base, c, r=.5, k=5):                                       # overlapping art deco scales
+        def f(s):
+            for row in range(8, -1, -1):
+                for i in range(-1, 6 + int(2 / r)):
+                    x, y = i * r * 2 + (row % 2) * r, .7 + row * r
+                    s.disc(x, y, r, base)
+                    for q in range(k): s.disc(x, y, r * (1 - q * .2) - .012, c, .018)
+        return f
+    wall("room_lobby", (240, 226, 200), PLUM, striped((240, 226, 200), (230, 212, 180), 20))
+    wall("room_ballroom", (92, 48, 104), (58, 28, 40), fan((92, 48, 104), GOLD))
+    wall("room_rooms", (232, 190, 116), (112, 58, 34), striped((236, 202, 138), (220, 166, 92), 32))
+    wall("room_guest", (44, 118, 122), (96, 54, 34), fan((44, 118, 122), (116, 188, 184), 1 / 3, 4))
+    def hearts(s):
+        for j in range(12):
+            for i in range(9):
+                x, y, r = i * .5 + (j % 2) * .25, 1.2 + j * .25, .045
+                s.disc(x - r * .8, y, r, ROSE); s.disc(x + r * .8, y, r, ROSE); s.poly([(x - r * 1.75, y - r * .3), (x + r * 1.75, y - r * .3), (x, y - r * 2.3)], ROSE)
+    wall("room_suite", (250, 214, 210), (156, 44, 70), hearts)
+    wall("room_gift", (250, 236, 204), (30, 112, 116), striped((252, 240, 214), (244, 204, 112), 16), trim=ORANGE)
+    wall("room_shuttle", (206, 204, 212), PLUM2, lambda s: [s.seam(x + .007, 1.2, x + .007, 3.6) for x in range(4)], panel=False)
+    s = Sheet(4, 4, 256, (226, 240, 238), .95)                   # the pool: tiles with a wave running round
+    for i in range(32):
+        for j in range(32):
+            x, y = i / 8, j / 8; w = 1.5 + .22 * math.sin((x + .06) * math.pi)
+            c = (34, 120, 150) if y + .06 < w - .34 else AQUA if y + .06 < w - .16 else (70, 160, 180) if y + .06 < w else (230, 242, 238)
+            s.rect(x + .005, y + .005, x + .12, y + .12, shade(c, rng.uniform(.92, 1.06)), height=168, gloss=.98, r=.008)
+    s.save("room_pool", scuffs=10, edge=0, wear=.05)
+    s = Sheet(4, 4, 256, (236, 224, 202)); s.panels([0, 2, 4], [0, 2, 4], rivets=False)
+    for x in (0, 2): s.rect(x + .3, .3, x + 1.7, 1.7, (228, 212, 184), height=150, r=.05); s.frame(x + .36, .36, x + 1.64, 1.64, GOLD, .02, .04); s.rect(x + .3, 2.3, x + 1.7, 3.7, (228, 212, 184), height=150, r=.05); s.frame(x + .36, 2.36, x + 1.64, 3.64, GOLD, .02, .04)
+    s.save("upper_hotel", scuffs=30, edge=0)
+
+    # ---- Floors ----
+    s = Sheet(4, 4, 256, (150, 128, 96), .95)                    # marble, laid on the slant
+    a = np.zeros((s.H, s.W, 3)); yy, xx = np.mgrid[0:s.H, 0:s.W] / s.ppm
+    chk = (np.floor((xx + yy) / 1) + np.floor((xx - yy) / 1)) % 2
+    v = noise(s.H, s.W, 6, 5)[..., None]; vein = np.exp(-np.abs(v - .5) * 60)
+    a = np.where(chk[..., None] > 0, np.array((240, 232, 216)) * (1 - .22 * vein), np.array((112, 46, 74)) * (1 + .6 * vein))
+    line = (np.abs((xx + yy) % 1 - .5) > .49) | (np.abs((xx - yy) % 1 - .5) > .49)
+    a[line] = GOLD; s.set(np.clip(a, 0, 255), np.where(line, 90, 150)); s.save("floor_lobby", scuffs=80, edge=0, bump=1.2, wear=.05)
+    s = Sheet(4, 4, 256, (150, 92, 48), .85)                     # parquet
+    for i in range(8):
+        for j in range(8):
+            for k in range(4):
+                c = shade((176, 112, 60), rng.uniform(.8, 1.12))
+                if (i + j) % 2: s.rect(i * .5 + .004, j * .5 + k * .125 + .004, i * .5 + .496, j * .5 + k * .125 + .121, c, height=150, gloss=.85)
+                else: s.rect(i * .5 + k * .125 + .004, j * .5 + .004, i * .5 + k * .125 + .121, j * .5 + .496, c, height=150, gloss=.85)
+    s.save("floor_ballroom", scuffs=160, edge=0, bump=1.2)
+    s = Sheet(4, 4, 256, (150, 170, 168), .8)
+    for i in range(16):
+        for j in range(16): s.rect(i * .25 + .008, j * .25 + .008, i * .25 + .242, j * .25 + .242, shade((AQUA, (232, 226, 206))[(i // 2 + j // 2) % 2], rng.uniform(.94, 1.05)), height=165, gloss=.85, r=.01)
+    s.save("floor_pool", scuffs=60, edge=0, bump=1.4)
+    def carpet(name, base, cols, step):                          # the kind you find in hotels
+        s = Sheet(4, 4, 256, base, .12)
+        n = int(4 / step)
+        for j in range(-1, n + 1):
+            for i in range(-1, n + 1):
+                x, y = (i + (j % 2) * .5) * step + step / 2, j * step + step / 2
+                for q, c in enumerate(cols):
+                    r = step * (.62 - q * .15)
+                    s.poly([(x + r * math.cos(t * math.pi / 3 + .5236), y + r * math.sin(t * math.pi / 3 + .5236)) for t in range(6)], c)
+        z = 128 + (rng.random((s.H, s.W)) - .5) * 60
+        s.set(hgt=z); s.save(name, scuffs=0, edge=0, wear=.07, bump=1.2)
+    s = Sheet(4, 4, 256, PLUM2, .12)                             # the corridor's: rainbows that lost their way
+    for i in range(4):
+        for j in range(4):
+            flip = (i + j) % 2
+            cell = Sheet(1, 1, 256, (34, 98, 100))
+            for q, c in enumerate(((236, 206, 150), (206, 92, 40), PLUM2, MUST, (176, 60, 40), PLUM2)): cell.disc(flip, 0, .96 - q * .155, c); cell.disc(1 - flip, 1, .3 - q * .1, c) if q < 3 else None
+            s.rgb.paste(cell.rgb, (i * 256, j * 256))
+    s.set(hgt=128 + (rng.random((s.H, s.W)) - .5) * 60); s.save("floor_carpet", scuffs=0, edge=0, wear=.07, bump=1.2)
+    carpet("floor_guest", (28, 70, 76), [(36, 92, 98), (28, 70, 76), (202, 150, 70)], .4)
+    carpet("floor_suite", (150, 40, 66), [(186, 62, 88), (150, 40, 66), (240, 170, 176)], 2 / 3)
+
+    # ---- Signs ----
+    def neon(s):
+        s.rect(0, 0, 4.4, 1.1, (14, 8, 18)); s.text(2.2, .68, "THE GRAND GRAVITY", .3, (255, 120, 170)); s.text(2.2, .25, "HOTEL  *  BALLROOM  *  FLOATING POOL", .09, (110, 230, 235)); s.frame(.05, .05, 4.35, 1.05, (255, 196, 84), .03, .1)
+    pic("sign_gravity", 4.4, 1.1, INK, neon, 256)
+    def sign(name, t, c):
+        def f(s): s.rect(0, 0, 1.6, .36, c); s.frame(.02, .02, 1.58, .34, GOLD, .012, .03); s.text(.8, .18, t, min(.16, 1.7 / len(t)), WHITE)
+        pic("sign_" + name, 1.6, .36, c, f, 300)
+    for n, t, c in (("shuttle", "SHUTTLE BAY", CHAR), ("lobby", "GRAND LOBBY", PLUM), ("ballroom", "BALLROOM", (92, 48, 104)), ("pool", "FLOATING POOL", (34, 120, 150)), ("rooms", "GUEST ROOMS", (150, 88, 40)), ("room101", "ROOM 101", (44, 108, 112)),
+                    ("suite", "HONEYMOON SUITE", (176, 54, 82)), ("laundry", "LAUNDRY", TEAL), ("boiler", "BOILER ROOM", (184, 122, 16)), ("front", "FRONT OFFICE", (60, 60, 72)), ("gift", "GIFT SHOP", ORANGE)): sign(n, t, c)
+
+    # ---- Things in frames ----
+    def gravity(s):
+        s.rect(0, 0, 1, 1.4, PLUM); s.disc(.5, .62, .34, GOLD); s.disc(.5, .62, .3, PLUM2)
+        s.d.pieslice(s.box(.3, .42, .7, .82), 180, 360, fill=ROSE); s.rect(.28, .6, .72, .625, WHITE)
+        for x in (.36, .5, .64): s.rect(x - .012, .68, x + .012, .9, WHITE); s.poly([(x - .04, .7), (x + .04, .7), (x, .64)], WHITE)
+        s.text(.5, 1.27, "GRAVITY IN", .1, WHITE); s.text(.5, 1.13, "EVERY ROOM", .1, WHITE); s.text(.5, .18, "It works most of the time.", .042, GOLD, bold=False); s.text(.5, .09, "THE GRAND GRAVITY", .045, WHITE)
+        s.frame(.03, .03, .97, 1.37, GOLD, .012)
+    pic("poster_gravity", 1, 1.4, PLUM, gravity)
+    def spa(s):
+        s.rect(0, 0, 1, 1.4, (24, 104, 132)); s.disc(.5, .8, .3, (120, 210, 226)); s.disc(.42, .88, .08, (206, 242, 246)); s.disc(.62, .7, .05, (170, 230, 240))
+        s.disc(.5, .84, .07, (240, 190, 150)); s.rect(.44, .62, .56, .78, ORANGE, r=.05); s.rect(.36, .7, .44, .73, (240, 190, 150)); s.rect(.56, .7, .64, .73, (240, 190, 150))
+        s.text(.5, 1.25, "COME ON IN", .1, WHITE); s.text(.5, .34, "The water is all over the place.", .04, WHITE, bold=False); s.text(.5, .15, "FLOATING POOL", .075, YELLOW); s.frame(.03, .03, .97, 1.37, WHITE, .012)
+    pic("poster_pool", 1, 1.4, TEAL, spa)
+    def rules(s):
+        s.rect(0, 0, 1.6, 1.1, WHITE); s.rect(0, .9, 1.6, 1.1, (24, 104, 132)); s.text(.8, .985, "POOL RULES", .1, WHITE)
+        for i, t in enumerate(("1. Do not run. You will leave the floor.", "2. If you swim out of the pool, swim back in.", "3. Please do not drink the pool. It is the only one.", "4. The deep end moves about, so keep an eye on it.", "5. Lifeguards are off duty until gravity is back.")): s.text(.09, .77 - i * .145, t, .043, INK, "lm", bold=False)
+        s.frame(.015, .015, 1.585, 1.085, CHAR, .02)
+    pic("pool_rules", 1.6, 1.1, WHITE, rules, 500)
+    def days(s):
+        s.rect(0, 0, 1.4, .9, (30, 92, 60)); s.frame(.025, .025, 1.375, .875, WHITE, .014, .03); s.rect(.5, .3, .9, .66, WHITE, r=.03); s.text(.7, .48, "0", .25, RED)
+        s.text(.7, .77, "THE GRAVITY HAS WORKED FOR", .06, WHITE); s.text(.7, .2, "DAYS IN A ROW", .07, WHITE); s.text(.7, .09, "Our record is three.", .042, YELLOW, bold=False)
+    pic("days_since", 1.4, .9, TEAL, days, 500)
+    def arrivals(s):
+        s.rect(0, 0, 4, 1.7, (18, 18, 24)); s.rect(0, 1.38, 4, 1.7, GOLD); s.text(.14, 1.54, "ARRIVALS", .17, INK, "lm"); s.text(3.86, 1.54, "LOCAL TIME: NO", .1, INK, "rm")
+        rows = (("09:15", "MOON SHUTTLE", "BAY 1", "LANDED", (120, 230, 130)), ("09:40", "MARS EXPRESS", "BAY 1", "LANDED ON BAY 1", ORANGE), ("10:05", "THE GREASY SPOON", "BAY 1", "HAD A BIG LUNCH", YELLOW), ("10:30", "YOUR CLEANER", "CEILING", "43 YEARS LATE", RED), ("11:00", "LOST LUGGAGE", "UNKNOWN", "PLEASE LOOK UP", (120, 200, 230)))
+        for j, (a, b, c, d, col) in enumerate(rows):
+            y = 1.23 - j * .25
+            s.rect(.08, y - .105, 3.92, y + .105, (32, 32, 40), r=.01)
+            s.text(.16, y, a, .095, WHITE, "lm"); s.text(.72, y, b, .095, YELLOW, "lm"); s.text(2.12, y, c, .095, WHITE, "lm"); s.text(3.84, y, d, .085, col, "rm")
+            s.rect(.08, y - .004, 3.92, y + .004, (14, 14, 18))
+    pic("arrivals", 4, 1.7, INK, arrivals, 256)
+    def disturb(s):
+        s.rect(0, 0, .3, .62, RED); s.disc(.15, .5, .06, INK); s.text(.15, .36, "DO NOT", .046, WHITE); s.text(.15, .29, "DISTURB", .046, WHITE); s.text(.15, .18, "I am holding on", .021, YELLOW, bold=False); s.text(.15, .14, "to the bed.", .021, YELLOW, bold=False); s.frame(.01, .01, .29, .61, WHITE, .006, .01)
+    pic("do_not_disturb", .3, .62, RED, disturb, 900)
+    def lift(s):
+        s.rect(0, 0, .8, .5, WHITE); s.rect(0, .36, .8, .5, RED); s.text(.4, .42, "SORRY", .075, WHITE); s.text(.4, .25, "This lift only goes up.", .044, INK, bold=False); s.text(.4, .16, "Nobody has come back to", .034, INK, bold=False); s.text(.4, .1, "tell us how far.", .034, INK, bold=False); s.frame(.01, .01, .79, .49, INK, .008)
+    pic("lift_sorry", .8, .5, WHITE, lift, 700)
+    def stairs(s):
+        s.rect(0, 0, 1.4, .5, PLUM); s.frame(.02, .02, 1.38, .48, GOLD, .01, .02); s.text(.7, .33, "UPPER FLOORS CLOSED", .085, WHITE); s.text(.7, .15, "The guests up there have floated off.", .043, GOLD, bold=False)
+    pic("upstairs_closed", 1.4, .5, PLUM, stairs, 500)
+    def service(s):
+        s.rect(0, 0, .5, .7, WHITE); s.rect(0, .56, .5, .7, PLUM); s.text(.25, .63, "ROOM SERVICE", .044, GOLD)
+        for i, (a, b) in enumerate((("Soup, held down with a lid", "7 cr"), ("Toast, thrown to order", "5 cr"), ("One grape in a glass of air", "9 cr"), ("A plate", "4 cr"))): s.text(.04, .47 - i * .1, a, .022, INK, "lm", bold=False); s.text(.46, .47 - i * .1, b, .024, RED, "rm")
+        s.text(.25, .05, "Please catch your order at the door.", .018, INK, bold=False)
+    pic("room_service", .5, .7, WHITE, service, 800)
+    # Paintings for the corridor
+    def art1(s):
+        s.rect(0, 0, 1.1, .8, (28, 22, 48)); s.disc(.55, .36, .22, ORANGE); s.disc(.55, .36, .15, YELLOW); s.d.ellipse(s.box(.12, .28, .98, .44), outline=ROSE, width=int(.02 * s.ppm))
+        for i in range(40): x, y = rng.random() * 1.1, rng.random() * .8; s.disc(x, y, .004, WHITE)
+    def art2(s):
+        s.rect(0, 0, 1.1, .8, (196, 220, 214)); s.rect(0, 0, 1.1, .28, (60, 140, 150)); s.d.ellipse(s.box(.3, .2, .74, .44), fill=(255, 206, 40)); s.disc(.72, .5, .11, (255, 206, 40)); s.poly([(.81, .52), (.81, .46), (.92, .48)], ORANGE); s.disc(.75, .53, .016, INK)
+        s.rect(.62, .6, .82, .62, INK); s.rect(.66, .62, .78, .72, INK)
+    def art3(s):
+        s.rect(0, 0, 1.1, .8, (120, 150, 190)); s.poly([(0, .2), (.35, .62), (.6, .3), (.8, .55), (1.1, .15), (1.1, 0), (0, 0)], (70, 90, 80)); s.poly([(.26, .5), (.35, .62), (.43, .52), (.36, .54)], WHITE)
+        s.disc(.88, .66, .07, YELLOW); s.rect(.1, .06, .34, .2, RED); s.poly([(.07, .2), (.37, .2), (.22, .32)], (120, 40, 30))
+    for i, f in enumerate((art1, art2, art3)): pic(f"painting_{i}", 1.1, .8, WHITE, f)
+    def card(s):
+        cols = [(24, 104, 132), PLUM, ORANGE, (92, 48, 104)]; words = ["WISH YOU", "GREETINGS", "HELLO", "I FELL UP"]; under = ["WERE DOWN HERE", "FROM THE CEILING", "FROM ABOVE", "AND I LOVED IT"]
+        for i in range(4):
+            x, y = (i % 2) * .3, (i // 2) * .2; s.rect(x + .005, y + .005, x + .295, y + .195, cols[i]); s.disc(x + .22, y + .14, .03, YELLOW); s.text(x + .15, y + .09, words[i], .032, WHITE); s.text(x + .15, y + .045, under[i], .018, WHITE)
+    pic("postcards", .6, .4, WHITE, card, 700)
+    def washer(s):
+        s.rect(0, 0, .7, .9, (236, 236, 230)); s.rect(.02, .74, .68, .88, (206, 212, 214), r=.01); s.disc(.12, .81, .035, CHAR); s.disc(.24, .81, .035, CHAR); s.rect(.34, .78, .5, .84, (20, 60, 50)); s.text(.42, .81, "0:43", .035, (120, 250, 160)); s.disc(.6, .81, .02, RED)
+        s.text(.35, .06, "It takes one sock per load.", .024, INK, bold=False)
+    pic("washer", .7, .9, WHITE, washer, 700)
+    def telly(s):
+        s.rect(0, 0, .8, .6, (24, 60, 78))
+        for i in range(30): s.rect(0, i * .02, .8, i * .02 + .004, (18, 46, 60))
+        s.text(.4, .42, "WELCOME, GUEST 43", .05, WHITE); s.text(.4, .3, "Your bed is on the floor today.", .035, YELLOW, bold=False); s.text(.4, .16, "CHECK-OUT: SOONER OR LATER", .028, (150, 220, 230))
+    pic("hotel_tv", .8, .6, TEAL, telly, 700)
+    def drive(s):
+        s.rect(0, 0, .5, .2, YELLOW); s.text(.25, .13, "GRAVITY DRIVE", .045, INK); s.text(.25, .055, "THIS WAY DOWN", .032, RED); s.frame(.008, .008, .492, .192, INK, .008)
+    pic("gravity_drive", .5, .2, YELLOW, drive, 800)
+    for n in (102, 103, 104, 105, 106, 107, 201, 202, 203, 204):       # plates on the guest rooms
+        def plate(s, n=n):
+            s.rect(0, 0, .34, .17, GOLD, gloss=.95); s.rect(.012, .012, .328, .158, PLUM2, r=.01); s.text(.17, .083, str(n), .1, GOLD)
+        pic("door_%d" % n, .34, .17, GOLD, plate, 800)
+    def luggage(s):
+        s.rect(0, 0, 1.24, .34, INK); s.text(.62, .22, "LUGGAGE", .13, YELLOW); s.text(.62, .08, "Yours fell upwards.", .06, WHITE, bold=False)
+    pic("sign_luggage", 1.24, .34, INK, luggage, 500)
+
+    # ---- Hiccup, the trunk nobody collected ----
+    LEATH, DARK = (156, 92, 50), (84, 44, 26)
+    def trunk(name, w, h, face=False, top=False):
+        s = Sheet(w, h, 400, LEATH, .45); m = .1
+        s.rect(0, 0, w, h, DARK, height=175, gloss=.5); s.rect(m, m, w - m, h - m, LEATH, height=120, gloss=.4, r=.04)
+        s.frame(m + .05, m + .05, w - m - .05, h - m - .05, (206, 150, 92), .008, .03)
+        xs = (w * .16, w * .84) if w > 2.5 else (w * .5,)
+        for x in xs:
+            s.rect(x - .09, 0, x + .09, h, DARK, height=190, gloss=.6)
+            for k in range(int(h / .16)): s.disc(x - .065, .08 + k * .16, .006, (206, 150, 92)); s.disc(x + .065, .08 + k * .16, .006, (206, 150, 92))
+            if not top: s.rect(x - .12, h * .62, x + .12, h * .62 + .16, GOLD, height=215, gloss=.95, r=.02); s.rect(x - .07, h * .62 + .035, x + .07, h * .62 + .125, DARK, height=150)
+        def sticker(x, y, r, c, a, b):
+            s.disc(x, y, r, WHITE); s.disc(x, y, r * .9, c); s.text(x, y + r * .18, a, r * .3, WHITE); s.text(x, y - r * .3, b, r * .2, YELLOW)
+        if face:
+            s.rect(.62, 1.12, 2.38, 1.5, WHITE, height=150, r=.04); s.text(1.5, 1.365, "LOST LUGGAGE", .17, INK); s.text(1.5, 1.2, "IT HAS BEEN HUNGRY SINCE CHECK-IN!", .062, RED)
+            sticker(.76, .85, .15, TEAL, "MARS", "I GOT DUSTY"); sticker(2.22, .86, .15, ORANGE, "MOON", "NO CHEESE")
+        elif not top:
+            if w > 2.5: s.rect(1.0, .72, 2.0, 1.3, WHITE, height=150, r=.03); s.text(1.5, 1.12, "THIS WAY UP", .1, INK); s.text(1.5, .97, "THIS WAY UP", .1, INK, rot=180); s.text(1.5, .82, "WE GAVE UP", .05, RED)
+            else: sticker(.42, 1.45, .2, (92, 48, 104), "SATURN", "NICE RINGS"); sticker(1.56, .5, .22, RED, "THE SUN", "NEVER AGAIN"); sticker(.4, .5, .18, (24, 104, 132), "EUROPA", "BRING A COAT")
+        else: s.text(w / 2, h / 2, "PLEASE DO NOT SIT", .13, GOLD)
+        s.save(name, scuffs=90, wear=.16, edge=.3)
+    trunk("crate_t_face", 3, 2, face=True); trunk("crate_t_front", 3, 2); trunk("crate_t_side", 2, 2); trunk("crate_t_top", 3, 2, top=True)
+
+
+def mall():
+    """The Gravity Galleria: a mall from the decade of squiggles. It has its own dice too."""
+    global rng
+    rng = np.random.default_rng(311)
+    PINK, MINT, SKY, SUN, GRAPE, NIGHT = (240, 128, 140), (134, 208, 190), (92, 170, 206), (248, 196, 72), (104, 66, 140), (26, 20, 46)
+    GREEN = (120, 230, 130)
+    shade = lambda c, k: tuple(int(max(0, min(255, v * k))) for v in c)
+    def pic(name, w, h, bg, fn, ppm=400):
+        s = Sheet(w, h, ppm, bg); fn(s); s.rgb.save(os.path.join(OUT, name + ".png")); print(name)
+    def squiggle(s, x, y, w, c, thick, waves=3, up=.07):
+        pts = [((x + w * i / 60) * s.ppm, s.H - (y + up * math.sin(i / 60 * waves * 2 * math.pi)) * s.ppm) for i in range(61)]
+        s.d.line(pts, fill=c, width=max(1, int(thick * s.ppm)), joint="curve")
+        for p in (pts[0], pts[-1]): r = thick * s.ppm / 2; s.d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=c)
+    def shapes(s, y0, y1, n, cols, size=.16):
+        """Triangles, rings and squiggles thrown about, none of them touching."""
+        put = []
+        for _ in range(4000):
+            if len(put) >= n: break
+            x, y = rng.uniform(.3, s.w - .3), rng.uniform(y0 + .22, y1 - .22)
+            if any((x - a) ** 2 + (y - b) ** 2 < .62 ** 2 for a, b in put): continue
+            put.append((x, y)); k = len(put); c = cols[k % len(cols)]; a = rng.uniform(0, 6.28); z = size
+            if k % 4 == 0: s.poly([(x + z * math.cos(a + t * 2.094), y + z * math.sin(a + t * 2.094)) for t in range(3)], c)
+            elif k % 4 == 1: squiggle(s, x - .2, y, .4, c, .035)
+            elif k % 4 == 2: s.disc(x, y, z * .8, c, .035)
+            else:
+                for i in range(3):
+                    for j in range(3): s.disc(x + (i - 1) * .07, y + (j - 1) * .07, .018, c)
+
+    # ---- Walls, 4 m wide and 4 m high ----
+    s = Sheet(4, 4, 256, (246, 236, 222)); shapes(s, 1.1, 3.6, 13, (PINK, MINT, SUN, SKY))
+    for i in range(8):
+        for j in range(2): s.rect(i * .5 + .008, .12 + j * .44 + .008, i * .5 + .492, .12 + j * .44 + .432, shade((22, 116, 118) if (i + j) % 2 else (30, 134, 134), rng.uniform(.94, 1.06)), height=168, gloss=.95, r=.012)
+    s.rect(0, 0, 4, .12, INK, height=150); s.rect(0, 1.0, 4, 1.07, PINK, height=190, gloss=.9); s.rect(0, 3.66, 4, 3.74, SUN, height=185, gloss=.9); s.rect(0, 3.74, 4, 4, (22, 116, 118), height=140)
+    s.save("room_mall", scuffs=60, edge=0)
+    s = Sheet(4, 4, 256, (250, 220, 208)); shapes(s, 1.1, 3.6, 13, (SKY, SUN, WHITE, PINK))
+    s.rect(0, 0, 4, 1.0, (216, 100, 110), gloss=.6)
+    for i in range(20): s.rect(i * .2 + .05, .2, i * .2 + .15, .88, (232, 128, 134), height=185, r=.04)
+    s.rect(0, 0, 4, .12, INK, height=150); s.rect(0, 1.0, 4, 1.07, WHITE, height=190, gloss=.9); s.rect(0, 3.66, 4, 3.74, MINT, height=185, gloss=.9); s.rect(0, 3.74, 4, 4, (216, 100, 110), height=140)
+    s.save("room_mall2", scuffs=60, edge=0)
+    s = Sheet(4, 4, 256, NIGHT)                                  # the arcade: a sunset on a grid
+    for i in range(16):
+        y = 1.0 + i * .06; s.rect(0, y, 4, y + .06, tuple(int(a + (b - a) * i / 15) for a, b in zip((214, 50, 130), NIGHT)))
+    for cx in (1, 3):
+        for k in range(9):
+            y = 1.1 + k * .16; h = .16 * (.92 - k * .02)
+            r = math.sqrt(max(0, .72 ** 2 - (y - 1.7) ** 2)); s.rect(cx - r, y, cx + r, y + h * .72, (255, 190 - k * 12, 70 + k * 10))
+    for i in range(40): x, y = rng.random() * 4, rng.uniform(2.6, 3.6); s.disc(x, y, .008 + .01 * rng.random(), WHITE)
+    s.rect(0, 0, 4, 1.0, (18, 12, 34))
+    for i in range(17): x = i * .25; s.rect(x - .006, 0, x + .006, 1.0, (60, 220, 235))
+    for y in (.12, .3, .52, .76, .985): s.rect(0, y, 4, y + .014, (60, 220, 235))
+    s.rect(0, 0, 4, .1, INK, height=150); s.rect(0, 3.7, 4, 3.74, (255, 80, 170), height=180); s.save("room_arcade", scuffs=30, edge=0)
+    s = Sheet(4, 4, 256, (250, 232, 176))                        # the food court
+    for i in range(32):
+        for j in range(3): s.rect(i * .125 + .004, 1.0 + j * .125 + .004, i * .125 + .121, 1.0 + j * .125 + .121, (WHITE, RED)[(i + j) % 2], height=168, gloss=.95)
+    for i in range(16):
+        for j in range(4): s.rect(i * .25 + .008, j * .25 + .008, i * .25 + .242, j * .25 + .242, shade(ORANGE, rng.uniform(.92, 1.06)), height=165, gloss=.95, r=.01)
+    s.rect(0, 0, 4, .12, INK, height=150); s.rect(0, 3.66, 4, 3.74, RED, height=185)
+    for i in range(5): squiggle(s, .15 + i * .8, 2.5 + (i % 2) * .4, .5, ORANGE, .05)
+    s.save("room_food", scuffs=60, edge=0)
+    s = Sheet(4, 4, 256, (42, 58, 92))                           # the suit shop: a very large pinstripe
+    for i in range(32): x = i * .125; s.rect(x - .006, 1.0, x + .006, 3.66, (150, 160, 190))
+    s.rect(0, 0, 4, 1.0, (92, 54, 34), gloss=.7)
+    for i in range(4): s.rect(i + .1, .22, i + .9, .86, (112, 68, 42), height=165, gloss=.7, r=.02)
+    s.rect(0, 0, 4, .12, INK, height=150); s.rect(0, 1.0, 4, 1.07, SUN, height=195, gloss=.95); s.rect(0, 3.66, 4, 3.74, SUN, height=190, gloss=.95); s.save("room_suits", scuffs=40, edge=0)
+    s = Sheet(4, 4, 256, (238, 228, 212)); s.panels([0, 1, 2, 3, 4], [0, 2, 4], rivets=False)
+    for x in range(4):
+        for y in (0, 2): s.disc(x + .5, y + 1, .3, (MINT, PINK, SUN, SKY)[(x + y) % 4], .05); s.disc(x + .5, y + 1, .16, (MINT, PINK, SUN, SKY)[(x + y + 1) % 4])
+    s.save("upper_mall", scuffs=30, edge=0)
+
+    # ---- Floors ----
+    def terrazzo(name, a, b, chips, n=4):
+        s = Sheet(4, 4, 256, a, .95); t = 4 / n
+        for i in range(n):
+            for j in range(n): s.rect(i * t, j * t, i * t + t, j * t + t, (a, b)[(i + j) % 2])
+        for _ in range(2600):
+            x, y, r = rng.random() * 4, rng.random() * 4, rng.uniform(.008, .028); q = rng.random() * 6.28; c = chips[int(rng.integers(len(chips)))]
+            for ox in (0, -4 if x > 2 else 4):
+                for oy in (0, -4 if y > 2 else 4): s.poly([(x + ox + r * math.cos(q + e) * k, y + oy + r * math.sin(q + e) * k) for e, k in ((0, 1), (1.4, .8), (2.7, 1.1), (4.2, .7))], c)
+        for i in range(n): s.seam(i * t + .004, 0, i * t + .004, 4, .012, .7); s.seam(0, i * t + .004, 4, i * t + .004, .012, .7)
+        s.save(name, scuffs=120, edge=0, bump=1.2, wear=.05)
+    terrazzo("floor_mall", (238, 228, 214), (198, 220, 212), (PINK, (30, 134, 134), SUN, (120, 110, 104), WHITE))
+    terrazzo("floor_mall2", (244, 214, 204), (238, 230, 218), (GRAPE, PINK, SUN, (120, 110, 104), WHITE))
+
+    # ---- Big signs ----
+    def neon(s):
+        s.rect(0, 0, 6, 1.5, (12, 8, 22)); s.text(3, .92, "THE GRAVITY GALLERIA", .35, (255, 110, 180)); s.text(3, .33, "SHOPS  *  SNACKS  *  A FLOATING FOUNTAIN", .125, (110, 235, 235)); s.frame(.06, .06, 5.94, 1.44, SUN, .035, .16); s.frame(.13, .13, 5.87, 1.37, (255, 110, 180), .014, .1)
+    pic("sign_galleria", 6, 1.5, INK, neon, 256)
+    def front(name, t, under, bg, c1, c2):
+        def f(s): s.rect(0, 0, 3.4, .72, bg); s.text(1.7, .44, t, min(.3, 3.6 / len(t)), c1); s.text(1.7, .13, under, .066, c2, bold=False); s.frame(.025, .025, 3.375, .695, c2, .016, .08)
+        pic("front_" + name, 3.4, .72, bg, f, 300)
+    front("wash", "WASH AND SPIN", "We wash the clothes. You do the spinning.", (14, 60, 74), WHITE, MINT)
+    front("toys", "THE TOY BOX", "Everything in here is looking at you.", (170, 40, 60), SUN, WHITE)
+    front("beds", "THE SNOOZE BUTTON", "Beds for people who are not done yet.", (44, 40, 92), (210, 200, 255), PINK)
+    front("cinema", "THE BIG SCREEN", "Now showing: a wall.", (90, 20, 34), SUN, (255, 220, 190))
+    front("arcade", "INSERT COIN", "Your pockets are lighter in here.", NIGHT, (110, 235, 235), (255, 90, 170))
+    front("suits", "SUITS IN SPACE", "Tailors to people of every shape, and to some gases.", (28, 40, 68), WHITE, SUN)
+    front("food", "FOOD COURT", "Every meal gets a fair trial.", (190, 70, 24), (255, 240, 210), SUN)
+    def sale(s):
+        s.rect(0, 0, 6, 1.1, RED); s.rect(0, 0, 6, .07, SUN); s.rect(0, 1.03, 6, 1.1, SUN); s.text(3, .68, "CLOSING DOWN SALE", .36, WHITE); s.text(3, .23, "NINETEENTH YEAR!  EVERYTHING MUST GO, BUT NOTHING HAS GONE.", .105, SUN)
+    pic("sale_banner", 6, 1.1, RED, sale, 256)
+    def sign(name, t, c):
+        def f(s): s.rect(0, 0, 1.6, .36, c); s.frame(.02, .02, 1.58, .34, SUN, .012, .03); s.text(.8, .18, t, min(.16, 1.7 / len(t)), WHITE)
+        pic("sign_" + name, 1.6, .36, c, f, 300)
+    for n, t, c in (("deck", "PARKING DECK", CHAR), ("hall", "MAIN HALL", (22, 116, 118)), ("washer", "LAUNDROMAT", (14, 80, 94)), ("toys", "TOY SHOP", (170, 40, 60)), ("beds", "BED SHOP", (70, 62, 140)), ("plant", "PLANT ROOM", (184, 122, 16)),
+                    ("cinema", "CINEMA", (120, 26, 44)), ("arcade", "ARCADE", GRAPE), ("suits", "SUIT SHOP", (42, 58, 92)), ("food", "FOOD COURT", ORANGE), ("mall_office", "MALL OFFICE", (60, 60, 72)), ("balcony", "BALCONY", (120, 26, 44))): sign(n, t, c)
+
+    # ---- Notices ----
+    def full(s):
+        s.rect(0, 0, 4, 1.7, (18, 18, 24)); s.rect(0, 1.32, 4, 1.7, SUN); s.text(2, 1.51, "CAR PARK FULL", .22, INK)
+        for i, (a, b, c) in enumerate((("FLOOR", "FULL", RED), ("WALLS", "FULL", RED), ("CEILING", "1 SPACE LEFT", GREEN))):
+            y = 1.08 - i * .3; s.rect(.1, y - .12, 3.9, y + .12, (34, 34, 42), r=.015); s.text(.26, y, a, .13, WHITE, "lm"); s.text(3.74, y, b, .13, c, "rm")
+        s.text(2, .15, "Please turn the gravity off before you leave your vehicle.", .075, (200, 200, 190), bold=False)
+    pic("parking_full", 4, 1.7, INK, full, 256)
+    def ticket(s):
+        s.rect(0, 0, .3, .42, SUN); s.rect(0, .33, .3, .42, INK); s.text(.15, .375, "PARKING FINE", .03, SUN)
+        for i, t in enumerate(("Your ship has been here", "for nineteen years.", "You owe us 6,935 days,", "and we would like", "them back.")): s.text(.15, .285 - i * .042, t, .019, INK, bold=False)
+        s.frame(.01, .01, .29, .41, RED, .006)
+    pic("parking_ticket", .3, .42, SUN, ticket, 900)
+    def escalator(s):
+        s.rect(0, 0, .8, .6, WHITE); s.rect(0, .43, .8, .6, RED); s.text(.4, .515, "OUT OF ORDER", .078, WHITE); s.text(.4, .32, "This escalator has given up.", .038, INK, bold=False); s.text(.4, .24, "Please use your legs", .038, INK, bold=False); s.text(.4, .17, "or your jetpack.", .038, INK, bold=False); s.text(.4, .065, "THE MANAGEMENT", .03, RED)
+        s.frame(.012, .012, .788, .588, CHAR, .012)
+    pic("escalator_sorry", .8, .6, WHITE, escalator, 700)
+    def plan(s):
+        s.rect(0, 0, 1.8, 1.2, (24, 56, 74)); s.text(.9, 1.09, "WHERE AM I?", .1, SUN)
+        for q, (x0, title, shops) in enumerate(((.08, "GROUND FLOOR", (("Laundromat", MINT), ("Toy Shop", PINK), ("Bed Shop", SKY), ("Plant Room", SUN), ("Cinema", RED))), (.94, "UPSTAIRS", (("Arcade", GRAPE), ("Suit Shop", SKY), ("Food Court", ORANGE), ("Mall Office", STEEL))))):
+            s.rect(x0, .2, x0 + .78, 1.0, (34, 76, 96), r=.03); s.text(x0 + .39, .93, title, .058, WHITE)
+            for i, (t, c) in enumerate(shops): s.disc(x0 + .1, .8 - i * .125, .035, c); s.text(x0 + .18, .8 - i * .125, t, .05, WHITE, "lm")
+        s.text(.9, .1, "You are here. Everything else is somewhere else.", .046, WHITE, bold=False); s.frame(.015, .015, 1.785, 1.185, SUN, .018, .03)
+    pic("mall_map", 1.8, 1.2, TEAL, plan)
+    def info(s): s.rect(0, 0, 1.6, .36, SKY); s.text(.8, .23, "INFORMATION", .13, WHITE); s.text(.8, .08, "We do not know either.", .05, INK, bold=False)
+    pic("sign_info", 1.6, .36, SKY, info)
+    def tag(name, a, b, c):
+        def f(s): s.rect(0, 0, .5, .34, c); s.text(.25, .23, a, min(.07, .56 / len(a)), WHITE); s.text(.25, .09, b, min(.034, .66 / len(b)), INK if c == SUN else SUN); s.frame(.01, .01, .49, .33, WHITE, .008, .02)
+        pic("price_" + name, .5, .34, c, f, 700)
+    tag("0", "NOW 9 CR", "It was also 9 cr before.", RED); tag("1", "HALF PRICE", "You get half of it.", TEAL); tag("2", "BUY 1, GET 1", "That is how shops work.", (150, 40, 110)); tag("3", "LAST ONE!", "We made it nineteen years ago.", ORANGE)
+    def forty(s):
+        s.rect(0, 0, 1, 1.4, (44, 40, 92)); s.disc(.72, 1.0, .15, SUN); s.disc(.79, 1.04, .13, (44, 40, 92))
+        for i in range(24): x, y = rng.random(), rng.uniform(.66, 1.36); s.disc(x, y, .005, WHITE)
+        s.text(.28, .98, "z", .07, WHITE); s.text(.38, 1.08, "Z", .1, WHITE); s.text(.52, 1.22, "Z", .13, WHITE)
+        s.text(.5, .54, "TRY BEFORE", .1, WHITE); s.text(.5, .4, "YOU BUY", .1, WHITE); s.text(.5, .25, "The limit is forty winks", .042, SUN, bold=False); s.text(.5, .17, "per customer.", .042, SUN, bold=False); s.frame(.03, .03, .97, 1.37, PINK, .012)
+    pic("poster_beds", 1, 1.4, GRAPE, forty)
+    def fits(s):
+        s.rect(0, 0, 1, 1.4, (240, 226, 196))
+        for x, w, h in ((.22, .16, .34), (.5, .3, .52), (.8, .12, .72)): s.rect(x - w / 2, .5, x + w / 2, .5 + h * .72, SKY if w > .2 else ORANGE, r=.04); s.disc(x, .5 + h * .72 + w * .42, w * .44, (120, 200, 110))
+        s.text(.5, 1.27, "ONE SIZE", .11, INK); s.text(.5, .35, "FITS ALL", .11, INK); s.text(.5, .22, "Some parts of you may have", .038, RED, bold=False); s.text(.5, .15, "to wait outside.", .038, RED, bold=False); s.frame(.03, .03, .97, 1.37, INK, .012)
+    pic("poster_suits", 1, 1.4, WHITE, fits)
+
+    # ---- At the cinema ----
+    def film0(s):
+        s.rect(0, 0, 1, 1.4, (18, 30, 60)); s.disc(.5, .84, .34, (206, 206, 214)); s.disc(.38, .94, .06, (176, 176, 190)); s.disc(.62, .72, .08, (176, 176, 190))
+        s.rect(.48, .5, .52, 1.12, (150, 96, 54))
+        for i in range(9): s.poly([(.42 + i * .02, .54), (.44 + i * .02, .54), (.3 + i * .05, .36), (.27 + i * .05, .36)], WHITE)
+        s.text(.5, 1.27, "THE MOP", .12, WHITE); s.text(.5, .24, "WHO FELL TO EARTH", .072, SUN); s.text(.5, .12, "It landed on its head, as mops do.", .036, WHITE, bold=False)
+    pic("film_0", 1, 1.4, INK, film0)
+    def film1(s):
+        s.rect(0, 0, 1, 1.4, (120, 20, 26)); s.disc(.5, .8, .3, SUN)
+        s.d.ellipse(s.box(.28, .56, .72, .86), fill=(255, 214, 40)); s.disc(.62, .94, .13, (255, 214, 40)); s.poly([(.73, .96), (.73, .89), (.86, .92)], ORANGE); s.disc(.66, .97, .018, INK); s.rect(.55, 1.0, .74, 1.02, INK)
+        s.text(.5, 1.27, "DUCK RAIN", .11, WHITE); s.text(.5, .38, "It never rains. It quacks.", .044, SUN, bold=False); s.text(.5, .2, "IN CINEMAS SOON", .07, WHITE); s.text(.5, .1, "Soon was nineteen years ago.", .036, WHITE, bold=False)
+    pic("film_1", 1, 1.4, RED, film1)
+    def film2(s):
+        s.rect(0, 0, 1, 1.4, (16, 60, 48)); s.rect(.2, .5, .8, .92, (150, 156, 160), r=.04); s.rect(.26, .56, .74, .88, (40, 60, 70), r=.03); s.rect(.46, .92, .54, 1.06, STEEL); s.rect(.46, 1.02, .68, 1.08, STEEL, r=.02)
+        for i in range(8): s.disc(.33 + i * .05, .6 + (i * 7 % 4) * .035, .045, WHITE)
+        s.text(.5, 1.27, "THE SINK", .13, WHITE); s.text(.5, .34, "A FILM ABOUT A SINK", .06, SUN); s.text(.5, .22, "Eleven hours long,", .04, WHITE, bold=False); s.text(.5, .15, "with one break to do the dishes.", .04, WHITE, bold=False)
+    pic("film_2", 1, 1.4, TEAL, film2)
+    def screen(s):
+        s.rect(0, 0, 7, 3.2, (226, 214, 184)); s.rect(3.48, 0, 3.52, 3.2, (150, 140, 120)); s.rect(0, 1.58, 7, 1.62, (150, 140, 120))
+        s.disc(3.5, 1.6, 1.1, (60, 54, 48), .05); s.disc(3.5, 1.6, .95, (60, 54, 48), .03); s.text(3.5, 1.6, "19", .85, (50, 44, 40))
+        s.text(3.5, 2.98, "THE FILM WILL START IN", .14, (50, 44, 40)); s.text(3.5, .2, "years, or when somebody has found the projectionist.", .13, (50, 44, 40), bold=False)
+    pic("cinema_screen", 7, 3.2, WHITE, screen, 200)
+
+    # ---- At the arcade ----
+    names = (("BUCKET BLASTER", SKY), ("GREASE RACER", ORANGE), ("DUCKS FROM MARS", GREEN), ("MOP FIGHTER II", PINK))
+    for i, (t, c) in enumerate(names):
+        def marquee(s, t=t, c=c): s.rect(0, 0, .64, .17, NIGHT); s.text(.32, .085, t, min(.07, .7 / len(t)), c); s.frame(.008, .008, .632, .162, c, .008, .02)
+        pic(f"marquee_{i}", .64, .17, NIGHT, marquee, 800)
+    def dots(s, x, y, rows, c, z=.012):
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch != ".": s.rect(x + i * z, y - j * z, x + (i + 1) * z, y - (j + 1) * z, c)
+    BUG = ("#..#..#.", ".######.", "##...###", "#.##..##", "##..##.#", "###...##", ".######.", ".#..#..#")   # a germ, seen through a microscope
+    DUCK = ("...###..", "...#.###", "...####.", "#..###..", "#######.", ".######.", "..####..")
+    def game0(s):
+        s.rect(0, 0, .56, .42, (6, 8, 20)); s.text(.28, .395, "SCORE 000019", .02, WHITE)
+        for j in range(3):
+            for i in range(4): dots(s, .06 + i * .12, .35 - j * .09, BUG, (SKY, PINK, SUN)[j], .009)
+        s.rect(.25, .03, .31, .07, SKY); s.rect(.27, .07, .29, .09, SKY); s.rect(.276, .11, .284, .16, WHITE)
+    def game1(s):
+        s.rect(0, 0, .56, .42, (110, 170, 210)); s.rect(0, 0, .56, .24, (150, 120, 60)); s.poly([(.0, 0), (.56, 0), (.31, .24), (.25, .24)], (70, 66, 64)); s.poly([(.26, 0), (.3, 0), (.283, .24), (.277, .24)], SUN)
+        s.rect(.3, .03, .46, .09, RED, r=.01); s.rect(.33, .085, .43, .125, (60, 20, 20), r=.01); s.disc(.33, .03, .02, INK); s.disc(.43, .03, .02, INK); s.text(.28, .39, "LAP 1 OF 900", .022, WHITE)
+    def game2(s):
+        s.rect(0, 0, .56, .42, (60, 14, 24)); s.disc(.45, .32, .05, SUN)
+        for i in range(3): dots(s, .06 + i * .16, .3 - (i % 2) * .06, DUCK, (GREEN, SUN, GREEN)[i], .014)
+        s.rect(0, 0, .56, .06, (150, 60, 40)); s.text(.28, .1, "THEY COME IN PIECES", .022, WHITE)
+    def game3(s):
+        s.rect(0, 0, .56, .42, (36, 26, 70)); s.rect(0, 0, .56, .08, (90, 60, 120)); s.rect(.04, .36, .25, .385, GREEN); s.rect(.31, .36, .52, .385, RED); s.text(.28, .37, "VS", .025, WHITE)
+        for x, k in ((.18, 1), (.38, -1)):
+            s.rect(x - .008, .1, x + .008, .28, (170, 110, 60))
+            for i in range(5): s.rect(x - .04 + i * .017, .07, x - .028 + i * .017, .13, WHITE)
+            s.rect(x + k * .01, .2, x + k * .07, .215, SUN)
+        s.text(.28, .31, "FIGHT, THEN RINSE", .02, SUN)
+    for i, g in enumerate((game0, game1, game2, game3)): pic(f"game_{i}", .56, .42, INK, g, 700)
+    def claw(s): s.rect(0, 0, 1, .24, (255, 90, 170)); s.text(.5, .15, "THE CLAW", .085, WHITE); s.text(.5, .05, "It has never let go of anything, and it has never picked anything up.", .0175, WHITE, bold=False); s.frame(.01, .01, .99, .23, SUN, .01, .02)
+    pic("claw_sign", 1, .24, PINK, claw, 700)
+    def change(s):
+        s.rect(0, 0, .9, 1.8, GRAPE); s.text(.45, 1.62, "CHANGE", .13, SUN); s.text(.45, 1.47, "Insert your worries here.", .042, WHITE, bold=False)
+        s.rect(.12, .95, .78, 1.36, NIGHT, r=.02); s.text(.45, 1.22, "PLEASE ACCEPT", .055, GREEN); s.text(.45, 1.09, "THAT NOTHING LASTS", .043, GREEN); s.rect(.3, .72, .6, .76, INK); s.rect(.2, .3, .7, .55, INK, r=.03); s.text(.45, .18, "COINS COME OUT WHEN THEY ARE READY", .026, WHITE)
+        for i in range(5): s.disc(.3 + i * .075, .345, .035, SUN); s.disc(.3 + i * .075, .345, .024, (200, 150, 40))
+    pic("change_machine", .9, 1.8, GRAPE, change)
+
+    # ---- At the food court ----
+    def stall(name, t, bg, c, rows, foot):
+        def f(s):
+            s.rect(0, 0, 2.6, 1.0, bg); s.frame(.02, .02, 2.58, .98, c, .03, .03); s.text(1.3, .84, t, .12, c)
+            for i, (a, b) in enumerate(rows): y = .65 - i * .12; s.text(.14, y, a, .055, WHITE, "lm"); s.text(2.46, y, b, .055, c, "rm")
+            s.text(1.3, .1, foot, .042, WHITE, bold=False)
+        pic("menu_" + name, 2.6, 1.0, bg, f)
+    stall("bagels", "BLACK HOLE BAGELS", (24, 20, 40), SUN, (("Plain bagel", "3 cr"), ("Bagel with an event horizon", "5 cr"), ("Just the hole", "4 cr"), ("Everything bagel (we mean everything)", "99 cr")), "Nothing escapes, so there are no refunds.")
+    stall("noodles", "THE NOODLE NEBULA", (120, 26, 30), (255, 220, 150), (("Short noodle", "4 cr"), ("Long noodle", "8 cr"), ("One very long noodle", "20 cr"), ("Soup without the noodle", "2 cr")), "Please finish your noodle before you leave the galaxy.")
+    def cctv(s):
+        s.rect(0, 0, 1.2, .9, (10, 24, 20))
+        for q in range(4):
+            x, y = q % 2 * .6, q // 2 * .45; s.rect(x + .01, y + .01, x + .59, y + .44, (24, 60, 50)); s.poly([(x + .01, y + .01), (x + .59, y + .01), (x + .42, y + .2), (x + .18, y + .2)], (40, 90, 74)); s.text(x + .05, y + .4, "CAM %d" % (q + 1), .025, GREEN, "lm")
+        s.rect(.25, .1, .35, .24, (90, 180, 140)); s.disc(.3, .27, .035, (90, 180, 140)); s.disc(.9, .16, .05, (90, 180, 140)); s.disc(.94, .22, .03, (90, 180, 140)); s.text(.9, .66, "NO SIGNAL,", .04, GREEN); s.text(.9, .6, "BUT IT IS WAVING", .03, GREEN)
+        s.text(.3, .6, "STILL CLOSED", .035, GREEN)
+        for i in range(45): s.rect(0, i * .02, 1.2, i * .02 + .004, (8, 18, 16))
+    pic("cctv", 1.2, .9, INK, cctv, 500)
+    def grease(s): s.rect(0, 0, .5, .2, SUN); s.text(.25, .125, "ELBOW GREASE", .046, INK); s.text(.25, .05, "Now with extra elbow.", .024, RED, bold=False)
+    pic("elbow_grease", .5, .2, SUN, grease, 900)
+    def token(s): s.disc(.1, .1, .098, (255, 196, 64)); s.disc(.1, .1, .08, (200, 140, 34), .006); s.d.ellipse(s.box(.05, .05, .14, .11), fill=(170, 112, 24)); s.disc(.12, .125, .026, (170, 112, 24)); s.poly([(.142, .13), (.142, .115), (.165, .12)], (170, 112, 24))
+    pic("token", .2, .2, (255, 196, 64), token, 900)
+
+    # ---- The lost property box, which has lost patience ----
+    BOX, RIM = (62, 120, 170), (30, 62, 96)
+    def lost(name, w, h, face=False, top=False):
+        s = Sheet(w, h, 400, BOX, .5); s.rect(0, 0, w, h, RIM, height=175); s.rect(.09, .09, w - .09, h - .09, BOX, height=120, r=.03)
+        n = max(2, round(w / .5))
+        for i in range(n): x = .09 + (i + .5) * (w - .18) / n; s.rect(x - .03, .14, x + .03, h - .14, shade(BOX, .88), height=150, r=.02)
+        def label(x, y, t, c, r=0): s.rect(x - .26, y - .1, x + .26, y + .1, c, height=160, r=.02); s.text(x, y + .035, t[0], .055, WHITE); s.text(x, y - .045, t[1], .036, WHITE, bold=False)
+        if face:
+            s.rect(.55, 1.1, 2.45, 1.52, SUN, height=160, r=.04); s.text(1.5, 1.37, "LOST PROPERTY", .17, INK); s.text(1.5, 1.2, "IT HAS BEEN HUNGRY SINCE CLOSING TIME!", .058, RED)
+            label(.62, .8, ("GLOVES", "One of each"), PINK); label(2.4, .8, ("A SMALL DOG", "It is a hat."), (40, 130, 110))
+        elif top: s.text(w / 2, h / 2, "FINDERS ARE NOT KEEPERS", .11, SUN)
+        elif w > 2.5: s.rect(.9, .7, 2.1, 1.35, WHITE, height=155, r=.03); s.text(1.5, 1.17, "HAVE YOU LOST IT?", .085, INK); s.text(1.5, 1.0, "So have we.", .06, RED, bold=False); s.text(1.5, .84, "ASK AT THE DESK", .06, INK)
+        else: label(.7, 1.4, ("UMBRELLA", "For indoor rain"), GRAPE); label(1.3, .6, ("A LEFT SOCK", "Still warm"), ORANGE)
+        s.save(name, scuffs=120, wear=.14, edge=.3)
+    lost("crate_g_face", 3, 2, face=True); lost("crate_g_front", 3, 2); lost("crate_g_side", 2, 2); lost("crate_g_top", 3, 2, top=True)
+
+
+def flight():
+    """Things you only see from the ship, in the stories between stations."""
+    def pic(name, w, h, bg, fn, ppm=600):
+        s = Sheet(w, h, ppm, bg); fn(s); s.rgb.save(os.path.join(OUT, name + ".png")); print(name)
+    GREEN, DARK, AMBER = (120, 235, 150), (8, 26, 24), (255, 190, 80)
+    def route(s):
+        s.rect(0, 0, 1, .7, DARK)
+        for i in range(1, 10): s.rect(i * .1 - .001, 0, i * .1 + .001, .7, (18, 48, 42))
+        for i in range(1, 7): s.rect(0, i * .1 - .001, 1, i * .1 + .001, (18, 48, 42))
+        s.text(.5, .62, "WHERE WOULD YOU LIKE TO GO?", .042, GREEN)
+        s.text(.5, .535, "Somewhere greasier", .062, AMBER)
+        pts = [(.14, .2), (.3, .33), (.48, .24), (.66, .36), (.84, .25)]
+        for (a, b), (c, d) in zip(pts, pts[1:]):
+            for k in range(9): s.disc(a + (c - a) * k / 9, b + (d - b) * k / 9, .005, GREEN)
+        s.disc(*pts[0], .022, GREEN); s.disc(*pts[-1], .034, AMBER, .008); s.disc(*pts[-1], .012, AMBER)
+        s.text(.14, .14, "YOU", .03, GREEN); s.text(.84, .175, "GRAVY", .03, AMBER)
+        s.text(.5, .06, "ARRIVING IN 9 SONGS", .038, GREEN)
+    pic("route", 1, .7, DARK, route, 900)
+    def shops(s):
+        s.rect(0, 0, 1, .7, DARK)
+        for i in range(1, 10): s.rect(i * .1 - .001, 0, i * .1 + .001, .7, (18, 48, 42))
+        for i in range(1, 7): s.rect(0, i * .1 - .001, 1, i * .1 + .001, (18, 48, 42))
+        s.text(.5, .6, "NEXT STOP", .05, GREEN); s.text(.5, .47, "The shops", .1, AMBER)
+        s.text(.5, .3, "SPENDING MONEY", .045, GREEN); s.text(.5, .22, "None", .06, AMBER)
+        s.text(.5, .08, "ARRIVING IN 14 SONGS", .038, GREEN)
+    pic("route_mall", 1, .7, DARK, shops, 900)
+    PAPER = (244, 238, 222)
+    def letter(s):
+        s.rect(0, 0, .6, .8, PAPER); s.rect(0, .7, .6, .8, (22, 116, 118)); s.text(.3, .75, "HEAD OFFICE", .05, WHITE)
+        s.text(.05, .64, "Dear janitor,", .034, INK, "lm", bold=False)
+        s.text(.3, .53, "WELL DONE!", .068, ORANGE)
+        s.text(.3, .43, "You are going to", .042, INK); s.text(.3, .375, "the shopping mall.", .042, INK)
+        for i in range(3): s.rect(.06, .29 - i * .04, (.54, .5, .4)[i], .297 - i * .04, (150, 146, 136))
+        s.text(.3, .13, "Please bring a mop.", .019, INK, bold=False)
+        s.disc(.49, .08, .04, RED, .007); s.text(.49, .08, "OK", .03, RED)
+    pic("letter_mall", .6, .8, PAPER, letter, 1200)
+    def food(s):
+        s.rect(0, 0, 3, 1.2, (24, 26, 36)); s.frame(.05, .05, 2.95, 1.15, AMBER, .035, .05)
+        s.text(1.5, .84, "LAST FOOD FOR", .24, (244, 238, 222)); s.text(1.5, .52, "NINE LIGHT YEARS", .215, AMBER); s.text(1.5, .22, "You may still want to wait.", .11, (120, 220, 215), bold=False)
+    pic("last_food", 3, 1.2, INK, food, 300)
+    def dogs(s):
+        s.rect(0, 0, 1.4, .4, RED); s.frame(.02, .02, 1.38, .38, AMBER, .02, .03); s.text(.7, .2, "HOT DOGS", .2, (244, 238, 222))
+    pic("hot_dogs", 1.4, .4, RED, dogs, 500)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    jobs = dict(walls=walls, floor=floor, crates=crates, solar=solar, signs=signs, details=details, space=space, rooms=rooms, stations=stations, names=names, litter=litter)
+    jobs = dict(walls=walls, floor=floor, crates=crates, solar=solar, signs=signs, details=details, space=space, rooms=rooms, stations=stations, names=names, litter=litter, hotel=hotel, mall=mall, flight=flight)
     for name in (sys.argv[1:] or jobs): jobs[name]()   # e.g. "make_textures.py details" redraws only those

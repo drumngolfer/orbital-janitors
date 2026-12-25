@@ -128,6 +128,9 @@ namespace OrbitalJanitors
         /// <summary>The gun you get for a piece of gear from a closet, or -1.</summary>
         public static int GunOf(Gear g) => g == Gear.SquirtGun ? Squirt : g == Gear.SudsCannon ? Cannon : -1;
 
+        /// <summary>What the Twin Nozzle from the mall's closet does to every gun you own.</summary>
+        public const float NozzleWidth = 1.15f;
+
         // ---------- What a gun does with somebody's upgrades on it ----------
 
         /// <summary>Everything one kind of upgrade adds up to.</summary>
@@ -150,10 +153,10 @@ namespace OrbitalJanitors
         public static Specs Of(in Locker kit, int gun, bool alt)
         {
             var g = Guns[gun];
-            float power = 1f + Sum(kit, gun, Stat.Power), width = 1f + Sum(kit, gun, Stat.Width), reach = Sum(kit, gun, Stat.Reach), quick = 1f - Sum(kit, gun, Stat.Reload);
+            float power = 1f + Sum(kit, gun, Stat.Power), more = kit.Nozzle ? NozzleWidth : 1f, width = (1f + Sum(kit, gun, Stat.Width)) * more, reach = Sum(kit, gun, Stat.Reach), quick = 1f - Sum(kit, gun, Stat.Reload);
             // The alternative fire shares the gun's pressure, and has its own size.
             return alt
-                ? new Specs { mode = g.alt, radius = g.altRadius * (1f + Sum(kit, gun, Stat.AltSize)), strength = g.altStrength * power, range = g.altRange + reach, reload = g.altReload * quick, count = 3 + Mathf.RoundToInt(Sum(kit, gun, Stat.AltCount)) }
+                ? new Specs { mode = g.alt, radius = g.altRadius * (1f + Sum(kit, gun, Stat.AltSize)) * more, strength = g.altStrength * power, range = g.altRange + reach, reload = g.altReload * quick, count = 3 + Mathf.RoundToInt(Sum(kit, gun, Stat.AltCount)) }
                 : new Specs { mode = g.mode, radius = g.radius * width, strength = g.strength * power, range = g.range + reach, reload = g.reload * quick, count = 1 };
         }
 
@@ -167,6 +170,7 @@ namespace OrbitalJanitors
         {
             "Trainee", "Puddle Pusher", "Smudge Spotter", "Grime Fighter", "Stain Tamer", "Suds Sergeant", "Mould Buster", "Captain Clean", "Dust Detective", "Polish Professor",
             "Pride of Bay 7", "Grease Wrestler", "Gravy Graduate", "Spill Specialist", "Crumb Commander", "Sauce Surgeon", "Fryer Tamer", "Duke of Drains", "Baron of Bleach", "Grand Mopmaster",
+            "Lobby Legend", "Pillow Plumper", "Towel Folder", "Lord of the Linen", "Bath Bomb Expert", "Minibar Inspector", "Chandelier Climber", "Five-Star Scrubber", "Keeper of the Keys", "Gravity's Favourite",
             "Cleanest Being in Space",
         };
         public static string RankName(int rank) => RankNames[Mathf.Clamp(rank, 0, RankNames.Length - 1)];
@@ -180,9 +184,9 @@ namespace OrbitalJanitors
     public struct Locker : INetworkSerializeByMemcpy, IEquatable<Locker>
     {
         ulong low, high;        // four bits for each upgrade's level
-        int flags, unused;      // guns, then alternative fires, then whether the host has filled this in
+        int flags, unused;      // guns, then alternative fires, then add-ons, then whether the host has filled this in
 
-        const int AltShift = 8, KnownBit = 1 << 30;
+        const int AltShift = 8, NozzleBit = 1 << 16, KnownBit = 1 << 30;
 
         /// <summary>Set once the host has said what somebody owns.</summary>
         public bool Known => (flags & KnownBit) != 0;
@@ -191,7 +195,15 @@ namespace OrbitalJanitors
         public bool Owns(int gun) => gun >= 0 && (flags & (1 << gun)) != 0;
         public bool HasAlt(int gun) => gun >= 0 && (flags & (1 << (AltShift + gun))) != 0;
         public bool Armed => (flags & 255) != 0;
-        public bool Has(Gear g) => Owns(Armory.GunOf(g));
+        public bool Nozzle => (flags & NozzleBit) != 0;
+        public bool Has(Gear g) => g == Gear.TwinNozzle ? Nozzle : Owns(Armory.GunOf(g));
+        public Locker WithGear(Gear g)
+        {
+            if (g != Gear.TwinNozzle) return WithGun(Armory.GunOf(g));
+            var k = this;
+            k.flags |= NozzleBit;
+            return k;
+        }
 
         public int Level(int tab, int slot)
         {
@@ -215,20 +227,22 @@ namespace OrbitalJanitors
         public override int GetHashCode() => (low, high, flags).GetHashCode();
 
         /// <summary>The ship's decorations are everybody's, because the ship is.</summary>
-        public static bool IsPersonal(Gear g) => g != Gear.ShipDuck;
+        public static bool IsPersonal(Gear g) => !IsForShip(g);
+        public static bool IsForShip(Gear g) => g == Gear.ShipDuck || g == Gear.ShipNeon;
     }
 
     /// <summary>A locker the way it's written to disk.</summary>
     [Serializable]
     public class LockerSave
     {
-        public int guns, alts;                  // a bit each
+        public int guns, alts, addons;          // a bit each
         public int[] levels = new int[0];       // tab by tab, see Armory.Slots
         public int trash;                       // pieces in the bin bag
 
         public Locker Open()
         {
             var k = new Locker();
+            if ((addons & 1) != 0) k = k.WithGear(Gear.TwinNozzle);
             for (int g = 0; g < Armory.Guns.Length; g++)
             {
                 if ((guns & (1 << g)) != 0) k = k.WithGun(g);
@@ -246,6 +260,7 @@ namespace OrbitalJanitors
         public void Put(Locker k)
         {
             guns = alts = 0;
+            addons = k.Nozzle ? 1 : 0;
             for (int g = 0; g < Armory.Guns.Length; g++)
             {
                 if (k.Owns(g)) guns |= 1 << g;

@@ -26,6 +26,8 @@ namespace OrbitalJanitors
         [Tooltip("Jet, mist and droplets.")]
         public ParticleSystem[] sprayFx;
         public Transform sprayerModel;
+        [Tooltip("The Twin Nozzle, on the tip of whichever gun is out.")]
+        public GameObject nozzle;
         [Tooltip("Lit while the station has no power.")]
         public Light torch;
         public JanitorRig rig;
@@ -105,6 +107,7 @@ namespace OrbitalJanitors
         // Dev hooks used by the automated test mode (AutoTest.cs). Not used in normal play.
         [System.NonSerialized] public bool DevAutoSpray, DevAutoAlt, DevJet;
         [System.NonSerialized] public Vector3 DevWalk; // like pushing the stick this far, in this direction
+        public Vector3 DevVelocity => velocity;
         public void DevFoam() => Shoot(Kit.Owns(Armory.Cannon) ? Armory.Cannon : held, !Kit.Owns(Armory.Cannon));
         public void DevHold(int gun) => Swap(gun);
 #if UNITY_EDITOR
@@ -353,7 +356,21 @@ namespace OrbitalJanitors
 
             bool grounded = controller.isGrounded;
             localJetting = false;
-            if (grounded)
+            if (Floating)
+            {
+                // No up, no down: you go where you look, slowly, and keep going for a while.
+                if (!wasFloating) velocity.y = Mathf.Max(velocity.y, 1.1f);
+                var way = cameraPivot.TransformDirection(new Vector3(input.x, 0f, input.y));
+                if (DevWalk != Vector3.zero) way = DevWalk;
+                bool up = (locked && Controls.Held(Act.Jump)) || DevJet;
+                if (up) way += Vector3.up;
+                way = Vector3.ClampMagnitude(way, 1f) * (WalkSpeed * 0.8f);
+                velocity = Vector3.Lerp(velocity, way, 1f - Mathf.Exp(-(way == Vector3.zero ? 0.45f : 1.9f) * dt));
+                if (way == Vector3.zero) velocity.y += 0.12f * Mathf.Sin(Time.time * 1.3f) * dt;
+                fuel = Mathf.Min(FuelMax, fuel + fuelRegen * CrewState.RefillMult * dt);
+                localJetting = up;
+            }
+            else if (grounded)
             {
                 velocity.x = wish.x;
                 velocity.z = wish.z;
@@ -376,9 +393,13 @@ namespace OrbitalJanitors
                 }
             }
 
-            velocity.y = Mathf.Clamp(velocity.y + gravity * dt, -20f, 6f);
+            wasFloating = Floating;
+            // It comes back bit by bit, and until it's all there nobody falls faster than a feather duster.
+            float weight = 1f - CrewState.Weightless;
+            if (!Floating) velocity.y = Mathf.Clamp(velocity.y + gravity * weight * dt, weight < 1f ? -1.7f : -20f, 6f);
             float fallSpeed = velocity.y;
-            controller.Move((velocity + Elbows()) * dt);
+            var bumped = controller.Move((velocity + Elbows()) * dt);
+            if ((bumped & CollisionFlags.Above) != 0 && velocity.y > 0f) velocity.y = 0f; // heads don't stick to ceilings
 
             if (!grounded && controller.isGrounded && fallSpeed < -3f)
                 Land(-fallSpeed);
@@ -387,6 +408,9 @@ namespace OrbitalJanitors
             {
                 GoToSpawn();
             }
+
+            if (!controller.isGrounded || !Floating) { }
+            else if (velocity.y < 0f) velocity.y = 0.3f; // off the floor again
 
             // What are we pointing at? (drives the HUD readout and the spray)
             Transform cam = playerCamera.transform;
@@ -409,6 +433,10 @@ namespace OrbitalJanitors
 
             PushState();
         }
+
+        /// <summary>The gravity is off, near enough.</summary>
+        static bool Floating => CrewState.Weightless > 0.5f;
+        bool wasFloating;
 
         /// <summary>
         /// Crewmates aren't solid, or somebody would get stuck behind somebody else in a doorway. They nudge
@@ -436,7 +464,7 @@ namespace OrbitalJanitors
         /// <summary>Hides a crewmate your eyes are inside of, rather than show you the back of their face.</summary>
         void HideIfInside()
         {
-            if (Local == null) return;
+            if (Local == null || offstage) return;
             var d = Local.playerCamera.transform.position - transform.position;
             bool inside = d.y > -0.2f && d.y < 2.1f && new Vector2(d.x, d.z).sqrMagnitude < 0.42f * 0.42f;
             if (inside == hiddenNow) return;
@@ -444,6 +472,18 @@ namespace OrbitalJanitors
             foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) r.forceRenderingOff = inside;
         }
         bool hiddenNow;
+        static bool offstage;
+
+        /// <summary>Nobody is in shot while a story is being told in the station.</summary>
+        public static void Offstage(bool on)
+        {
+            offstage = on;
+            foreach (var p in all)
+            {
+                p.hiddenNow = false;
+                foreach (var r in p.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = on;
+            }
+        }
         static readonly System.Collections.Generic.List<JanitorPlayer> all = new System.Collections.Generic.List<JanitorPlayer>();
 
         // ---------- Guns ----------
@@ -486,7 +526,7 @@ namespace OrbitalJanitors
             bool pressed = locked && (Controls.Down(Act.Spray) || Controls.Down(Act.Foam));
             localSpraying = false;
             if ((main || alt) && !CrewState.CanSpray)
-                Nag(CrewState.HasGun ? "The gun is dry. The water pumps need the station's power." : "You have no water gun yet. It is locked in the janitor's closet.");
+                Nag(CrewState.HasGun && CrewState.Instance.Blackout ? $"The pumps have stopped. Reset the breakers in the {CleaningJob.Def.powerRoom}." : CrewState.HasGun ? "The gun is dry. The water pumps need the station's power." : "You have no water gun yet. It is locked in the janitor's closet.");
             else if ((main || alt) && held >= 0)
             {
                 var gun = Armory.Guns[held];
@@ -507,7 +547,8 @@ namespace OrbitalJanitors
             else altFire = false;
 
             if (!localSpraying) { sprayTimer = 0f; return; }
-            var specs = Armory.Of(Kit, held, altFire);
+            var specs = Boosted(Armory.Of(Kit, held, altFire));
+            if (Floating) velocity -= playerCamera.transform.forward * (0.9f * dt); // every action has a wet reaction
             sprayTimer -= dt;
             // A slow PC washes just as fast as a quick one: it does more at once instead.
             for (int i = 0; i < 4 && sprayTimer <= 0f; i++)
@@ -525,6 +566,15 @@ namespace OrbitalJanitors
             nextNag = Time.time + 4f;
             GameUI.Hint(hint);
             if (JuiceDirector.Instance != null) JuiceDirector.Instance.Play2D(ProceduralAudio.Blip, 0.5f, 0.6f);
+        }
+
+        /// <summary>With what the crew has found, and twice as strong while the pumps have gone wild.</summary>
+        static Armory.Specs Boosted(Armory.Specs s)
+        {
+            s.radius *= CrewState.WidthMult;
+            s.strength *= CrewState.PowerMult;
+            if (CrewState.Surging) s.reload *= 0.5f;
+            return s;
         }
 
         static float Toughness => CleaningJob.Def?.toughness ?? 1f;
@@ -579,7 +629,7 @@ namespace OrbitalJanitors
         void Shoot(int gun, bool alt)
         {
             if (!CrewState.CanSpray || !Kit.Owns(gun) || (alt && !Kit.HasAlt(gun)) || wait[gun] > 0f) return;
-            var s = Armory.Of(Kit, gun, alt);
+            var s = Boosted(Armory.Of(Kit, gun, alt));
             if (s.mode != FireMode.Balloon && s.mode != FireMode.Bubble && s.mode != FireMode.Barrage) return;
             var cam = playerCamera.transform;
             float strength = Mathf.Min(1f, s.strength / Toughness);
@@ -598,6 +648,7 @@ namespace OrbitalJanitors
             wait[gun] = waitFor[gun] = s.reload;
             Controls.Thump(0.7f, 0.35f, 0.16f);
             recoil = s.mode == FireMode.Barrage ? 9f : 6f;
+            if (Floating) velocity -= cam.forward * 1.4f;
         }
 
         [Rpc(SendTo.NotMe)]
@@ -616,6 +667,7 @@ namespace OrbitalJanitors
         public struct FxBase { public float angle, rate, speed0, speed1, size0, size1, stretch; }
         FxBase[] fxBase;
         int shownFx = -1;
+        bool shownWild;
 
         public static FxBase[] RememberFx(ParticleSystem[] sprayFx)
         {
@@ -632,14 +684,15 @@ namespace OrbitalJanitors
         void ShapeFx(int gun, bool alt)
         {
             int want = gun < 0 ? 0 : gun * 2 + (alt ? 1 : 0);
-            if (shownFx != want) ShapeFx(sprayFx, fxBase, shownFx = want);
+            bool wild = CrewState.Surging;
+            if (shownFx != want || shownWild != wild) ShapeFx(sprayFx, fxBase, shownFx = want, shownWild = wild);
             // The sweeper's nozzle whips from side to side, too fast to see.
             bool fan = gun >= 0 && alt && Armory.Guns[gun].alt == FireMode.Sweep;
             Muzzle.localRotation = fan ? Quaternion.Euler(0f, 25f * Mathf.Sin(Time.time * 47f), 0f) : Quaternion.identity;
         }
 
-        /// <summary>The same for any set of nozzles. want: a gun times two, plus one for its alternative fire.</summary>
-        public static void ShapeFx(ParticleSystem[] sprayFx, FxBase[] fxBase, int want)
+        /// <summary>The same for any set of nozzles. want: a gun times two, plus one for its alternative fire. wild: the pumps are.</summary>
+        public static void ShapeFx(ParticleSystem[] sprayFx, FxBase[] fxBase, int want, bool wild = false)
         {
             int gun = want / 2;
             bool alt = want % 2 == 1;
@@ -649,6 +702,7 @@ namespace OrbitalJanitors
             float size = gun == Armory.Squirt ? 0.62f : gun == Armory.Geyser ? 1.55f : 1f;
             float angle = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.35f : 1f, rate = gun == Armory.Squirt ? 0.7f : gun == Armory.Geyser ? 1.4f : 1f, speed = gun == Armory.Squirt ? 0.72f : 1.05f;
             if (thin) (size, angle, speed) = (0.8f, 0.12f, 1.9f);
+            if (wild) (size, angle, rate) = (size * 1.6f, angle * 1.35f, rate * 2f);
             for (int i = 0; i < sprayFx.Length; i++)
             {
                 var f = fxBase[i];
@@ -838,7 +892,8 @@ namespace OrbitalJanitors
             }
 
             scrubLevel = Mathf.MoveTowards(scrubLevel, 0f, dt * 2.5f);
-            torch.enabled = CrewState.Instance != null && !CrewState.Instance.PowerOn;
+            torch.enabled = CrewState.Instance != null && !CrewState.Instance.Lit;
+            if (nozzle != null && nozzle.activeSelf != Kit.Nozzle) nozzle.SetActive(Kit.Nozzle);
 
             sprayAudio.volume = Mathf.MoveTowards(sprayAudio.volume, spraying ? 0.32f * volume : 0f, dt * 4f);
             float voice = Held == Armory.Squirt ? 1.3f : Held == Armory.Geyser ? 0.76f : 1f; // small guns hiss, big ones roar
@@ -869,6 +924,11 @@ namespace OrbitalJanitors
             float shake = (spraying ? 0.004f : 0f) + scrubLevel * 0.006f;
             float time = Time.time * 30f;
             var jitter = new Vector3(Mathf.PerlinNoise(time, 1.7f) - 0.5f, Mathf.PerlinNoise(2.3f, time) - 0.5f, 0f) * shake;
+            if (CrewState.Shaking > 0f)
+            {
+                jitter += new Vector3(Mathf.PerlinNoise(time * 0.7f, 9.1f) - 0.5f, Mathf.PerlinNoise(5.9f, time * 0.7f) - 0.5f, 0f) * (0.05f * CrewState.Shaking);
+                if (GameUI.GameplayInput) Controls.Hum(0.3f * CrewState.Shaking, 0f);
+            }
             cameraPivot.localPosition = pivotBase + Vector3.down * landDip + jitter;
             // The controller feels the hose, the grime coming loose and the jetpack.
             if (GameUI.GameplayInput)

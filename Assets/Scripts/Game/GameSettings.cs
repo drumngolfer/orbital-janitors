@@ -37,6 +37,27 @@ namespace OrbitalJanitors
             set => PlayerPrefs.SetFloat(Prefix + "textSize", Mathf.Clamp(value, 0.7f, 2f));
         }
 
+        /// <summary>Picture quality (see PictureQuality). Until you pick one, whatever suits the graphics card.</summary>
+        public static int Quality
+        {
+            get
+            {
+                int q = PlayerPrefs.GetInt(Prefix + "quality", -1);
+                return q < 0 ? PictureQuality.Suggested : q;
+            }
+            set
+            {
+                PlayerPrefs.SetInt(Prefix + "quality", Mathf.Clamp(value, 0, PictureQuality.Names.Length - 1));
+                PictureQuality.Apply();
+            }
+        }
+
+        public static bool FpsCounter
+        {
+            get => PlayerPrefs.GetInt(Prefix + "fpsCounter", 0) == 1;
+            set => PlayerPrefs.SetInt(Prefix + "fpsCounter", value ? 1 : 0);
+        }
+
         // ---- Controllers ----
 
         public static float StickSensitivity
@@ -55,6 +76,13 @@ namespace OrbitalJanitors
         {
             get => PlayerPrefs.GetInt(Prefix + "vibration", 1) == 1;
             set => PlayerPrefs.SetInt(Prefix + "vibration", value ? 1 : 0);
+        }
+
+        /// <summary>Power cuts, floating and so on, on stations that have them. The host's setting counts for everyone.</summary>
+        public static bool StationEvents
+        {
+            get => PlayerPrefs.GetInt(Prefix + "stationEvents", 1) == 1;
+            set => PlayerPrefs.SetInt(Prefix + "stationEvents", value ? 1 : 0);
         }
 
         /// <summary>Set by the autotest.</summary>
@@ -176,6 +204,7 @@ namespace OrbitalJanitors
         public static void ApplyOnStart()
         {
             AudioListener.volume = Volume;
+            PictureQuality.Apply();
         }
 
         public static void Save() => PlayerPrefs.Save();

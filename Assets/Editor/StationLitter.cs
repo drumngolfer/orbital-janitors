@@ -209,8 +209,8 @@ namespace OrbitalJanitors.EditorTools
 
         static void PartItem(int i, string name, System.Action<Transform> build)
         {
-            var p = Pivot("Ship part: " + name, stRoot, hiding[i].localPosition);
-            p.localRotation = hiding[i].localRotation;
+            var p = Pivot("Ship part: " + name, stRoot, stRoot.InverseTransformPoint(hiding[i].position)); // it may be upstairs
+            p.localRotation = hiding[i].rotation;
             build(p);
             // Lost property always has a tag on it
             Rod("TagString", p, new Vector3(0.07f, 0.13f, -0.09f), new Vector3(0.115f, 0.075f, -0.14f), 0.003f, mPaper);
@@ -230,7 +230,8 @@ namespace OrbitalJanitors.EditorTools
             st.partItems = new Interactable[names.Count];
             var one = new System.Action<Transform>[] { HullPlate, SpaceGlue, SparkPlug, FanBelt, CircuitBoard, Manual };
             var two = new System.Action<Transform>[] { PipeBend, GiantPlunger, SteelSpring, WeldingTorch, FuelCap, PressureGauge };
-            for (int i = 0; i < names.Count; i++) PartItem(i, names[i], (st.index == 0 ? one : two)[i]);
+            var three = new System.Action<Transform>[] { SheetOfGlass, Wiper, CarJack, BoxOfRivets, CopperCoil, GiantMagnet };
+            for (int i = 0; i < names.Count; i++) PartItem(i, names[i], (st.index == 0 ? one : st.index == 1 ? two : three)[i]);
             st.partSpots = hiding.ToArray();
             hiding.Clear();
         }
@@ -353,6 +354,79 @@ namespace OrbitalJanitors.EditorTools
 
         // ---------------- Trash ----------------
 
+        static void SheetOfGlass(Transform p)
+        {
+            var t = Pivot("Tilt", p, new Vector3(0f, 0.23f, 0.05f));
+            t.localRotation = Quaternion.Euler(18f, 0f, 0f);
+            Box("Glass", t, Vector3.zero, new Vector3(0.52f, 0.4f, 0.016f), mAqua, 0.006f);
+            foreach (int k in Both)
+            {
+                Box("Edge", t, new Vector3(k * 0.262f, 0f, 0f), new Vector3(0.024f, 0.43f, 0.034f), mWood, 0.006f);
+                Box("Edge", t, new Vector3(0f, k * 0.205f, 0f), new Vector3(0.54f, 0.024f, 0.034f), mWood, 0.006f);
+                Box("Shine", t, new Vector3(-0.08f + k * 0.045f, 0f, -0.009f), new Vector3(0.03f, 0.3f, 0.004f), mEye, 0.0015f, new Vector3(0f, 0f, -32f));
+            }
+            Box("Tape", t, new Vector3(0.12f, -0.08f, -0.011f), new Vector3(0.2f, 0.045f, 0.004f), mRedPaint, 0.0015f, new Vector3(0f, 0f, 14f));
+        }
+
+        static void Wiper(Transform p)
+        {
+            Rod("Arm", p, new Vector3(-0.3f, 0.03f, 0.03f), new Vector3(0.02f, 0.06f, 0f), 0.013f, mSteel);
+            Shape(MeshKit.Lathe("WiperHub", V(0.04f, 0), V(0.045f, 0.03f), V(0.02f, 0.05f), V(0, 0.05f)), "Hub", p, new Vector3(-0.3f, 0f, 0.03f), mChar);
+            Rod("Bridge", p, new Vector3(-0.2f, 0.045f, -0.08f), new Vector3(0.26f, 0.045f, 0.08f), 0.012f, mSteel);
+            Box("Blade", p, new Vector3(0.03f, 0.02f, 0f), new Vector3(0.62f, 0.034f, 0.014f), mRubber, 0.005f, new Vector3(0f, -19f, 0f));
+        }
+
+        static void CarJack(Transform p)
+        {
+            Box("Foot", p, new Vector3(0f, 0.015f, 0f), new Vector3(0.24f, 0.03f, 0.15f), mRedPaint, 0.01f);
+            foreach (int k in Both)
+            {
+                Rod("Low", p, new Vector3(k * 0.03f, 0.04f, 0f), new Vector3(k * 0.17f, 0.16f, 0f), 0.017f, mRedPaint);
+                Rod("High", p, new Vector3(k * 0.17f, 0.16f, 0f), new Vector3(k * 0.03f, 0.28f, 0f), 0.017f, mRedPaint);
+                Part(PrimitiveType.Sphere, "Joint", p, new Vector3(k * 0.17f, 0.16f, 0f), Vector3.one * 0.055f, mSteel);
+            }
+            Rod("Screw", p, new Vector3(-0.24f, 0.16f, 0f), new Vector3(0.24f, 0.16f, 0f), 0.011f, mChrome);
+            Shape(MeshKit.Tube("JackCrank", 0.01f, new Vector3(0.24f, 0.16f, 0f), new Vector3(0.29f, 0.16f, 0f), new Vector3(0.3f, 0.22f, 0f), new Vector3(0.38f, 0.23f, 0f)), "Crank", p, Vector3.zero, mChar);
+            Box("Head", p, new Vector3(0f, 0.3f, 0f), new Vector3(0.14f, 0.035f, 0.1f), mChar, 0.01f);
+        }
+
+        static void BoxOfRivets(Transform p)
+        {
+            Box("Box", p, new Vector3(0f, 0.09f, 0f), new Vector3(0.36f, 0.18f, 0.26f), mWood, 0.012f);
+            Card("Label", p, new Vector3(0f, 0.09f, -0.132f), V(0.2f, 0.12f), Picture("patched"), Vector3.zero);
+            foreach (int k in Both)
+            {
+                Box("Flap", p, new Vector3(k * 0.215f, 0.215f, 0f), new Vector3(0.12f, 0.012f, 0.25f), mWood, 0.004f, new Vector3(0f, 0f, k * 48f));
+                Box("Tape", p, new Vector3(k * 0.1f, 0.09f, -0.1315f), new Vector3(0.03f, 0.18f, 0.003f), mPaper, 0.001f);
+            }
+            var rnd = new System.Random(5);
+            for (int i = 0; i < 26; i++) Shape(MeshKit.Lathe("Rivet", V(0.012f, -0.05f), V(0.012f, 0f), V(0.027f, 0f), V(0.02f, 0.018f), V(0, 0.022f)), "Rivet", p, new Vector3((i % 6 - 2.5f) * 0.053f, 0.19f + 0.03f * (float)rnd.NextDouble(), (i / 6 - 2) * 0.05f), i % 3 == 0 ? mBrass : mSteel, new Vector3(rnd.Next(-50, 50), 0f, rnd.Next(-50, 50)));
+        }
+
+        static void CopperCoil(Transform p)
+        {
+            var copper = Paint("Copper", C(214, 112, 62), 0.95f, 0.78f);
+            var coil = new List<Vector3>();
+            for (int i = 0; i <= 80; i++) { float a = i * 0.7f; coil.Add(new Vector3(0.125f * Mathf.Cos(a), 0.05f + i * 0.0035f, 0.125f * Mathf.Sin(a))); }
+            Shape(MeshKit.Tube("CopperCoil", 0.014f, coil.ToArray()), "Coil", p, Vector3.zero, copper);
+            Shape(MeshKit.Lathe("CoilCore", V(0.09f, 0.03f), V(0.09f, 0.36f), V(0, 0.36f)), "Core", p, Vector3.zero, mChar);
+            foreach (float y in new[] { 0.02f, 0.36f }) Shape(MeshKit.Lathe("CoilEnd", V(0, -0.016f), V(0.17f, -0.014f), V(0.17f, 0.014f), V(0, 0.016f)), "End", p, new Vector3(0f, y, 0f), mWood);
+            Shape(MeshKit.Tube("CoilTail", 0.009f, new Vector3(0.12f, 0.32f, 0f), new Vector3(0.2f, 0.36f, -0.04f), new Vector3(0.23f, 0.2f, -0.07f), new Vector3(0.28f, 0.03f, -0.05f)), "Tail", p, Vector3.zero, copper);
+        }
+
+        static void GiantMagnet(Transform p)
+        {
+            var bend = new List<Vector3>();
+            for (int i = 0; i <= 10; i++) { float a = Mathf.PI * i / 10f; bend.Add(new Vector3(0.15f * Mathf.Cos(a), 0.26f + 0.15f * Mathf.Sin(a), 0f)); }
+            Shape(MeshKit.Tube("MagnetBend", 0.062f, bend.ToArray()), "Bend", p, Vector3.zero, mRedPaint);
+            foreach (int k in Both)
+            {
+                Rod("Arm", p, new Vector3(k * 0.15f, 0.1f, 0f), new Vector3(k * 0.15f, 0.27f, 0f), 0.062f, mRedPaint);
+                Rod("Pole", p, new Vector3(k * 0.15f, 0.005f, 0f), new Vector3(k * 0.15f, 0.11f, 0f), 0.064f, mChrome);
+                for (int i = 0; i < 3; i++) Shape(MeshKit.Lathe("StuckNut", V(0.012f, 0), V(0.026f, 0.001f), V(0.026f, 0.014f), V(0.012f, 0.015f)), "Nut", p, new Vector3(k * 0.15f + (i - 1) * 0.04f, 0.03f + i * 0.02f, -0.07f), i == 1 ? mBrass : mSteel, new Vector3(-80f, i * 40f, 0f));
+            }
+        }
+
         static readonly int[] TrashWorth = { 1, 1, 2, 2, 2, 3 };
 
         static void TrashShape(int kind, Transform p)
@@ -439,7 +513,7 @@ namespace OrbitalJanitors.EditorTools
         {
             Physics.SyncTransforms();
             PartItems();
-            const int piles = 46;
+            int piles = st.index == 2 ? 58 : 46;
             var rnd = new System.Random(77 + st.index * 31);
             float Range(float a, float b) => a + (b - a) * (float)rnd.NextDouble();
             var busy = new List<Vector3> { st.spawn.position };
@@ -453,18 +527,20 @@ namespace OrbitalJanitors.EditorTools
             int solid = ~(1 << 2);
             foreach (var r in rooms)
             {
+                var floors = new List<float> { r.bounds.min.y + 0.2f };
+                foreach (var d in decks) if (d.room == r.name) floors.Add(stRoot.position.y + d.y);
                 int want = Mathf.Max(2, Mathf.RoundToInt(piles * Mathf.Sqrt(r.bounds.size.x * r.bounds.size.z) / area));
                 for (int n = 0; n < want && list.Count < 60; n++)
                 {
                     Vector3 best = default;
-                    float bestAt = float.MaxValue;
+                    float bestAt = float.MaxValue, level = floors[n % floors.Count];
                     for (int tries = 0, ok = 0; tries < 400 && ok < 5; tries++)
                     {
-                        var at = new Vector3(Range(r.bounds.min.x + 0.45f, r.bounds.max.x - 0.45f), stRoot.position.y, Range(r.bounds.min.z + 0.45f, r.bounds.max.z - 0.45f));
+                        var at = new Vector3(Range(r.bounds.min.x + 0.45f, r.bounds.max.x - 0.45f), level, Range(r.bounds.min.z + 0.45f, r.bounds.max.z - 0.45f));
                         if (!Physics.Raycast(at + Vector3.up * 2f, Vector3.down, out var floor, 2.2f, solid) || Mathf.Abs(floor.point.y - at.y) > 0.03f) continue;
                         if (Physics.CheckBox(at + Vector3.up * 0.32f, new Vector3(0.3f, 0.24f, 0.3f), Quaternion.identity, solid)) continue;
                         bool taken = false;
-                        foreach (var b in busy) taken |= new Vector2(b.x - at.x, b.z - at.z).sqrMagnitude < 0.95f * 0.95f;
+                        foreach (var b in busy) taken |= Mathf.Abs(b.y - at.y) < 2.5f && new Vector2(b.x - at.x, b.z - at.z).sqrMagnitude < 0.95f * 0.95f;
                         if (taken) continue;
                         ok++;
                         // How far to the nearest thing to lie against
@@ -474,7 +550,7 @@ namespace OrbitalJanitors.EditorTools
                         gap += Range(0f, 0.9f);
                         if (gap < bestAt) { bestAt = gap; best = at; }
                     }
-                    if (bestAt == float.MaxValue) break; // the room's full
+                    if (bestAt == float.MaxValue) continue; // no room left here
                     busy.Add(best);
                     int kind = rnd.Next(TrashWorth.Length);
                     var p = Pivot("Trash", stRoot, stRoot.InverseTransformPoint(best));
@@ -493,6 +569,7 @@ namespace OrbitalJanitors.EditorTools
                     use.pieces = TrashWorth[kind];
                     use.range = 2.4f;
                     list.Add(use);
+                    if (st.index == 2) Loose(p, null, Mathf.Min(4f, r.bounds.size.y - 0.4f));
                 }
             }
             st.trash = list.ToArray();

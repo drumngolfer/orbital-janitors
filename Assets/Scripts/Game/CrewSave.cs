@@ -12,7 +12,7 @@ namespace OrbitalJanitors
         public int fusesFound, fusesIn;    // bit per fuse
         public bool power, bonusPaid;
         public int repairs;                // bit per ship repair
-        public int finds;                  // secrets, closet gear and the chart (see Finds)
+        public long finds;                 // secrets, closet gear and the chart (see Finds)
         public int missions;               // bit per mission that has paid out
         public int parts;                  // bit per ship part that has been found
         public long trashGone;             // bit per trash pile that has been picked up
@@ -44,7 +44,7 @@ namespace OrbitalJanitors
         public StationSave[] stations = new StationSave[0];
 
         public bool Started => seed != 0;
-        public int FindsOf(int s) => stations[s].finds;
+        public long FindsOf(int s) => stations[s].finds;
 
         public void Normalize()
         {
@@ -79,6 +79,8 @@ namespace OrbitalJanitors
                     for (int r = 0; r < 8; r++)
                         if ((s.repairs & (1 << r)) != 0) s.parts |= ((1 << CrewData.PartsPerRepair) - 1) << (r * CrewData.PartsPerRepair);
             }
+            for (int i = 0; i + 1 < stations.Length; i++) // a crew that got everything ready before the next station was built
+                if (i <= unlocked && stations[i].repairs == (1 << CrewData.Stations[i].repairs.Length) - 1) unlocked = Mathf.Max(unlocked, i + 1);
             unlocked = Mathf.Clamp(unlocked, 0, stations.Length - 1);
             station = Mathf.Clamp(station, 0, unlocked);
             bank = Mathf.Max(0, bank);

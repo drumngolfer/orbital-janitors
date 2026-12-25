@@ -27,6 +27,7 @@ namespace OrbitalJanitors
         public Light[] emergencyLights;
         public Transform[] spinners;    // turn when the power is on
         public Transform[] doors;       // slide up when the power is on
+        public GameObject[] neons = new GameObject[0]; // coloured tubes, only there while they glow
         public float doorTravel = 3.2f;
         public Color ambientOn = Color.gray, ambientOff = Color.gray;
         public AudioSource generator;
@@ -45,7 +46,7 @@ namespace OrbitalJanitors
         public Renderer lockLight;
         public Material lockShut, lockOpen;
         public GameObject[] gear;       // on the rack until somebody takes it
-        public GameObject shipDuck;
+        public GameObject shipDuck, shipNeon;
         public SecretSpot[] secrets;    // same order as in CrewData
 
         [Header("Lying about")]
@@ -56,6 +57,10 @@ namespace OrbitalJanitors
         [Tooltip("Where the flames come out.")]
         public Transform incinerator;
         public BoxMonster monster;
+        [Tooltip("Where meteors can land (stations with events). At most 30.")]
+        public SpaceRock[] rocks = new SpaceRock[0];
+        [Tooltip("The ship on its pad, which steps aside for the landing in the story.")]
+        public GameObject ship;
 
         [Header("Terminal and ship")]
         public DirtMaskSurface terminal;
@@ -70,7 +75,12 @@ namespace OrbitalJanitors
         /// <summary>Called when the lights come on during play (not when loading).</summary>
         public static event Action PoweredUp;
 
+        /// <summary>The generator has been started / the lights are on now (not during a power cut).</summary>
         public bool Power { get; private set; }
+        public bool Lit { get; private set; }
+        /// <summary>0 to 1: how badly the lights stutter.</summary>
+        [NonSerialized] public float Flicker;
+        float shownFlicker;
         float level;                    // 0 dark, 1 lit
         int thrown, seed;
         float[] mainPower, emergencyPower, doorY;
@@ -112,13 +122,14 @@ namespace OrbitalJanitors
             return "";
         }
 
-        public void Show(bool power, int fusesFound, int fusesIn, int breakers, int repairs, int partsFound, int finds, bool duck, int newSeed, bool instantly)
+        public void Show(bool power, int fusesFound, int fusesIn, int breakers, int repairs, int partsFound, long finds, int extras, int newSeed, bool instantly, bool blackout = false)
         {
-            bool turnedOn = power && !Power;
+            bool lit = power && !blackout, turned = lit != Lit;
             Power = power;
+            Lit = lit;
             thrown = breakers;
             seed = newSeed;
-            if (instantly) level = power ? 1f : 0f;
+            if (instantly) level = lit ? 1f : 0f;
 
             // Three of the hiding places get a fuse: every other one round the list, starting wherever the seed says (needs 5 spots or more).
             for (int i = 0; i < fuseSpots.Length; i++) fuseSpots[i].gameObject.SetActive(false);
@@ -132,12 +143,13 @@ namespace OrbitalJanitors
             orderChart.SetPicture(orderPictures[(seed + index * 5) % orderPictures.Length]);
 
             if ((finds & Finds.ChartWiped) != 0 && !orderChart.IsComplete) orderChart.SetSpotless();
-            chartWipe.gameObject.SetActive(!power && !orderChart.IsComplete);
+            chartWipe.gameObject.SetActive(!lit && !orderChart.IsComplete);
 
             closetLock.gameObject.SetActive(!power);
             lockLight.sharedMaterial = power ? lockOpen : lockShut;
             for (int i = 0; i < gear.Length; i++) gear[i].SetActive(!Finds.HasGear(finds, i));
-            shipDuck.SetActive(duck);
+            shipDuck.SetActive((extras & 1) != 0);
+            if (shipNeon != null) shipNeon.SetActive((extras & 2) != 0);
             for (int i = 0; i < secrets.Length; i++) secrets[i].Show(Finds.Steps(finds, i), Finds.Found(finds, index, i), instantly);
 
             if (instantly) HideParts();
@@ -147,7 +159,7 @@ namespace OrbitalJanitors
             for (int i = 0; i < repairedParts.Length; i++) if (repairedParts[i] != null) repairedParts[i].SetActive((repairs & (1 << i)) != 0);
             Light(instantly ? 1f : 0f);
             if (instantly) Settle(1000f);
-            if (turnedOn && !instantly) PoweredUp?.Invoke();
+            if (turned && !instantly) PoweredUp?.Invoke();
         }
 
         // ---------- Ship parts and trash ----------
@@ -179,23 +191,45 @@ namespace OrbitalJanitors
             }
         }
 
+        /// <summary>The meteors that are here, one after another on their way down.</summary>
+        public void ShowRocks(int mask)
+        {
+            if (mask == shownRocks) return;
+            int nth = 0;
+            for (int i = 0; i < rocks.Length; i++)
+            {
+                bool here = (mask & (1 << i)) != 0, was = (shownRocks & (1 << i)) != 0;
+                rocks[i].Show(here, here && !was ? 0.6f + 1.7f * nth++ : 0f);
+            }
+            shownRocks = mask;
+        }
+        int shownRocks;
+
         void Update()
         {
             float dt = Time.deltaTime;
-            if (level != (Power ? 1f : 0f))
+            if (level != (Lit ? 1f : 0f))
             {
-                level = Mathf.MoveTowards(level, Power ? 1f : 0f, dt / 2.2f);
+                level = Mathf.MoveTowards(level, Lit ? 1f : 0f, dt / (Lit ? 2.2f : 0.9f));
+                Light(dt);
+            }
+            else if (Flicker > 0.02f || shownFlicker > 0f)
+            {
+                shownFlicker = Flicker > 0.02f ? Flicker : 0f;
                 Light(dt);
             }
             foreach (var s in spinners) s.Rotate(0f, 260f * level * dt, 0f, Space.Self);
             Settle(dt);
             if (terminalScreen != null)
             {
-                var want = Power && terminal.IsComplete ? screenOn : screenOff;
+                var want = Lit && terminal.IsComplete ? screenOn : screenOff;
                 if (terminalScreen.sharedMaterial != want) terminalScreen.sharedMaterial = want;
             }
             if (generator != null) generator.volume = 0.5f * level * level;
         }
+
+        /// <summary>Puts the light in the air back to this station's, after a story has been somewhere else.</summary>
+        public void Relight() => Light(1f);
 
         /// <summary>For filming: the lights are already this far up.</summary>
         public void DevLights(float k) => level = k;
@@ -212,7 +246,7 @@ namespace OrbitalJanitors
             var order = CrewData.BreakerOrders[(seed + index * 5) % CrewData.BreakerOrders.Length];
             for (int i = 0; i < levers.Length; i++)
             {
-                bool on = Power || Array.IndexOf(order, i) < thrown;
+                bool on = Lit || Array.IndexOf(order, i) < thrown;
                 levers[i].localRotation = Quaternion.RotateTowards(levers[i].localRotation, leverRest[i] * Quaternion.Euler(on ? 100f : 0f, 0f, 0f), 420f * dt);
             }
         }
@@ -222,10 +256,12 @@ namespace OrbitalJanitors
             // Old tubes: they stutter on the way up.
             float k = level;
             if (level > 0.05f && level < 0.95f) k *= Mathf.PerlinNoise(Time.time * 14f, 0.3f) > 0.42f ? 1f : 0.15f;
+            if (shownFlicker > 0f && Mathf.PerlinNoise(Time.time * 11f, 7.7f) < 0.2f + 0.28f * shownFlicker) k *= 0.35f;
             for (int i = 0; i < mainLights.Length; i++) { mainLights[i].intensity = mainPower[i] * k; mainLights[i].enabled = k > 0.01f; }
             for (int i = 0; i < emergencyLights.Length; i++) { emergencyLights[i].intensity = emergencyPower[i] * (1f - level); emergencyLights[i].enabled = level < 0.99f; }
             var m = k > 0.4f ? lampOn : lampOff;
             foreach (var r in lamps) if (r.sharedMaterial != m) r.sharedMaterial = m;
+            foreach (var n in neons) if (n.activeSelf != k > 0.4f) n.SetActive(k > 0.4f);
             RenderSettings.ambientSkyColor = Color.Lerp(ambientOff, ambientOn, level) * new Color(0.95f, 1.02f, 1.12f);
             RenderSettings.ambientEquatorColor = Color.Lerp(ambientOff, ambientOn, level);
             RenderSettings.ambientGroundColor = Color.Lerp(ambientOff, ambientOn, level) * 0.6f;

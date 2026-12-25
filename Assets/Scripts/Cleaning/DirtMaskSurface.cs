@@ -49,14 +49,31 @@ namespace OrbitalJanitors
         static readonly int FlashId = Shader.PropertyToID("_Flash");
         static readonly int DirtColorId = Shader.PropertyToID("_DirtColor");
         static readonly int VolumeId = Shader.PropertyToID("_DirtVolume");
-        static readonly int VolumeMatrixId = Shader.PropertyToID("_WorldToVolume");
+        static readonly int VolumeMatrixId = Shader.PropertyToID("_WorldToVolume"), VolumeHomeId = Shader.PropertyToID("_VolumeToHome");
         static readonly int HasVolumeId = Shader.PropertyToID("_HasVolume");
 
         Texture2D mask;
         Texture3D mask3;
         byte[] pixels;
         bool[] counts;
-        bool upload;
+        bool queued;
+        static readonly List<DirtMaskSurface> changed = new List<DirtMaskSurface>();
+        bool upload
+        {
+            get => queued;
+            set
+            {
+                if (value && !queued) changed.Add(this);
+                queued = value;
+            }
+        }
+
+        /// <summary>Once a frame: sends whatever got wet to the graphics card. (Asking all 700 surfaces themselves costs more.)</summary>
+        public static void UploadAll()
+        {
+            foreach (var s in changed) if (s != null) s.Upload();
+            changed.Clear();
+        }
         int width, height, depth;
         Vector2 size;
         Renderer[] renderers;
@@ -98,7 +115,9 @@ namespace OrbitalJanitors
                 width = voxels.x; height = voxels.y; depth = voxels.z;
                 mask3 = new Texture3D(width, height, depth, TextureFormat.R8, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
                 block.SetTexture(VolumeId, mask3);
-                block.SetMatrix(VolumeMatrixId, Matrix4x4.Scale(new Vector3(1f / volumeSize.x, 1f / volumeSize.y, 1f / volumeSize.z)) * Matrix4x4.Translate(-volumeMin) * transform.worldToLocalMatrix);
+                toVolume = Matrix4x4.Scale(new Vector3(1f / volumeSize.x, 1f / volumeSize.y, 1f / volumeSize.z)) * Matrix4x4.Translate(-volumeMin);
+                block.SetMatrix(VolumeMatrixId, toVolume * transform.worldToLocalMatrix);
+                block.SetMatrix(VolumeHomeId, (toVolume * transform.worldToLocalMatrix).inverse); // the grain of the dirt goes by where it stands at home
                 block.SetFloat(HasVolumeId, 1f);
             }
             else
@@ -330,7 +349,16 @@ namespace OrbitalJanitors
             foreach (var r in renderers) r.SetPropertyBlock(block);
         }
 
-        void LateUpdate() => Upload();
+        /// <summary>It has floated off somewhere: take the dirt along.</summary>
+        public void Moved()
+        {
+            if (!volume || block == null) return;
+            block.SetMatrix(VolumeMatrixId, toVolume * transform.worldToLocalMatrix);
+            Push();
+            bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+        }
+        Matrix4x4 toVolume;
 
         void Upload()
         {

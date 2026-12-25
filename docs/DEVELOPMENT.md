@@ -26,12 +26,13 @@ the next one. Moves on a low-gravity jetpack.
 |---|---|---|---|---|
 | Bay 7 Station | 7 | 315 | 6,120 cr + 500 bonus | 600 / 900 / 1,300 cr |
 | The Greasy Spoon | 8, bigger, tougher grime (x1.4) | 354 | 9,600 cr + 900 bonus | 1,300 / 1,700 / 2,200 cr |
+| The Gravity Galleria | 12 on two floors, twice as big, tougher grime (x1.8), random events | 672 | 24,000 cr + 1,500 bonus | 2,400 / 3,200 / 4,200 cr |
 
-A test robot that never rests or gets lost, and that shops sensibly on the way, washes them in about 43 and 31 minutes.
+A test robot that never rests or gets lost, and that shops sensibly on the way, washes them in about 47, 35 and 48 minutes.
 Expect a person to take a good deal longer. It can finish every single thing. The `career` command (see the tests below)
 prints what it bought and when, which is the quickest way to check a change to the prices.
 
-The Greasy Spoon is the last station so far. All numbers live in
+The Gravity Galleria is the last station so far. All numbers live in
 `Assets/Scripts/Game/CrewData.cs` (stations, repairs, pay) and `Armory.cs` (guns, upgrades, ranks).
 
 ## Guns, upgrades and ranks
@@ -48,7 +49,9 @@ One gun in hand at a time. The spray button fires it and the alternative fire bu
 Each has 4 or 5 upgrades of its own with 3 to 8 small levels (5 to 10% each), and the suit has three more: 124 levels in
 all, for about 40,500 cr. One station pays for a fraction of that.
 
-**Cleaning rank:** one rank for every tenth of a station the crew has ever cleaned, so 0 to 20 so far. Guns, alternative
+**Twin Nozzle** (closet at The Gravity Galleria): fits on every gun you own and makes its spray 15% wider.
+
+**Cleaning rank:** one rank for every tenth of a station the crew has ever cleaned, so 0 to 30 so far. Guns, alternative
 fire and the higher levels each need a rank. It's shared by the crew and can't be lost.
 
 **Nobody can get stuck.** The terminal won't sell anything that would leave the crew short for the ship, even if they only
@@ -58,13 +61,13 @@ still missing, so nobody has to hunt for the last speck to get away. Every hidin
 
 ## Ship parts, trash and the box monsters
 
-**Ship parts:** six per station. The new game's seed picks which of the 12 or 13 hiding places they end up in, and the
+**Ship parts:** six per station. The new game's seed picks which of the 12 to 17 hiding places they end up in, and the
 ship's screen says which room each one is in.
 
-**Trash:** 46 or 47 piles per station, worth 1 to 3 pieces each. New piles turn up slowly once 40% are gone. It's yours, not
+**Trash:** 46 to 57 piles per station, worth 1 to 3 pieces each. New piles turn up slowly once 40% are gone. It's yours, not
 the crew's. Two things take it:
 
-- **The box monster** (Gulp on Bay 7, Burp at The Greasy Spoon) trades it for costumes, characters and emotes. It works
+- **The box monster** (Gulp on Bay 7, Burp at The Greasy Spoon, Hiccup at The Gravity Galleria) trades it for costumes, characters and emotes. It works
   without power. What you buy is kept on your own PC and comes along to every crew. Prices are in `Wardrobe.cs`.
 - **The incinerator** pays the crew 8 cr a piece, five at a time. It needs power.
 
@@ -100,8 +103,24 @@ crew a permanent buff. Spoilers:
 | Janitor's Closet | **Extra Long Gloves:** spray reaches 1.5 m further |
 | *All eight* | **The Golden Spoon Club:** upgrades and repairs cost 15% less, on every station |
 
+| The Gravity Galleria | Secret |
+|---|---|
+| Parking Deck | Loyalty token on top of the parking board (fly) |
+| Main Hall | **Winged Trainers** on the highest flying saucer (fly): move 10% faster |
+| Laundromat | The other sock, in the washing machine that opens |
+| Toy Shop | Token under the bear on the toy box |
+| Bed Shop | Token under a pillow |
+| Plant Room | Token on top of the big boiler (fly) |
+| Cinema | Wash the screen |
+| Suit Shop | **Tin of Elbow Grease** in the changing room: every gun cleans 10% harder |
+| Arcade | Push the claw machine three times |
+| Food Court | Ring the bell on the noodle counter three times |
+| Mall Office | The golden token in the cabinet on the wall |
+| Janitor's Closet | Token on the top shelf |
+| *All twelve* | **Platinum Loyalty Card:** every gun sprays 10% wider and cleans 10% harder, on every station |
+
 **Closet gear:** Bay 7 has the Squirt Gun. The Greasy Spoon has the **Suds Cannon** and the **Ship's Duck**, which rides
-on the ship's nose from then on.
+on the ship's nose from then on. The Gravity Galleria has the **Twin Nozzle** and a **Neon Underglow** for the ship.
 Names, hints, perks and buffs are in `Finds.cs` and `CrewData.cs`; where things are hidden is in
 `Assets/Editor/StationSecrets.cs`.
 
@@ -114,6 +133,22 @@ Duck count for the whole crew.
 dirty again next time. Saves from the old one-room demo don't fit: they are copied to `crew.json.old` and
 you start fresh. Saves from version 0.1 keep everything that's clean, get the Sudslinger, and are paid back what their old
 upgrades cost. Settings and what you bought from a box monster are kept per PC.
+
+## Random events
+
+Only at The Gravity Galleria for now: a station has them when `events = true` in `CrewData.cs`. The first one comes about
+100 seconds after the power is on, the next ones every 3 to 5 minutes, never during a story and never two at once. An alarm
+warns you first. They come from a shuffled bag, so you see all four before one comes back. **Settings** can switch them off.
+
+| Event | What happens | How it ends |
+|---|---|---|
+| Power Cut | Dark and no water | Throw the breakers again, in the same order |
+| Gravity Failure | You float, and so do 81 things that aren't screwed down | After 40 s everything settles where it stood |
+| Pressure Surge | Every gun is twice as strong and a bit wider | After 40 s |
+| Meteor Shower | Eight glowing rocks come through the roof | Pick them up: head office pays for each |
+
+The host decides (`Assets/Scripts/Game/CrewEvents.cs`, with all the times at the top). What floats is in `LooseThings.cs`,
+the rocks are `SpaceRock.cs`, and `NothingIsScrewedDown` in `StationThree.cs` lists the furniture.
 
 ## Solo and co-op
 
@@ -135,11 +170,20 @@ The host's save remembers what every friend owns, by a random ID their PC made u
 Somebody who joins late gets the gear from the closets of earlier stations, so nobody is without a gun.
 Joining, places, colours and faces are in `Assets/Scripts/Game/CrewDoor.cs`; `MaxCrew` there is the limit.
 
-## The story
+## The stories
 
-Nine short camera shots around the real station with typed captions, ending on a title card. It plays only
-when you start a new game (Esc skips, click or Space moves on). The words, cameras and timing are the
-`Shots` list at the top of `Assets/Scripts/Game/IntroDirector.cs`.
+**The opening** is nine short camera shots around the real station with typed captions, ending on a title card. It plays only
+when you start a new game.
+
+**Every trip to another station has one too:** four shots to The Greasy Spoon and five to The Gravity Galleria the first time,
+and a single quick one whenever you go back somewhere. Everybody in the crew sees their own janitor fly the ship, and it is
+the real ship, with whatever dirt, repairs and decorations it has.
+
+Esc skips a story, click or Space moves on. The words, cameras and timing are in `Assets/Scripts/Game/Stories.cs`, and
+`IntroDirector.cs` plays them. The outsides of the stations and the cockpit are a film set far below the stations, built by
+`Assets/Editor/FlightArt.cs` (`FlightSet.cs`, and `StuntShip.cs` for the copy of the ship).
+
+A new station needs a story: add one to `First` and one to `Back` in `Stories.cs`, and its outside to `FlightArt.cs`.
 
 ## Look and theme
 
@@ -153,6 +197,8 @@ oily floor, sooty walls, space moss on cargo, moon dust on the solar panel.
 | Murals, labels, posters, planet, the paint colours | `Tools/make_textures.py` (palette at the top) | `python Tools/make_textures.py`, then **Orbital Janitors > Rebuild Prototype Scene** |
 | Bay 7 Station: rooms, props, fuse spots | `Assets/Editor/StationOne.cs` | Rebuild Prototype Scene |
 | The Greasy Spoon | `Assets/Editor/StationTwo.cs` | Rebuild Prototype Scene |
+| The Gravity Galleria (secrets included) | `Assets/Editor/StationThree.cs`, its furniture in `StationMall.cs`, `StationHotel.cs` and `StationHotelRooms.cs` | Rebuild Prototype Scene |
+| Stations from outside, and the cockpit | `Assets/Editor/FlightArt.cs` | Rebuild Prototype Scene |
 | Closets, locks, gear and secrets | `Assets/Editor/StationSecrets.cs` | Rebuild Prototype Scene |
 | Furniture and other shared props | `Assets/Editor/StationProps.cs`, `StationDetails.cs` | Rebuild Prototype Scene |
 | The ship and its broken parts | `Assets/Editor/StationShip.cs` | Rebuild Prototype Scene |
@@ -162,7 +208,7 @@ oily floor, sooty walls, space moss on cargo, moon dust on the solar panel.
 | Costumes | `Assets/Editor/JanitorCostumes.cs` | Rebuild Prototype Scene |
 | Box monsters, incinerators, trash and ship parts | `Assets/Editor/StationLitter.cs` | Rebuild Prototype Scene |
 | How janitors walk, aim, blink and perform emotes | `Assets/Scripts/Visuals/JanitorRig.cs` | nothing, it's live |
-| Glow, exposure, vignette | `Assets/Scripts/Visuals/StationPost.cs` | Rebuild Prototype Scene |
+| Glow, exposure, vignette, smooth edges | `Assets/Scripts/Visuals/StationPost.cs` | Rebuild Prototype Scene |
 
 Everything is generated by these scripts; there are no bought or downloaded assets. The Python step
 needs `pillow`, `numpy` and `scipy`, and uses the Bahnschrift font that ships with Windows.
@@ -170,6 +216,46 @@ Rebuilding **replaces the scene**, so hand edits in `Station.unity` are lost.
 
 The rebuild works out which spots a sprayer can really reach, and only those count, so nothing can become
 impossible to finish. It prints a summary per station and an error if something can't be reached at all.
+
+### Speed
+
+Up to version 0.2.0 every object was drawn again for every lamp near it, and a PC with an RTX 2060 struggled. These keep it fast:
+
+- **Everything is drawn once** and then lit by all the lamps together (deferred rendering, `Assets/Scripts/Game/PictureQuality.cs`).
+  That can't do MSAA, so `StationPost` smooths the edges afterwards (FXAA). The trailer still uses the old way, with MSAA.
+- **Hidden things are left out.** The rebuild works out what can be seen from where (`Assets/Editor/StationSpeed.cs`). Anything
+  that moves, or appears somewhere else when a game starts, must not count as fixed there, or it turns invisible. Run the
+  `hidecheck` test after changing a station.
+- **Only things the sun can reach cast a shadow.** The rest is in shadow already. The rebuild works that out too.
+- **Clean surfaces are cheap:** the shaders only work out the grime where there is some.
+- **Reflections** are only redrawn when the room you're in looks different.
+- **DirectX 11** goes first. It was faster than 12 here, with fewer hitches and less memory.
+
+| Quality | Sharpness | Shadows | Other |
+|---|---|---|---|
+| Low | 65% of the screen's, sharpened a little | hard, one layer | grime without lumps, less glow, rarer reflections |
+| Medium | 85% | soft, two layers | rarer reflections |
+| High | 100% | soft, four layers | |
+
+Average pictures per second at 1920x1080, all photo spots, 25 December 2026 (worst spot in brackets). The slow PC is the same
+one with the game limited to its four small processor cores. No other PC and no bigger screen has been measured.
+
+| | Before | Low | Medium | High |
+|---|---|---|---|---|
+| RTX 3060, Bay 7 Station | 109 (87) | 772 (562) | 505 (463) | 384 (350) |
+| RTX 3060, The Greasy Spoon | 134 (90) | | | 405 (365) |
+| RTX 3060, The Gravity Galleria | 61 (44) | 448 (265) | 376 (268) | 302 (252) |
+| Slow PC, Bay 7 Station | 69 (41) | | | 213 (168) |
+| Slow PC, The Gravity Galleria | 32 (17) | | | 162 (99) |
+
+`-autotest solo -uncapped -quality 2 -do "2 station 2; 4 kit; 10 bench"` measures every photo spot of a station at full speed.
+
+### The hotel that is waiting
+
+The Grand Gravity, a hotel with a ballroom and a floating pool, was station three before the mall took its place. It is
+finished and kept for a later level: `Assets/Editor/HotelLevel.cs` builds it (the top of that file says how to put it back)
+and its words are `CrewData.Hotel`. A playable copy, with pictures, is on the developer's PC next to this project in
+`orbital-janitors-hotel-backup`.
 
 ## Controls
 
@@ -197,6 +283,9 @@ or pause menu) there is also:
 - **Text and menu size:** Small, Normal, Large or Largest. Large and Largest are meant for a TV across the room.
 - **Screen:** fullscreen or window, and the resolution or window size. These only do something in the built game, not
   in the Unity editor.
+- **Picture quality:** Low, Medium or High (see Speed). Until somebody picks one, the graphics card decides.
+- **Show the FPS counter:** pictures per second in the top right corner, and the lowest of the last three seconds. The game
+  waits for the screen (VSync), so it doesn't go above the screen's refresh rate.
 
 A page that gets too tall for the screen scrolls with the mouse wheel or the right stick.
 
@@ -299,13 +388,15 @@ Six people talking needs no account and no outside service: it goes through the 
 2. `bash Tools/live.sh build`, test it, then `bash Tools/live.sh release`.
 3. `bash Tools/publish.sh "What's new"` zips the game (without Unity's do-not-ship folder) and puts it on GitHub.
 
-`Assets/Meshes` and `Assets/Scenes/Station.unity` are generated and big (about 60 MB each time they change), so only commit
-them when a station really changed.
+`Assets/Meshes` and `Assets/Scenes/Station.unity` are generated and big (more than 100 MB each time they change), so only
+commit them when a station really changed. If the Unity editor was closed while you worked, the new files here have no `.meta`
+files yet: copy `Assets` and `ProjectSettings` back from the test copy before you commit, or the links between them break.
 
 ## Automated tests (for development)
 
 `career` washes the whole station and shops on the way, `career greedy` wastes every credit it is allowed to and then checks
-that the ship can still fly, `everywhere` checks that every part and pile of trash can be reached, and `gallery FOLDER`
+that the ship can still fly, `everywhere` checks that every part and pile of trash can be reached, `bench` measures the speed,
+`hidecheck 300` looks for things that are left out of the picture by mistake, and `gallery FOLDER`
 takes line-up pictures of every character, costume, gun and emote.
 
 Pretend controllers: `pad ps5|xbox|steam|off`, `press south`, `stick left 0 1 1`, `trigger right 2`, `key`.
@@ -355,6 +446,7 @@ A single AI player got the power on at 1:48 and was at 36% after about 20 minute
 | Guns, alternative fire, upgrades, ranks and prices (tuning) | `Assets/Scripts/Game/Armory.cs` |
 | Characters, costumes and emotes for trash | `Assets/Scripts/Game/Wardrobe.cs`, `Visuals/Mannequin.cs` (the mirror) |
 | Save file / settings | `Assets/Scripts/Game/CrewSave.cs`, `GameSettings.cs` |
+| Picture quality; FPS counter | `Assets/Scripts/Game/PictureQuality.cs`, `FpsCounter.cs` |
 | Grime look (flat walls and floors; 3D props) | `Assets/Shaders/Dirtable.shader`, `Prop.shader` |
 | Player: movement, jetpack, sprayer, networking | `Assets/Scripts/Player/JanitorPlayer.cs` |
 | Opening story | `Assets/Scripts/Game/IntroDirector.cs` |
@@ -380,7 +472,7 @@ Travelling sends just the station number and a dirt seed, so every PC generates 
 
 ## Known prototype limits
 
-- Two stations. After repairing the ship at The Greasy Spoon there is nowhere further to go yet.
+- Three stations. After repairing the ship at The Gravity Galleria there is nowhere further to go yet.
 - Placeholder synthesized sounds and IMGUI menus.
 - Joining over the internet needs a router that lets games open ports, until Steam networking is added.
 
@@ -393,11 +485,6 @@ Travelling sends just the station number and a dirt seed, so every PC generates 
 
 ### Ideas for later (not built)
 
-**Station events.** Now and then something goes wrong while you're cleaning:
-
-- **The power goes out.** The lights and the water pumps stop, and somebody has to go back to the generator and restart it.
-- **The gravity shuts off** for a short while. Everything that isn't bolted down floats, janitors included.
-- Other trouble with the station itself, in the same spirit.
-
-To settle first: how often, a warning beforehand, a setting to switch them off for people who want a quiet wash, and what
-happens to somebody who is up near the ceiling when the gravity comes back.
+- **Random events on the first two stations.** They are only at The Gravity Galleria until it is clear that they are fun.
+- **More kinds of trouble**, in the same spirit.
+- **The Grand Gravity**, the hotel that is waiting (see above), as station four.

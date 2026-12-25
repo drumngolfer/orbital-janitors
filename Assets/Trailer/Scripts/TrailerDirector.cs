@@ -99,6 +99,8 @@ namespace OrbitalJanitors.Trailer
             AudioListener.volume = 0.66f; // leaves room for the music and the splashing together
             FindAnyObjectByType<GameUI>().DevSolo(false);
             while (JanitorPlayer.Local == null || CrewState.Instance == null || CrewState.Instance.Station < 0 || !JanitorPlayer.Local.Kit.Known) yield return null;
+            PictureQuality.Override = PictureQuality.Film;
+            PictureQuality.Apply();
             QualitySettings.antiAliasing = 8;
             QualitySettings.shadowDistance = 60f;
 
@@ -230,7 +232,7 @@ namespace OrbitalJanitors.Trailer
             StationRoot.Activate(s.station); // so its things are known
             var clean = new List<int>();
             foreach (var d in CleaningJob.Surfaces) if (Matches(s.clean, d) && !Matches(s.dirty, d)) clean.Add(d.surfaceId);
-            int finds = s.station == 0 ? Finds.GearBit(0) : 0;
+            long finds = s.station == 0 ? Finds.GearBit(0) : 0;
             var kit = new Locker();
             for (int g = 0; g <= s.gun; g++) { kit = kit.WithGun(g); if (s.alts) kit = kit.WithAlt(g); }
             var fitted = Armory.PartsOf(s.gun);

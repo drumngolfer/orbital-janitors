@@ -227,6 +227,13 @@ namespace OrbitalJanitors
                     Bells(0.12f, 1f, 1.2f, 1.5f, 1.8f);
                     break;
                 case CrewState.Cue.TakeOff: Play2D(ProceduralAudio.PowerUp, 1f, 1.4f); break;
+                // Things that go wrong (CrewEvents.cs)
+                case CrewState.Cue.Alarm: Play2D(ProceduralAudio.Alarm, 0.55f); break;
+                case CrewState.Cue.PowerCut: Play2D(ProceduralAudio.PowerDown, 0.9f); break;
+                case CrewState.Cue.Float: Play2D(ProceduralAudio.Floaty, 0.6f); break;
+                case CrewState.Cue.Surge: Play2D(ProceduralAudio.PowerUp, 0.8f, 1.8f); Bells(0.07f, 1f, 1.26f, 1.5f, 2f); break;
+                case CrewState.Cue.Meteors: Play2D(ProceduralAudio.Rumble, 0.9f); break;
+                case CrewState.Cue.Rock: Play2D(ProceduralAudio.Clunk, 0.6f, 0.8f); Bells(0.08f, 1.5f, 2f); break;
             }
         }
 
@@ -267,6 +274,40 @@ namespace OrbitalJanitors
                 p.startColor = Color.Lerp(new Color(1f, 0.32f, 0.05f, 0.9f), new Color(1f, 0.85f, 0.3f, 0.9f), Random.value);
                 particles.Emit(p, 1);
             }
+        }
+
+        /// <summary>A few sparks trailing off something hot.</summary>
+        public void Embers(Vector3 at, int count)
+        {
+            var p = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+            for (int i = 0; i < count; i++)
+            {
+                p.position = at + Random.insideUnitSphere * 0.2f;
+                p.velocity = Vector3.up * Random.Range(0.2f, 1.2f) + Random.insideUnitSphere * 0.5f;
+                p.startSize = Random.Range(0.04f, 0.2f);
+                p.startLifetime = Random.Range(0.25f, 0.8f);
+                p.startColor = Color.Lerp(new Color(1f, 0.32f, 0.05f, 0.9f), new Color(1f, 0.85f, 0.3f, 0.9f), Random.value);
+                particles.Emit(p, 1);
+            }
+        }
+
+        /// <summary>A space rock hitting the floor.</summary>
+        public void Impact(Vector3 at)
+        {
+            var p = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+            for (int i = 0; i < 54; i++)
+            {
+                bool dust = i % 3 == 0;
+                var way = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                p.position = at + way * 0.2f + Vector3.up * 0.08f;
+                p.velocity = way * Random.Range(0.8f, dust ? 1.8f : 4.5f) + Vector3.up * Random.Range(0.3f, dust ? 0.9f : 3.4f);
+                p.startSize = dust ? Random.Range(0.25f, 0.6f) : Random.Range(0.02f, 0.06f);
+                p.startLifetime = dust ? Random.Range(0.6f, 1.3f) : Random.Range(0.4f, 1.1f);
+                p.startColor = dust ? new Color(0.62f, 0.56f, 0.5f, 0.35f) : Color.Lerp(new Color(1f, 0.4f, 0.08f), new Color(1f, 0.9f, 0.4f), Random.value);
+                particles.Emit(p, 1);
+            }
+            PlayAt(ProceduralAudio.Thud, at, 1f, Random.Range(0.6f, 0.75f), 0.75f);
+            PlayAt(ProceduralAudio.Clunk, at, 0.6f, 0.6f, 0.85f);
         }
 
         void Bells(float gap, params float[] pitches)

@@ -11,6 +11,7 @@ Shader "OrbitalJanitors/DirtyGlass"
         _NoiseScale ("Noise Scale (set by script)", Vector) = (10, 10, 0, 0)
         _FlashColor ("Completion Flash Color", Color) = (0.45, 0.9, 1, 1)
         _Flash ("Flash Amount (set by script)", Float) = 0
+        _Runs ("Grime Runs (narrow, long: down a window)", Vector) = (5, 0.5, 0, 0)
     }
 
     SubShader
@@ -25,7 +26,7 @@ Shader "OrbitalJanitors/DirtyGlass"
         sampler2D _MaskTex;
         fixed4 _Color, _DirtColor, _DirtColor2, _FlashColor;
         half _DirtCover, _Flash;
-        float4 _NoiseScale;
+        float4 _NoiseScale, _Runs;
         float _ShowDirt;
 
         struct Input { float2 uv_MaskTex; };
@@ -47,7 +48,7 @@ Shader "OrbitalJanitors/DirtyGlass"
         {
             float mask = tex2D(_MaskTex, IN.uv_MaskTex).r;
             float2 np = IN.uv_MaskTex * _NoiseScale.xy + _NoiseScale.zw;
-            float n = ValueNoise(np) * 0.35 + ValueNoise(np * 2.7 + 7.7) * 0.25 + ValueNoise(np * float2(5.0, 0.5) + 3.1) * 0.4; // runs down the pane
+            float n = ValueNoise(np) * 0.35 + ValueNoise(np * 2.7 + 7.7) * 0.25 + ValueNoise(np * _Runs.xy + 3.1) * 0.4; // runs down the pane
             float dirt = smoothstep(0.05, 0.42, saturate(mask * (0.55 + 0.9 * n)));
             float thin = smoothstep(0.62, 0.3, n); // light gets through where it's thin
 

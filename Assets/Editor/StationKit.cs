@@ -9,7 +9,7 @@ namespace OrbitalJanitors.EditorTools
     /// <summary>
     /// The building set for stations: rooms with doorways, floors and ceilings in washable tiles, props
     /// that are cleanable all over, lights that need power, and the check that every bit of dirt can
-    /// really be reached. StationOne.cs and StationTwo.cs use this to lay out the actual places.
+    /// really be reached. StationOne.cs, StationTwo.cs and StationThree.cs use this to lay out the actual places.
     /// Directions: a wall's yaw is 0 for north (+Z), 90 east, 180 south, -90 west. Props are modelled
     /// facing -Z, so a prop against a wall takes that wall's yaw.
     /// </summary>
@@ -34,8 +34,27 @@ namespace OrbitalJanitors.EditorTools
         {
             public float at, width, bottom, top; // `at`: x (north/south walls) or z (east/west walls)
             public char side;
+            public bool open; // nothing in it, even though it doesn't start at the floor
             public static Hole Door(char side, float at, float width = 2f, float height = 2.5f) => new Hole { side = side, at = at, width = width, top = height };
             public static Hole Window(char side, float at, float width, float bottom, float top) => new Hole { side = side, at = at, width = width, bottom = bottom, top = top };
+        }
+
+        static float storey;                                                      // how far up the floor being built is
+        static readonly List<(string room, float y)> decks = new List<(string, float)>(); // floors halfway up a room, so litter lands there too
+
+        /// <summary>
+        /// Builds on an upper floor: everything in `build` counts its heights from `y`, as if that were the ground.
+        /// </summary>
+        static void Upstairs(float y, Action build)
+        {
+            Transform ground = stRoot, bits = dressing;
+            storey = y;
+            stRoot = Pivot("Upstairs", ground, Vector3.up * y);
+            dressing = Pivot("Dressing upstairs", bits, Vector3.up * y);
+            build();
+            stRoot = ground;
+            dressing = bits;
+            storey = 0f;
         }
 
         static void BeginStation(int index, string name, Vector3 at)
@@ -49,6 +68,7 @@ namespace OrbitalJanitors.EditorTools
             st.gear = new GameObject[CrewData.Stations[index].gear.Length];
             st.secrets = new SecretSpot[CrewData.Stations[index].secrets.Length];
             probes.Clear(); fuses.Clear(); poweredDoors.Clear(); spinners.Clear(); movers.Clear();
+            loose.Clear(); neons.Clear(); rocks.Clear(); decks.Clear();
         }
 
         static StationVisuals EndStation(Color ambientOn, Color ambientOff)
@@ -62,6 +82,8 @@ namespace OrbitalJanitors.EditorTools
             st.spinners = spinners.ToArray();
             st.doors = poweredDoors.ToArray();
             st.fuseSpots = fuses.ToArray();
+            st.neons = neons.ToArray();
+            st.rocks = rocks.ToArray();
             st.ambientOn = ambientOn;
             st.ambientOff = ambientOff;
             st.orderPictures = new Texture2D[CrewData.BreakerOrders.Length];
@@ -81,6 +103,17 @@ namespace OrbitalJanitors.EditorTools
             fx.beacons = fx.watchers = new Transform[0];
             ScatterLitter(); // StationLitter.cs
             BakeReach();
+            foreach (var d in poweredDoors)
+                foreach (var t in d.GetComponentsInChildren<Transform>(true)) moving.Add(t);
+            foreach (var l in loose)
+                foreach (var t in l.what.GetComponentsInChildren<Transform>(true)) moving.Add(t);
+            foreach (var x in rocks)
+                foreach (var t in x.GetComponentsInChildren<Transform>(true)) moving.Add(t);
+            foreach (var lever in st.levers)
+                foreach (var t in lever.GetComponentsInChildren<Transform>(true)) moving.Add(t);
+            ShadowsOnlyInTheSun(moving); // StationSpeed.cs
+            MarkForHiding(moving);
+            if (loose.Count > 0) stRoot.gameObject.AddComponent<LooseThings>().things = loose.ToArray();
             return fx;
         }
 
@@ -90,7 +123,7 @@ namespace OrbitalJanitors.EditorTools
         {
             // Same place, same id, however much else changes: saved games refer to these.
             uint h = 2166136261;
-            string key = System.FormattableString.Invariant($"{st.index}|{name}|{at.x + 0.001f:0.0}|{at.y + 0.001f:0.0}|{at.z + 0.001f:0.0}");
+            string key = System.FormattableString.Invariant($"{st.index}|{name}|{at.x + 0.001f:0.0}|{at.y + storey + 0.001f:0.0}|{at.z + 0.001f:0.0}");
             foreach (char c in key) h = (h ^ c) * 16777619;
             int id = (int)(h & 0x3fffffff);
             while (!usedIds.Add(id)) id++;
@@ -166,13 +199,13 @@ namespace OrbitalJanitors.EditorTools
         }
 
         /// <summary>A pane of dirty glass, in pieces up to ~5 m wide. Nearly invisible once clean.</summary>
-        static void Glass(string display, Vector3 centre, Quaternion rot, float w, float h)
+        static void Glass(string display, Vector3 centre, Quaternion rot, float w, float h, Material mat = null)
         {
             int n = Mathf.CeilToInt(w / 5.2f);
             for (int i = 0; i < n; i++)
             {
                 var c = centre + rot * Vector3.right * ((i + 0.5f) / n - 0.5f) * w;
-                var s = Flat(display, stRoot, c, rot, w / n, h, mWindow, new Vector4(0f, 0f, 1f, 1f), new Vector2(i * w / n + 20f + Mathf.Abs(centre.z), 40f));
+                var s = Flat(display, stRoot, c, rot, w / n, h, mat != null ? mat : mWindow, new Vector4(0f, 0f, 1f, 1f), new Vector2(i * w / n + 20f + Mathf.Abs(centre.z), 40f));
                 s.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 s.creditsPerSquareMetre = FlatPay * 1.3f;
                 Solid("GlassSolid", stRoot, c + rot * Vector3.forward * 0.12f, new Vector3(w / n, h, 0.2f)).transform.localRotation = rot;
@@ -207,6 +240,21 @@ namespace OrbitalJanitors.EditorTools
             Underside(x0, z0, x1, z1);
         }
 
+        /// <summary>A room higher than the four metres one wall picture is good for: a second storey of wall goes on top. Holes in `high` count from there.</summary>
+        static void TallRoom(string name, float x0, float z0, float x1, float z1, float h, string wall, string upper, string floor, Hole[] low, params Hole[] high)
+        {
+            RoomInfo(name, x0, z0, x1, z1, h);
+            Material a = Grimy(wall, true), b = Grimy(upper, true);
+            Walls(name, x0, z0, x1, z1, 4f, yaw => a, false, low);
+            Walls(name + " upper", x0, z0, x1, z1, h - 4f, yaw => b, false, high, 4f);
+            Tiles(name + " floor", x0, z0, x1, z1, 0f, false, Grimy(floor, false));
+            Tiles(name + " ceiling", x0, z0, x1, z1, h, true, Grimy("ceiling", false));
+            Solid("UnderFloor", stRoot, new Vector3((x0 + x1) / 2f, -0.11f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.6f, 0.2f, z1 - z0 + 0.6f));
+            Solid("Lid", stRoot, new Vector3((x0 + x1) / 2f, h + 0.11f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.6f, 0.2f, z1 - z0 + 0.6f));
+            Box("Roof", dressing, new Vector3((x0 + x1) / 2f, h + 0.12f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.3f, 0.2f, z1 - z0 + 0.3f), mCream, 0.05f);
+            Underside(x0, z0, x1, z1);
+        }
+
         /// <summary>The bottom of a room, so that it looks solid from outside.</summary>
         static void Underside(float x0, float z0, float x1, float z1) =>
             Box("Underside", dressing, new Vector3((x0 + x1) / 2f, -0.2f, (z0 + z1) / 2f), new Vector3(x1 - x0 + 0.3f, 0.3f, z1 - z0 + 0.3f), mChar, 0.05f);
@@ -228,19 +276,20 @@ namespace OrbitalJanitors.EditorTools
             probe.size = size;
             probe.center = new Vector3(0f, centre.y - go.transform.localPosition.y, 0f);
             probe.boxProjection = true;
+            probe.blendDistance = 0f; // or the next room would shine through the wall
             probe.resolution = 128;
             probe.hdr = true;
             probe.farClipPlane = 1500f;
             probes.Add(probe);
         }
 
-        static void Walls(string name, float x0, float z0, float x1, float z1, float h, Func<int, Material> mat, bool fit, Hole[] holes)
+        static void Walls(string name, float x0, float z0, float x1, float z1, float h, Func<int, Material> mat, bool fit, Hole[] holes, float y = 0f)
         {
             void Side(char side, string word, Vector3 from, int yaw, float len, Func<float, float> along)
             {
                 var list = new List<(float, float, float, float)>();
                 foreach (var o in holes)
-                    if (o.side == side && o.bottom > 0f) // a window: glass set back a little, in a frame
+                    if (o.side == side && o.bottom > 0f && !o.open) // a window: glass set back a little, in a frame
                     {
                         var rot = Quaternion.Euler(0f, yaw, 0f);
                         var c = from + rot * Vector3.right * along(o.at) + Vector3.up * (o.bottom + o.top) / 2f;
@@ -263,10 +312,10 @@ namespace OrbitalJanitors.EditorTools
                     if (o.side == side) list.Add((along(o.at) - o.width / 2f, along(o.at) + o.width / 2f, o.bottom, o.top));
                 WallRun($"{name} {word} wall", from, yaw, len, h, mat(yaw), list, fit);
             }
-            Side('N', "north", new Vector3(x0, 0f, z1), 0, x1 - x0, x => x - x0);
-            Side('E', "east", new Vector3(x1, 0f, z1), 90, z1 - z0, z => z1 - z);
-            Side('S', "south", new Vector3(x1, 0f, z0), 180, x1 - x0, x => x1 - x);
-            Side('W', "west", new Vector3(x0, 0f, z0), -90, z1 - z0, z => z - z0);
+            Side('N', "north", new Vector3(x0, y, z1), 0, x1 - x0, x => x - x0);
+            Side('E', "east", new Vector3(x1, y, z1), 90, z1 - z0, z => z1 - z);
+            Side('S', "south", new Vector3(x1, y, z0), 180, x1 - x0, x => x1 - x);
+            Side('W', "west", new Vector3(x0, y, z0), -90, z1 - z0, z => z - z0);
         }
 
         static Material Grimy(string tex, bool wall, bool repeat = true)
@@ -505,6 +554,7 @@ namespace OrbitalJanitors.EditorTools
             foreach (var d in poweredDoors) d.gameObject.SetActive(false); // they'll be open by then
             foreach (var g in st.repairedParts) if (g != null) g.SetActive(false);
             st.shipDuck.SetActive(false);
+            st.shipNeon.SetActive(false);
             var origin = stRoot.position;
             var eyes = new List<Vector3>();
             int body = 1 << 0 | 1 << JanitorPlayer.BodyOnlyLayer;
@@ -513,8 +563,9 @@ namespace OrbitalJanitors.EditorTools
                 var b = r.bounds;
                 for (float x = b.min.x + 0.65f; x < b.max.x - 0.5f; x += 0.75f)
                 for (float z = b.min.z + 0.65f; z < b.max.z - 0.5f; z += 0.75f)
-                foreach (float y in new[] { 1.6f, 2.5f, 4f, 5.6f, 7f })
+                foreach (float up in new[] { 1.6f, 2.5f, 4f, 5.6f, 6.2f, 7.1f, 8.6f })
                 {
+                    float y = b.min.y + 0.2f + up; // above this room's own floor
                     if (y > b.max.y - 0.5f) break;
                     var foot = new Vector3(x, y - 1.55f, z);
                     if (!Physics.CheckCapsule(foot + Vector3.up * 0.42f, foot + Vector3.up * 1.4f, 0.34f, body)) eyes.Add(new Vector3(x, y, z));

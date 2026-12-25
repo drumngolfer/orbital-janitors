@@ -24,9 +24,10 @@ namespace OrbitalJanitors
         public float payMultiplier;    // on top of each surface's credits per square metre
         public int bonus;              // for a completely spotless station
         public RepairDef[] repairs;
-        public string chartRoom, terminalRoom;  // where the missions send you
+        public string chartRoom, terminalRoom, powerRoom = "Generator Room";  // where the missions send you
+        public bool events;            // things go wrong here now and then (CrewEvents.cs)
         public GearDef[] gear;         // locked in the janitor's closet until the power is on
-        public SecretDef[] secrets;    // one per room (at most 8); StationOne.cs and StationTwo.cs place them
+        public SecretDef[] secrets;    // one per room (at most Finds.Most); StationOne.cs and so on place them
         public BuffDef buff;           // for finding every secret
         public MonsterDef monster;
     }
@@ -119,7 +120,111 @@ namespace OrbitalJanitors
                 buff = new BuffDef { name = "The Golden Spoon Club", perk = Perk.Discount, blurb = "Upgrades and ship repairs cost 15% less, on every station." },
                 monster = new MonsterDef { name = "Burp", hello = "Burp is Gulp's cousin. Burp has eaten here every day for nine years and has only complained once." },
             },
+            new StationDef
+            {
+                name = "The Gravity Galleria",
+                brief = "This mall has had a closing down sale for nineteen years, and now the dirt must go too. The power is out, so there is no water yet. If an alarm goes off, something is about to go wrong.",
+                outro = "The Gravity Galleria is spotless. To celebrate, the closing down sale has been extended by nineteen years.",
+                toughness = 1.8f, payMultiplier = 1.7f, bonus = 1500, events = true,
+                repairs = new[]
+                {
+                    new RepairDef { name = "Replace the windscreen", cost = 2400, parts = new[] { "sheet of glass", "windscreen wiper" }, blurb = "The car park was full, so you parked on the ceiling. Then the gravity came back, and so did you." },
+                    new RepairDef { name = "Straighten the tail", cost = 3200, parts = new[] { "car jack", "box of rivets" }, blurb = "Both fins are pointing at things that fins should not point at." },
+                    new RepairDef { name = "Build a gravity drive", cost = 4200, parts = new[] { "copper coil", "giant magnet" }, blurb = "The next station is so far away that the map has given up." },
+                },
+                chartRoom = "Laundromat", terminalRoom = "Mall Office", powerRoom = "Plant Room",
+                gear = new[]
+                {
+                    new GearDef { gear = Gear.TwinNozzle, name = "Twin Nozzle", blurb = "It fits on every gun you own, and all of them now spray 15% wider." },
+                    new GearDef { gear = Gear.ShipNeon, name = "Neon Underglow", blurb = "Your ship now lights up the floor below it. It is no faster, but it feels a lot faster." },
+                },
+                secrets = new[]
+                {
+                    new SecretDef { room = "Parking Deck", kind = SecretKind.Collectible, name = "The Parking Token",
+                        hint = "Somebody left a loyalty token on top of the parking board.", found = "It is worth one free hour of parking, if anybody ever leaves." },
+                    new SecretDef { room = "Main Hall", kind = SecretKind.SuitUpgrade, name = "Winged Trainers", perk = Perk.Speed,
+                        hint = "Something is waiting on the highest flying saucer, and the escalators do not go there.", found = "Suit upgrade: you now move 10% faster." },
+                    new SecretDef { room = "Laundromat", kind = SecretKind.Collectible, name = "The Other Sock", steps = 2,
+                        hint = "One washing machine has kept something for itself since the day it opened.", found = "Scientists have always said that the other sock could not exist." },
+                    new SecretDef { room = "Toy Shop", kind = SecretKind.Collectible, name = "The Bear's Token",
+                        hint = "One of the cuddly toys is sitting on a loyalty token.", found = "The bear was saving it for a rainy day, and it never rains in space." },
+                    new SecretDef { room = "Bed Shop", kind = SecretKind.Collectible, name = "The Sleepy Token",
+                        hint = "Somebody tested a bed and left something under the pillow.", found = "It was under the pillow. The tooth fairy refused to touch it." },
+                    new SecretDef { room = "Plant Room", kind = SecretKind.Collectible, name = "The Warm Token",
+                        hint = "It is lovely and warm on top of the big boiler.", found = "The token is still warm. The boiler had grown very fond of it." },
+                    new SecretDef { room = "Cinema", kind = SecretKind.Objective, name = "The Main Feature",
+                        hint = "Nobody has washed the cinema screen since the last film was shown on it.", found = "The film can start now. It is only nineteen years late." },
+                    new SecretDef { room = "Arcade", kind = SecretKind.Objective, name = "One More Go", steps = 3,
+                        hint = "The claw machine is stuck. A push might help, and so might two more.", found = "The claw has let go of its grudge. It has not let go of anything else." },
+                    new SecretDef { room = "Suit Shop", kind = SecretKind.SuitUpgrade, name = "Tin of Elbow Grease", perk = Perk.Power,
+                        hint = "Somebody left a tin behind in the changing room.", found = "Suit upgrade: every gun now cleans 10% harder." },
+                    new SecretDef { room = "Food Court", kind = SecretKind.Objective, name = "Order Up", steps = 3,
+                        hint = "There is a bell on the noodle counter. It wants to be rung more than once.", found = "Nobody came, but the noodles feel appreciated." },
+                    new SecretDef { room = "Mall Office", kind = SecretKind.Collectible, name = "The Golden Token", steps = 2,
+                        hint = "There is a token cabinet on the office wall, and nobody has locked it.", found = "It is worth one free mall. The paperwork takes nineteen years." },
+                    new SecretDef { room = "Janitor's Closet", kind = SecretKind.Collectible, name = "The Closet Token",
+                        hint = "Even the janitor collected loyalty tokens. Look on the shelves.", found = "The janitor came here every day for years. That is what loyalty looks like." },
+                },
+                buff = new BuffDef { name = "Platinum Loyalty Card", perk = Perk.Shine, blurb = "Every gun sprays 10% wider and cleans 10% harder, on every station." },
+                monster = new MonsterDef { name = "Hiccup", hello = "Hiccup was handed in at the lost property desk nine years ago, and nobody has ever come to collect it." },
+            },
         };
+
+        /// <summary>
+        /// A hotel that is finished but not in the game: it is being kept for a later level. HotelLevel.cs in Assets/Editor
+        /// builds it, and says how to put it back.
+        /// </summary>
+        public static readonly StationDef Hotel = new StationDef
+        {
+            name = "The Grand Gravity",
+            brief = "This hotel promises gravity in every room, and most of the time it keeps that promise. The power is out, so there is no water yet. If an alarm goes off, something is about to go wrong.",
+            outro = "The Grand Gravity is spotless. The guests on the ceiling gave it five stars.",
+            toughness = 1.8f, payMultiplier = 1.7f, bonus = 1500, events = true,
+            repairs = new[]
+            {
+                new RepairDef { name = "Replace the windscreen", cost = 2400, parts = new[] { "sheet of glass", "windscreen wiper" }, blurb = "You parked on the ceiling. Then the gravity came back, and so did you." },
+                new RepairDef { name = "Straighten the tail", cost = 3200, parts = new[] { "car jack", "box of rivets" }, blurb = "Both fins are pointing at things that fins should not point at." },
+                new RepairDef { name = "Build a gravity drive", cost = 4200, parts = new[] { "copper coil", "giant magnet" }, blurb = "The next station is so far away that the map has given up." },
+            },
+            chartRoom = "Laundry", terminalRoom = "Front Office", powerRoom = "Boiler Room",
+            gear = new[]
+            {
+                new GearDef { gear = Gear.TwinNozzle, name = "Twin Nozzle", blurb = "It fits on every gun you own, and all of them now spray 15% wider." },
+                new GearDef { gear = Gear.ShipNeon, name = "Neon Underglow", blurb = "Your ship now lights up the floor below it. It is no faster, but it feels a lot faster." },
+            },
+            secrets = new[]
+            {
+                new SecretDef { room = "Shuttle Bay", kind = SecretKind.Collectible, name = "Key to Room 9",
+                    hint = "Somebody left a room key on top of the arrivals board.", found = "The guest in Room 9 checked out by falling upwards." },
+                new SecretDef { room = "Grand Lobby", kind = SecretKind.Objective, name = "Is Anybody There?", steps = 3,
+                    hint = "There is a bell on the reception desk. It wants to be rung more than once.", found = "Nobody came, but the bell feels heard." },
+                new SecretDef { room = "Ballroom", kind = SecretKind.Objective, name = "One Last Dance",
+                    hint = "The glitter ball has not sparkled for years. It would love a wash.", found = "The glitter ball sparkles again, and it still remembers the tune." },
+                new SecretDef { room = "Floating Pool", kind = SecretKind.SuitUpgrade, name = "Racing Flippers", perk = Perk.Speed,
+                    hint = "Somebody left their footwear at the top of the diving tower.", found = "Suit upgrade: you now move 10% faster." },
+                new SecretDef { room = "Guest Corridor", kind = SecretKind.Objective, name = "The Bigger Picture", steps = 3,
+                    hint = "Three pictures in the corridor are hanging crooked.", found = "The pictures are straight now. It turns out that the corridor is not." },
+                new SecretDef { room = "Room 101", kind = SecretKind.Collectible, name = "Key to Room 101",
+                    hint = "Somebody in Room 101 kept their key where they sleep.", found = "It was under the pillow. The tooth fairy refused to touch it." },
+                new SecretDef { room = "Honeymoon Suite", kind = SecretKind.SuitUpgrade, name = "Bath Bombs", perk = Perk.Power,
+                    hint = "Something next to the bath still has some fizz in it.", found = "Suit upgrade: every gun now cleans 10% harder." },
+                new SecretDef { room = "Laundry", kind = SecretKind.Collectible, name = "The Other Sock", steps = 2,
+                    hint = "One washing machine has kept something for itself since the day it opened.", found = "Scientists have always said that the other sock could not exist." },
+                new SecretDef { room = "Gift Shop", kind = SecretKind.Collectible, name = "Key to Room 404",
+                    hint = "One of the cuddly toys in the gift shop is sitting on a key.", found = "People have looked for years, but Room 404 cannot be found." },
+                new SecretDef { room = "Front Office", kind = SecretKind.Collectible, name = "The Master Key", steps = 2,
+                    hint = "There is a key cabinet on the office wall, and nobody has locked it.", found = "It opens every door in the hotel. Every door was already open." },
+                new SecretDef { room = "Boiler Room", kind = SecretKind.Collectible, name = "Key to Room 12 and a Half",
+                    hint = "It is lovely and warm on top of the big boiler.", found = "The room is halfway between two floors, and the lift never stops there." },
+                new SecretDef { room = "Janitor's Closet", kind = SecretKind.Collectible, name = "Key to This Closet",
+                    hint = "The closet has a key of its own. Guess where it is.", found = "It was locked inside the closet. That explains the electric lock." },
+            },
+            buff = new BuffDef { name = "Five-Star Service", perk = Perk.Shine, blurb = "Every gun sprays 10% wider and cleans 10% harder, on every station." },
+            monster = new MonsterDef { name = "Hiccup", hello = "Hiccup checked in as luggage nine years ago, and nobody has ever come to collect it." },
+        };
+
+        /// <summary>What a space rock is worth to the first person who picks it up.</summary>
+        public const int RockPay = 40;
 
         /// <summary>What the breakers are called, in the order they sit on the panel.</summary>
         public static readonly string[] BreakerNames = { "orange", "yellow", "teal", "red" };

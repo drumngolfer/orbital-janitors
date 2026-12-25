@@ -97,6 +97,7 @@ namespace OrbitalJanitors.EditorTools
             one.planet = planet;
             var stationOne = st;
             BuildStationTwo().planet = planet;
+            BuildStationThree().planet = planet;
 
             // The rookie on the title screen, who also stars in the intro
             var rookie = BuildRookie();
@@ -108,8 +109,11 @@ namespace OrbitalJanitors.EditorTools
             ui.intro.stage = menuCam;
             ui.intro.rookie = rookie;
             ui.intro.humCrate = GameObject.Find("Crate_C").transform;
+            ui.intro.flight = BuildFlight(planet); // FlightArt.cs
 
             MeshKit.Keep(scene.GetRootGameObjects());
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            WorkOutWhatHidesWhat(); // StationSpeed.cs; needs the saved scene
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
@@ -120,17 +124,21 @@ namespace OrbitalJanitors.EditorTools
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.resizableWindow = true;
+            PlayerSettings.enableFrameTimingStats = true; // for the bench test
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[Setup] Prototype built: {usedIds.Count} cleanable surfaces, scene {ScenePath}");
         }
 
         /// <summary>Shown on the title screen. Friends can only play together with the same one, so raise it for every release.</summary>
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
 
         [MenuItem("Orbital Janitors/Build Windows Game")]
         public static void BuildWindows()
         {
+            // DirectX 11 first: with a scene like ours it runs faster than 12, hitches less and takes less memory.
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { UnityEngine.Rendering.GraphicsDeviceType.Direct3D11, UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 });
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
@@ -195,6 +203,11 @@ namespace OrbitalJanitors.EditorTools
             tip.transform.SetParent(gun, false);
             tip.transform.localPosition = new Vector3(0f, 0f, 0.36f);
             var fx = BuildSprayFx(tip, spray);
+            var twin = Pivot("TwinNozzle", tip.transform, Vector3.zero); // from the closet on the third station
+            TwinNozzle(twin);
+            Merge(twin);
+            twin.gameObject.SetActive(false);
+            player.nozzle = twin.gameObject;
 
             var jetNozzle = new GameObject("JetNozzle");
             jetNozzle.transform.SetParent(root.transform, false);

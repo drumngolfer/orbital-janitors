@@ -92,6 +92,8 @@ namespace OrbitalJanitors
             "- Trash is lying about everywhere. Feed it to the box monster on each station for costumes, characters and emotes, or burn it in the incinerator for credits. Press {emote} to show off an emote.\n" +
             "- Every room has one secret. It could be something hidden, a suit upgrade or a small job that needs doing. Press {notebook} for your notebook, which has a hint for each one. Finding every secret on a station gives you a bonus for good.\n" +
             "- Your ship needs repairs, and every repair needs two missing parts. The ship's screen tells you which rooms they are in. Once you have the parts, press {use} at the ship to pay for the repair. A finished ship can fly to the next station.\n" +
+            "- Things happen by themselves on some stations. The power can fail, the gravity can switch off and meteors can come through the roof. An alarm always warns you first. You can turn these events off in the settings.\n" +
+            "- If the game does not run smoothly, pick a lower picture quality in the settings. You can show an FPS counter there as well.\n" +
             "- You can always afford to leave. The terminal keeps enough money back for the ship, and head office pays whatever is missing once a station is 95% clean.\n" +
             "- Press {jump} to jump. Hold it in the air to fly with the jetpack, which refills on the ground.\n" +
             "- Up to five friends can help: one hosts and the rest join. The money, the missions and every secret you find are shared. Guns, upgrades and trash are not, so everyone takes a gun from the closet and buys their own upgrades. What you buy from a box monster is yours in every game you play. The host's PC saves it all.\n" +
@@ -132,6 +134,7 @@ namespace OrbitalJanitors
             CleaningJob.StationCompleted += OnStationCompleted;
             CleaningJob.StationApplied += OnStationApplied;
             CrewState.Announcement += OnAnnouncement;
+            CrewState.Flew += OnFlew;
             Controls.PadLost += OnPadLost;
         }
 
@@ -141,6 +144,7 @@ namespace OrbitalJanitors
             CleaningJob.StationCompleted -= OnStationCompleted;
             CleaningJob.StationApplied -= OnStationApplied;
             CrewState.Announcement -= OnAnnouncement;
+            CrewState.Flew -= OnFlew;
             Controls.PadLost -= OnPadLost;
         }
 
@@ -168,6 +172,21 @@ namespace OrbitalJanitors
                 status = string.IsNullOrEmpty(nm.DisconnectReason) ? "Disconnected from host." : nm.DisconnectReason;
                 BackToMenu();
             }
+        }
+
+        /// <summary>The ship takes off: everyone sees the story of the trip, and can skip it without waiting for the others.</summary>
+        void OnFlew(int from, int to, bool first)
+        {
+            if (intro == null || Staged) return;
+            SetPanel(Panel.None);
+            page = Page.None;
+            Ui.CloseKeys();
+            banners.Clear(); // old news from the last station
+            intro.PlayTrip(from, to, first, () =>
+            {
+                arrivalTime = Time.time; // the card with the station's name was waiting behind it
+                inputBlockedUntil = Time.unscaledTime + 0.25f;
+            });
         }
 
         void OnSurfaceCompleted(DirtMaskSurface s)
@@ -260,7 +279,7 @@ namespace OrbitalJanitors
             if (inGame && nm.IsHost) WatchDoor();
             if (inGame && !Solo && !Staged) VoiceHints();
 
-            if (Staged) { }
+            if (Staged || (inGame && intro != null && intro.Playing)) { }
             else if (Ui.KeysOpen)
             {
                 if (Controls.Down(Act.Erase)) Ui.EraseKey();
@@ -298,12 +317,13 @@ namespace OrbitalJanitors
             SoloPaused = inGame && Solo && panel == Panel.Pause;
             Time.timeScale = SoloPaused ? 0f : DevSpeed;
 
+            bool story = inGame && intro != null && intro.Playing;
             bool free = !inGame || panel != Panel.None || !Controls.Focused || Staged;
             var wanted = free ? CursorLockMode.None : CursorLockMode.Locked;
             if (Cursor.lockState != wanted) Cursor.lockState = wanted;
             bool pointer = free && !Controls.PadActive; // no pointer while you steer with a controller
             if (Cursor.visible != pointer) Cursor.visible = pointer;
-            GameplayInput = inGame && !free && Time.unscaledTime >= inputBlockedUntil;
+            GameplayInput = inGame && !free && !story && Time.unscaledTime >= inputBlockedUntil;
 
             if (Time.unscaledTime >= nextCountTime)
             {
@@ -398,19 +418,21 @@ namespace OrbitalJanitors
         readonly List<Banner> banners = new List<Banner>();
         List<Missions.Mission> missions = new List<Missions.Mission>();
         float bannerTime;
-        int seenStation = -1, seenFinds, seenMissions, seenPaid, seenRank, seenTrash = -1;
+        long seenFinds;
+        int seenStation = -1, seenMissions, seenPaid, seenRank, seenTrash = -1;
         Locker seenKit;
         bool trashHinted;
 
         /// <summary>Your own gear, or the ship's.</summary>
-        static bool Owned(StationDef def, int slot, int finds, in Locker kit) =>
+        static bool Owned(StationDef def, int slot, long finds, in Locker kit) =>
             Locker.IsPersonal(def.gear[slot].gear) ? kit.Has(def.gear[slot].gear) : Finds.HasGear(finds, slot);
 
         void WatchProgress(bool inGame)
         {
             var crew = CrewState.Instance;
             if (!inGame || crew == null || crew.Station < 0) { seenStation = -1; return; }
-            int finds = crew.FindsHere, done = 0, paid = 0;
+            long finds = crew.FindsHere;
+            int done = 0, paid = 0;
             var kit = CrewState.MyKit;
             if (!kit.Known) return; // the host is still looking up what you own
             missions = Missions.For(crew, mine: true);
@@ -422,7 +444,7 @@ namespace OrbitalJanitors
                 var def = CrewData.Stations[crew.Station];
                 for (int i = 0; i < def.gear.Length; i++)
                     if (Owned(def, i, finds, kit) && !Owned(def, i, seenFinds, seenKit))
-                        AddBanner(def.gear[i].gear == Gear.ShipDuck ? "FOR YOUR SHIP" : def.gear[i].gear == Gear.SquirtGun ? "YOU HAVE A GUN" : "NEW GUN", def.gear[i].name, def.gear[i].blurb, Cyan);
+                        AddBanner(Locker.IsForShip(def.gear[i].gear) ? "FOR YOUR SHIP" : def.gear[i].gear == Gear.SquirtGun ? "YOU HAVE A GUN" : def.gear[i].gear == Gear.TwinNozzle ? "FOR ALL YOUR GUNS" : "NEW GUN", def.gear[i].name, def.gear[i].blurb, Cyan);
                 if (crew.Rank > seenRank) AddBanner($"CLEANING RANK {crew.Rank}", Armory.RankName(crew.Rank), NewInStock(crew.Rank, kit), Cyan);
                 for (int i = 0; i < def.secrets.Length; i++)
                     if (Finds.Found(finds, crew.Station, i) && !Finds.Found(seenFinds, crew.Station, i))
@@ -490,7 +512,7 @@ namespace OrbitalJanitors
         }
 
         /// <summary>Not while the arrival card, the spotless party or a panel is up: they'd wait their turn.</summary>
-        bool RoomForBanner => panel == Panel.None && Time.time - arrivalTime >= 9f && (doneTime < 0f || Time.time - doneTime >= 14f);
+        bool RoomForBanner => panel == Panel.None && !(intro != null && intro.Playing) && Time.time - arrivalTime >= 9f && (doneTime < 0f || Time.time - doneTime >= 14f);
 
         void DrawBanner()
         {
@@ -536,7 +558,7 @@ namespace OrbitalJanitors
         {
             var s = menuSave.stations[menuSave.station];
             CleaningJob.Apply(menuSave.station, menuSave.seed, new HashSet<int>(s.clean));
-            StationRoot.Current.Show(s.power, s.fusesFound, s.fusesIn, s.power ? 4 : 0, s.repairs, s.parts, s.finds, Finds.Owns(Gear.ShipDuck, menuSave.FindsOf), menuSave.seed, true);
+            StationRoot.Current.Show(s.power, s.fusesFound, s.fusesIn, s.power ? 4 : 0, s.repairs, s.parts, s.finds, (Finds.Owns(Gear.ShipDuck, menuSave.FindsOf) ? 1 : 0) | (Finds.Owns(Gear.ShipNeon, menuSave.FindsOf) ? 2 : 0), menuSave.seed, true);
             StationRoot.Current.ShowTrash(s.trashGone, true);
             if (intro != null)
             {
@@ -787,10 +809,10 @@ namespace OrbitalJanitors
             GUI.enabled = true;
             GUILayout.Space(8);
 
-            GUILayout.Label("Sound", label);
-            Ui.Slider($"Volume: {GameSettings.Volume * 100f:0}%", GameSettings.Volume, 0f, 1f, 0.05f, v => { GameSettings.Volume = v; GameSettings.Save(); }, small);
-            GUILayout.Space(4);
-            Ui.Button("Voice chat", () => OpenPage(Page.Voice), 28);
+            GUILayout.Label("Picture quality", label);
+            Ui.Pick(PictureQuality.Names, PictureQuality.Level, i => { GameSettings.Quality = i; GameSettings.Save(); }, 30);
+            GUILayout.Label($"Lower runs faster. Your graphics card is the {SystemInfo.graphicsDeviceName}.", small);
+            Ui.Toggle("Show the FPS counter", GameSettings.FpsCounter, v => { GameSettings.FpsCounter = v; GameSettings.Save(); });
             GUILayout.EndVertical();
             GUILayout.Space(22);
 
@@ -811,6 +833,16 @@ namespace OrbitalJanitors
             GUILayout.Space(4);
             int names = (int)GameSettings.ButtonNames;
             Ui.Button($"Button names: {ButtonNameChoices[names]}", () => { GameSettings.ButtonNames = (ButtonNames)((names + 1) % ButtonNameChoices.Length); GameSettings.Save(); }, 28);
+            GUILayout.Space(8);
+
+            GUILayout.Label("Sound", label);
+            Ui.Slider($"Volume: {GameSettings.Volume * 100f:0}%", GameSettings.Volume, 0f, 1f, 0.05f, v => { GameSettings.Volume = v; GameSettings.Save(); }, small);
+            GUILayout.Space(4);
+            Ui.Button("Voice chat", () => OpenPage(Page.Voice), 28);
+            GUILayout.Space(8);
+            GUILayout.Label("Game", label);
+            Ui.Toggle("Station events", GameSettings.StationEvents, v => { GameSettings.StationEvents = v; GameSettings.Save(); });
+            GUILayout.Label("Power cuts, floating and meteors, from The Gravity Galleria on. In a crew, the host's choice counts.", small);
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             Ui.EndBody();
@@ -1013,13 +1045,14 @@ namespace OrbitalJanitors
 
             // Toasts (top centre): as many as fit above the cards, on a dark plate so they show up on a white wall
             var slot = CardAt(0f, 620, 0f, "");
-            int fit = Mathf.Clamp(Mathf.FloorToInt((Ui.H * 0.2f - 30f) / 25f), 2, 5), first = Mathf.Max(0, toasts.Count - fit);
+            float under = clear ? DrawEvent(crew) : 0f;
+            int fit = Mathf.Clamp(Mathf.FloorToInt((Ui.H * 0.2f - 30f - under) / 25f), under > 0f ? 1 : 2, 5), first = Mathf.Max(0, toasts.Count - fit);
             for (int i = first; clear && i < toasts.Count; i++)
             {
                 float a = Mathf.Clamp01(4f - (Time.time - toasts[i].born));
                 var c = toasts[i].color;
                 float tw = Mathf.Min(slot.width, center.CalcSize(new GUIContent(toasts[i].text)).x + 24f);
-                var at = new Rect(slot.center.x - tw / 2f, 12 + (i - first) * 25, tw, 23);
+                var at = new Rect(slot.center.x - tw / 2f, 12 + under + (i - first) * 25, tw, 23);
                 Backing(at, a);
                 GUI.color = new Color(c.r, c.g, c.b, a);
                 GUI.Label(at, toasts[i].text, center);
@@ -1101,6 +1134,27 @@ namespace OrbitalJanitors
                 GUI.color = oldColor;
                 GUI.Label(new Rect(r.x + 10, r.y + 62, r.width - 20, r.height - 66), CleaningJob.Def.outro, briefStyle);
             }
+        }
+
+        /// <summary>What's going on with the station, on a plate at the top. Returns how much room it took.</summary>
+        float DrawEvent(CrewState crew)
+        {
+            if (crew.Event == Happening.None) return 0f;
+            var old = GUI.color;
+            bool warning = crew.EventPhase == CrewState.Phase.Warning, gift = crew.Event == Happening.Surge;
+            var colour = gift ? Cyan : warning ? Amber : new Color(1f, 0.64f, 0.52f);
+            string text = Controls.Words(crew.EventText), name = (warning && !gift ? "WARNING: " : "") + crew.EventName.ToUpperInvariant();
+            var slot = CardAt(0f, 620, 0f, "");
+            float w = Mathf.Min(slot.width, Mathf.Max(300f, briefStyle.CalcSize(new GUIContent(text)).x + 36f)), th = briefStyle.CalcHeight(new GUIContent(text), w - 24f);
+            var r = new Rect(slot.center.x - w / 2f, 10, w, th + 38f);
+            Backing(r, 1f);
+            float beat = warning ? 0.65f + 0.35f * Mathf.Sin(Time.time * 9f) : 1f;
+            GUI.color = new Color(colour.r, colour.g, colour.b, beat);
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width * crew.EventLeft, 4), Texture2D.whiteTexture);
+            GUI.Label(new Rect(r.x, r.y + 7, r.width, 22), name, center);
+            GUI.color = old;
+            GUI.Label(new Rect(r.x + 12, r.y + 29, r.width - 24, th), text, briefStyle);
+            return r.height + 6f;
         }
 
         /// <summary>
@@ -1330,6 +1384,7 @@ namespace OrbitalJanitors
                 if (levels > 0) with += (with == "" ? "" : " and ") + (levels == 1 ? "1 upgrade" : $"{levels} upgrades");
                 Owned(Armory.TabName(t), with, ref any);
             }
+            if (kit.Nozzle) Owned("Twin Nozzle", "all your guns spray 15% wider", ref any);
             if (!any) GUILayout.Label("Nothing yet, apart from a very old spacesuit.", small);
             GUILayout.EndVertical();
             GUILayout.Space(14);
@@ -1785,7 +1840,7 @@ namespace OrbitalJanitors
         /// <summary>Who is speaking, in the top right, for when you can't see them.</summary>
         void DrawVoices()
         {
-            float y = 12f;
+            float y = 12f + FpsCounter.Room;
             foreach (var p in players)
             {
                 if (p == null || !p.Talking) continue;

@@ -43,6 +43,7 @@ namespace OrbitalJanitors
             m.eye.clearFlags = CameraClearFlags.SolidColor;
             m.eye.backgroundColor = new Color(0.05f, 0.1f, 0.14f);
             m.eye.targetTexture = m.Picture;
+            m.eye.renderingPath = RenderingPath.Forward; // for the smooth edges
             Lamp(root, new Vector3(1.6f, 2.6f, 2.6f), new Color(1f, 0.95f, 0.86f), 1.9f);
             Lamp(root, new Vector3(-2f, 1.4f, 1.8f), new Color(0.6f, 0.8f, 1f), 1f);
             Lamp(root, new Vector3(0.4f, 2.6f, -2f), new Color(1f, 0.7f, 0.5f), 1.2f);

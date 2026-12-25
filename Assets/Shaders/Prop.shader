@@ -31,7 +31,7 @@ Shader "OrbitalJanitors/Prop"
 
         sampler2D _MainTex, _BumpMap, _EmissionMap;
         sampler3D _DirtVolume;
-        float4x4 _WorldToVolume;
+        float4x4 _WorldToVolume, _VolumeToHome;
         fixed4 _Color, _DirtColor, _DirtColor2, _FlashColor;
         half4 _EmissionColor;
         half _Glossiness, _GlossFromAlpha, _Metallic, _HasVolume, _Flash, _ShowDirt;
@@ -67,14 +67,15 @@ Shader "OrbitalJanitors/Prop"
             half metal = _Metallic;
             float3 bump = UnpackNormal(tex2D(_BumpMap, IN.uv_MainTex));
 
+            float3 at = mul(_WorldToVolume, float4(IN.worldPos, 1)).xyz;
+            float3 np = mul(_VolumeToHome, float4(at, 1)).xyz * 1.7; // the same as worldPos, until it floats away
+            float distant = saturate(length(fwidth(np)) * 16.0 - 0.2);
+            float mask = _HasVolume > 0.5 ? tex3Dlod(_DirtVolume, float4(at, 0)).r : 0.0;
             UNITY_BRANCH
-            if (_HasVolume > 0.5)
+            if (mask > 0.001) // clean already? Then none of the dirt has to be worked out
             {
-                float3 at = mul(_WorldToVolume, float4(IN.worldPos, 1)).xyz;
-                float mask = tex3D(_DirtVolume, at).r;
-                float3 np = IN.worldPos * 1.7;
                 float n = Noise3(np) * 0.5 + Noise3(np * 2.6 + 7.7) * 0.3 + Noise3(np * float3(7.0, 3.0, 7.0) + 3.1) * 0.2;
-                float grit = lerp(Noise3(np * 24.0), 0.5, saturate(length(fwidth(np)) * 16.0 - 0.2));
+                float grit = lerp(Noise3(np * 24.0), 0.5, distant);
                 n = saturate(n + (grit - 0.5) * 0.22);
                 float dirt = smoothstep(0.05, 0.42, saturate(mask * (0.55 + 0.9 * n)));
                 float wet = smoothstep(0.0, 0.05, mask) * (1.0 - dirt);
