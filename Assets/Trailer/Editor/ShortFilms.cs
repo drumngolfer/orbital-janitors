@@ -26,7 +26,7 @@ namespace OrbitalJanitors.EditorTools
         {
             Fade(from, 0.15f, 0f, 0.62f, Black);
             Fade(from + 0.15f, length - from - 0.15f, 0.62f, 0.62f, Black);
-            Say("No job too spacey.", from, length - from, CaptionClip.Style.Logo);
+            Say(GameUI.Tagline, from, length - from, CaptionClip.Style.Logo);
         }
 
         static void HiddenSunset()

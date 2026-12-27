@@ -390,7 +390,7 @@ namespace OrbitalJanitors
                     Fill(new Rect(0, h * 0.62f + i * 13 * scale, grow, 10 * scale), c);
                 }
                 Text(new Rect(0, h * 0.34f, w, 90 * scale), "ORBITAL JANITORS", card, new Color(cream.r, cream.g, cream.b, a));
-                Text(new Rect(0, h * 0.34f + 92 * scale, w, 34 * reading), "No job too spacey.", cardSmall, new Color(0.94f, 0.69f, 0.17f, a));
+                Text(new Rect(0, h * 0.34f + 92 * scale, w, 34 * reading), GameUI.Tagline, cardSmall, new Color(0.94f, 0.69f, 0.17f, a));
                 return;
             }
 

@@ -117,7 +117,9 @@ namespace OrbitalJanitors.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
+            PlayerSettings.companyName = Company;
             PlayerSettings.productName = "Orbital Janitors";
+            SetIcon();
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.runInBackground = true; // needed to run two copies side by side
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -130,8 +132,38 @@ namespace OrbitalJanitors.EditorTools
             Debug.Log($"[Setup] Prototype built: {usedIds.Count} cleanable surfaces, scene {ScenePath}");
         }
 
+        /// <summary>
+        /// Windows keeps the saves and settings under this name, so changing it leaves everybody's behind, unless
+        /// MovingDay.cs also learns to fetch them from the old one.
+        /// </summary>
+        public const string Company = "Lost Mop Games";
+
+        /// <summary>The planet from the logo, drawn by Tools/make_icon.py. Each size has its own picture.</summary>
+        static void SetIcon()
+        {
+            var target = UnityEditor.Build.NamedBuildTarget.Standalone;
+            var sizes = PlayerSettings.GetIconSizes(target, IconKind.Application);
+            var icons = new Texture2D[sizes.Length];
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                string path = $"{TexDir}/Icon/icon_{sizes[i]}.png";
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter imp)) { Debug.LogError($"[Setup] Missing {path}. Run: python Tools/make_icon.py"); return; }
+                if (imp.textureCompression != TextureImporterCompression.Uncompressed || imp.mipmapEnabled || !imp.alphaIsTransparency)
+                {
+                    imp.alphaIsTransparency = true;
+                    imp.mipmapEnabled = false;
+                    imp.npotScale = TextureImporterNPOTScale.None;
+                    imp.textureCompression = TextureImporterCompression.Uncompressed;
+                    imp.SaveAndReimport();
+                }
+                icons[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            PlayerSettings.SetIcons(target, icons, IconKind.Application);
+            Debug.Log($"[Setup] Icon set in {sizes.Length} sizes: {string.Join(", ", sizes)}");
+        }
+
         /// <summary>Shown on the title screen. Friends can only play together with the same one, so raise it for every release.</summary>
-        public const string Version = "0.3.0";
+        public const string Version = "0.3.1";
 
         [MenuItem("Orbital Janitors/Build Windows Game")]
         public static void BuildWindows()

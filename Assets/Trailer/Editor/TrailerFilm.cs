@@ -210,7 +210,7 @@ namespace OrbitalJanitors.EditorTools
             Fade(0f, 0.15f, 0f, 0.62f, Black);
             Fade(0.15f, length - 0.55f, 0.62f, 0.62f, Black);
             Fade(length - 0.4f, 0.4f, 0.62f, 1f, Black);
-            Say("No job too spacey.", 0f, length - 0.2f, CaptionClip.Style.Logo);
+            Say(GameUI.Tagline, 0f, length - 0.2f, CaptionClip.Style.Logo);
 
             // ---- Bars 37 and 38: one more thing ----
             HeadInTheCrate(8);

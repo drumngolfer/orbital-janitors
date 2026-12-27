@@ -129,10 +129,13 @@ closet and buys their own upgrades out of the crew's bank. Secrets, their suit u
 Duck count for the whole crew.
 
 **Saving:** saved on the **host's** PC after every finished thing, purchase and repair, in
-`%USERPROFILE%\AppData\LocalLow\DefaultCompany\Orbital Janitors\crew.json`. Something half-washed starts
+`%USERPROFILE%\AppData\LocalLow\Lost Mop Games\Orbital Janitors\crew.json`. Something half-washed starts
 dirty again next time. Saves from the old one-room demo don't fit: they are copied to `crew.json.old` and
 you start fresh. Saves from version 0.1 keep everything that's clean, get the Sudslinger, and are paid back what their old
 upgrades cost. Settings and what you bought from a box monster are kept per PC.
+
+**Old saves move by themselves:** up to version 0.3.0 the folder was called `DefaultCompany`. The first time a newer version
+starts, `Assets/Scripts/Game/MovingDay.cs` copies the saves and settings over and leaves the old ones alone.
 
 ## Random events
 
@@ -195,6 +198,8 @@ oily floor, sooty walls, space moss on cargo, moon dust on the solar panel.
 | To change | Edit | Then |
 |---|---|---|
 | Murals, labels, posters, planet, the paint colours | `Tools/make_textures.py` (palette at the top) | `python Tools/make_textures.py`, then **Orbital Janitors > Rebuild Prototype Scene** |
+| The game's icon | `Tools/make_icon.py` | `python Tools/make_icon.py`, then **Orbital Janitors > Rebuild Prototype Scene** |
+| The tagline | `Tagline` at the top of `GameUI.cs`, and the sign in `Tools/make_textures.py` (`walls`) | Rebuild Prototype Scene, and film the trailer and clips again |
 | Bay 7 Station: rooms, props, fuse spots | `Assets/Editor/StationOne.cs` | Rebuild Prototype Scene |
 | The Greasy Spoon | `Assets/Editor/StationTwo.cs` | Rebuild Prototype Scene |
 | The Gravity Galleria (secrets included) | `Assets/Editor/StationThree.cs`, its furniture in `StationMall.cs`, `StationHotel.cs` and `StationHotelRooms.cs` | Rebuild Prototype Scene |

@@ -58,6 +58,7 @@ namespace OrbitalJanitors.Dev
     ///   ear 1|0 [FILE]       start or stop taping what comes out of the crew's voices; writes FILE.NAME.wav
     ///   door 1|0|look        open or close the port on the pretend router given with -router URL
     ///   page voice|settings|none   while a menu is open
+    ///   movein FOLDER KEY    fetch saves from that folder (into "movein-test" in the save folder) and settings from that registry key
     /// Played by typing: see AgentPlayer.cs.
     /// -voicefile FILE.wav   say this (16,000 samples a second, 16 bit, mono) over and over instead of using a microphone
     /// Others: -quality N (0 low, 1 medium, 2 high, 3 as filmed) -seconds N -delay N -port N -address IP -name NAME -savefile FILE -freshsave -uncapped -quiet -badnet -gameversion X
@@ -146,6 +147,15 @@ namespace OrbitalJanitors.Dev
             CrewState.Announcement += text => Log("announce: " + text);
             if (freshSave) CrewSave.Erase();
             StartCoroutine(Run());
+        }
+
+        /// <summary>What happens to an old player's saves and settings (MovingDay.cs), with made-up ones.</summary>
+        void MoveIn(string from, string key)
+        {
+            string to = System.IO.Path.Combine(Application.persistentDataPath, "movein-test");
+            int files = MovingDay.MoveFiles(from, to), settings = MovingDay.MoveSettings(key, "autotest.moved.");
+            Log($"movein: {files} saves, {settings} settings; look={PlayerPrefs.GetInt("autotest.moved.look", -1)} textSize={PlayerPrefs.GetFloat("autotest.moved.textSize", -1f)} " +
+                $"playerName={PlayerPrefs.GetString("autotest.moved.playerName", "?")} crewId={PlayerPrefs.GetString("autotest.moved.crewId", "?").Length} letters");
         }
 
         // ---------- Pretend controllers ----------
@@ -440,6 +450,7 @@ namespace OrbitalJanitors.Dev
                 case "door": if (A(2) == "look") Log("door: " + PortOpener.DevLook()); else if (n != 0) PortOpener.Open(port); else PortOpener.Close(); break;
                 case "page": GameUI.DevPage(A(2)); break;
                 case "text": GameSettings.TextSize = F(A(2)); break;
+                case "movein": MoveIn(A(2), string.Join(" ", w, 3, w.Length - 3)); break;
                 case "window": Screen.SetResolution((int)F(A(2)), (int)F(A(3)), A(4) == "full" ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed); break;
                 case "shot": ScreenCapture.CaptureScreenshot(A(2)); break;
                 case "tour": tour = A(2); break;

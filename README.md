@@ -1,6 +1,6 @@
 # Orbital Janitors
 
-![Orbital Janitors: no job too spacey](docs/images/logo.jpg)
+![Orbital Janitors: space won't clean itself](docs/images/logo.jpg)
 
 In the year 2974, humanity finally reached the stars. Within a week, the stars needed a wash. That is where you come in.
 
@@ -73,7 +73,7 @@ game and are never recorded. Like the rest of the game's traffic, they aren't en
 
 There are three stations, the sounds are placeholders, and something will probably go wrong. If it does, please
 [write it down here](https://github.com/drumngolfer/orbital-janitors/issues) with what you were doing at the time. If you're
-asked for `Player.log` (in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Orbital Janitors`), send it privately, because it
+asked for `Player.log` (in `%USERPROFILE%\AppData\LocalLow\Lost Mop Games\Orbital Janitors`), send it privately, because it
 contains your Windows user name.
 
 ## For developers

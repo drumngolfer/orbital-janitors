@@ -214,7 +214,7 @@ def walls():
     s = wall_base()                                             # SOUTH: crew wall
     s.stripes([(0, 3.8), (3.4, 3.8), (3.4, 1.75), (20, 1.75)], BANDS, r=.75)
     emblem(s, 6.6, 3.3, 1.15)
-    s.text(12.55, 3.62, "ORBITAL JANITORS", .62, CHAR); s.text(12.55, 2.72, "NO JOB TOO SPACEY", .27, ORANGE)
+    s.text(12.55, 3.62, "ORBITAL JANITORS", .62, CHAR); s.text(12.55, 2.72, "SPACE WON'T CLEAN ITSELF", .27, ORANGE)
     finish_wall(s, "wall_south")
 
     s = wall_base()                                             # EAST: airlock. left edge is z=+10

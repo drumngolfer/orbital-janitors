@@ -538,10 +538,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: No job too spacey.
+  m_Name: Space won't clean itself.
   m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
   style: 2
-  text: No job too spacey.
+  text: Space won't clean itself.
   color: {r: 0, g: 0, b: 0, a: 1}
   from: 1
   to: 0
@@ -2455,7 +2455,7 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: No job too spacey.
+    m_DisplayName: Space won't clean itself.
   m_Markers:
     m_Objects: []
 --- !u!114 &6271955156550126730

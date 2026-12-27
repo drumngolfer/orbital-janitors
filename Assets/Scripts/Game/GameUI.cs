@@ -14,6 +14,9 @@ namespace OrbitalJanitors
     /// </summary>
     public class GameUI : MonoBehaviour
     {
+        /// <summary>Under the logo: on the title screen, after the opening story and in the films. The wall in Bay 7 has it too (Tools/make_textures.py).</summary>
+        public const string Tagline = "Space won't clean itself.";
+
         public GameObject crewStatePrefab;
         public IntroDirector intro;
         public string address = "127.0.0.1";
@@ -600,7 +603,7 @@ namespace OrbitalJanitors
             Ui.BeginPage("menu", 400, started ? 370 : 330, Mathf.Clamp(Ui.W * 0.07f, 12f, 120f));
 
             GUILayout.Label("ORBITAL JANITORS", title);
-            GUILayout.Label("No job too spacey.", center);
+            GUILayout.Label(Tagline, center);
             GUILayout.Space(10);
 
             Ui.BeginBody();
