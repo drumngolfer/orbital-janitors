@@ -96,7 +96,9 @@ namespace OrbitalJanitors.Trailer
             pitch = Mathf.Lerp(pitch, wantPitch, follow);
 
             if (first) gameObject.SetActive(false);
-            transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            var turn = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(c.tumble * step);
+            var waist = Vector3.up * 0.95f;
+            transform.SetPositionAndRotation(at + waist - turn * waist, turn);
             pivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             if (first)
             {

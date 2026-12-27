@@ -1,37 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-9221657329418488663
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
-  m_Name: Bubble Barrage
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
-  path:
-  - {x: 0.7, y: 0, z: 5.2}
-  - {x: 0.7, y: 0, z: 5.5}
-  aim:
-  - {x: 0.7, y: 2.3, z: 10}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 0
-  jet: 0
-  alt: 0
-  fov: 88
-  gunShift: {x: -0.1, y: 0, z: 0.02}
-  sprayAfter: 0
-  sprayStop: 0
-  cues:
-  - at: 0.46666667
-    what: 1
-    number: 0
---- !u!114 &-9142724716156631569
+--- !u!114 &-8970716361467577394
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,484 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Fade
+  m_Name: Space won't clean itself.
   m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 3
-  text: 
-  color: {r: 0.02, g: 0.02, b: 0.03, a: 1}
-  from: 0
-  to: 0.62
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &-8773534127355916465
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
-  m_Name: Geyser
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
-  path:
-  - {x: 0.7, y: 0, z: 5.2}
-  - {x: 0.7, y: 0, z: 5.5}
-  aim:
-  - {x: -0.4, y: 3.2, z: 10}
-  - {x: 1.9, y: 3.2, z: 10}
-  - {x: 1.9, y: 2.5, z: 10}
-  - {x: -0.4, y: 2.4, z: 10}
-  - {x: -0.4, y: 1.8, z: 10}
-  - {x: 1.9, y: 1.7, z: 10}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 1
-  jet: 0
-  alt: 0
-  fov: 88
-  gunShift: {x: -0.1, y: 0, z: 0.02}
-  sprayAfter: 0
-  sprayStop: 0
-  cues: []
---- !u!114 &-8770915919637121667
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 510728281fc15844f906a86a11f37f44, type: 3}
-  m_Name: Time lapse washing
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.WashTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: 11400000}
-  m_Children: []
-  m_Clips: []
-  m_Markers:
-    m_Objects: []
---- !u!114 &-8677993941667545965
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
-  m_Name: CinemachineShot
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
-  DisplayName: Pick one
-  VirtualCamera:
-    exposedName: 720a206a4688e294aaac459f4c02719f
-    defaultValue: {fileID: 0}
---- !u!114 &-7628523091943607564
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Which one would you pick?
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 0
-  text: Which one would you pick?
+  style: 2
+  text: Space won't clean itself.
   color: {r: 0, g: 0, b: 0, a: 1}
   from: 1
   to: 0
   right: 0
   raise: 0
   size: 1
---- !u!114 &-7245565736482540013
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Bubble Barrage
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 6
-  text: Bubble Barrage
-  color: {r: 0.94, g: 0.69, b: 0.17, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &-7030406881651868498
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
-  m_Name: Gus
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: -4844181615873090370}
-  m_Children: []
-  m_Clips:
-  - m_Version: 1
-    m_Start: 14
-    m_ClipIn: 0
-    m_Asset: {fileID: 4215435808414455387}
-    m_Duration: 4.666666507720947
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: -7030406881651868498}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Pick one
-  m_Markers:
-    m_Objects: []
---- !u!114 &-6440695196801601166
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Geyser
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 6
-  text: Geyser
-  color: {r: 0.09, g: 0.45, b: 0.46, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &-5603087735475972615
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be3112d890719b94596e5d10272e0e67, type: 3}
-  m_Name: Fades and bars
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: 11400000}
-  m_Children: []
-  m_Clips:
-  - m_Version: 1
-    m_Start: 16.799999952316284
-    m_ClipIn: 0
-    m_Asset: {fileID: -9142724716156631569}
-    m_Duration: 0.15000000596046448
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: -5603087735475972615}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Fade
-  - m_Version: 1
-    m_Start: 16.950000047683716
-    m_ClipIn: 0
-    m_Asset: {fileID: -4634662256922986089}
-    m_Duration: 1.716666579246521
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: -5603087735475972615}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Fade
-  m_Markers:
-    m_Objects: []
---- !u!114 &-5383918116235995839
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: This one fires six of them.
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 0
-  text: This one fires six of them.
-  color: {r: 0, g: 0, b: 0, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: -190
-  size: 1
---- !u!114 &-5371051908902761248
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: This one has a proper motor.
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 0
-  text: This one has a proper motor.
-  color: {r: 0, g: 0, b: 0, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: -190
-  size: 1
---- !u!114 &-5106636142441241418
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
-  m_Name: Pick one
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
-  who: 8
-  suit: 2
-  costume: 0
-  path:
-  - {x: -1.86, y: 0, z: -4.7}
-  aim:
-  - {x: -1.802, y: 1.1, z: -9.5}
-  face: {x: 0, y: 0, z: 0}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 0
-  sprayAfter: 0
-  sprayStop: 0
-  power: 1.3
-  gun: 1
-  jet: 0
-  wave: 0
-  holding: 2
-  alt: 0
-  shotEvery: 1
-  emote: -1
-  emoteAfter: 0
-  waveAfter: 0
-  reach: {x: 0, y: 0, z: 0}
-  reachTo: {x: 0, y: 0, z: 0}
-  reachAfter: 0
-  reachFor: 0
-  pullAt: 0
-  lookDown: 0
---- !u!114 &-5049275284572932115
+--- !u!114 &-7782960987331581947
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -542,10 +44,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 14
     m_ClipIn: 0
-    m_Asset: {fileID: -8677993941667545965}
+    m_Asset: {fileID: 8342597019628474204}
     m_Duration: 4.666666507720947
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -5049275284572932115}
+    m_ParentTrack: {fileID: -7782960987331581947}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: -1
@@ -611,7 +113,7 @@ MonoBehaviour:
   m_Markers:
     m_Objects: []
   TrackPriority: 0
---- !u!114 &-4844181615873090370
+--- !u!114 &-7564971129736432288
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -620,86 +122,41 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0fc6f5187a81dc47999eefade6f0935, type: 3}
-  m_Name: Janitors
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.GroupTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: 11400000}
-  m_Children:
-  - {fileID: -7030406881651868498}
-  - {fileID: 1532246414964216441}
-  - {fileID: 2449756982847525763}
-  - {fileID: -1976153829576336305}
-  m_Clips: []
-  m_Markers:
-    m_Objects: []
---- !u!114 &-4833488593034606822
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 597448c8cc6bae14d945432188459854, type: 3}
-  m_Name: Suds Cannon
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageClip
-  station: 0
-  seed: 1
-  power: 1
-  breakers: 0
-  powerAt: -1
-  lights: 0
-  clean: []
-  dirty: []
-  spotSize: 0
-  spot: {x: 0, y: 0, z: 0}
-  repairs: 0
-  repairAt: []
-  duck: 0
-  gun: 3
-  upgrades: 
-  maxed: 0
-  alts: 1
-  money: 640
-  rank: 12
-  trash: 0
-  litter: 0
-  parts: 0
-  chewAt: -1
-  jaw: 62
-  firstPerson: 1
-  hud: 0
-  text: 1
-  sound: 1
-  water: 1
---- !u!114 &-4634662256922986089
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Fade
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 3
-  text: 
-  color: {r: 0.02, g: 0.02, b: 0.03, a: 1}
-  from: 0.62
-  to: 0.62
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &-4179071180257535766
+  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
+  m_Name: Pick one
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
+  who: 8
+  suit: 2
+  costume: 0
+  path:
+  - {x: -1.86, y: 0, z: -4.7}
+  aim:
+  - {x: -1.802, y: 1.1, z: -9.5}
+  face: {x: 0, y: 0, z: 0}
+  ease: 0
+  tumble: {x: 0, y: 0, z: 0}
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  sprayAfter: 0
+  sprayStop: 0
+  power: 1.3
+  gun: 1
+  jet: 0
+  wave: 0
+  holding: 2
+  alt: 0
+  shotEvery: 1
+  emote: -1
+  emoteAfter: 0
+  waveAfter: 0
+  reach: {x: 0, y: 0, z: 0}
+  reachTo: {x: 0, y: 0, z: 0}
+  reachAfter: 0
+  reachFor: 0
+  pullAt: 0
+  lookDown: 0
+--- !u!114 &-7106643435735413690
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -734,13 +191,14 @@ MonoBehaviour:
   litter: 0
   parts: 0
   chewAt: -1
+  floatAt: -1
   jaw: 62
   firstPerson: 1
   hud: 0
   text: 1
   sound: 1.5
   water: 1
---- !u!114 &-3717741211570439645
+--- !u!114 &-6165719199109577691
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -749,9 +207,266 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ef369a2c31b10a1418ad6c1cefdf5d8a, type: 3}
-  m_Name: Player (first person)
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerTrack
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Geyser
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 6
+  text: Geyser
+  color: {r: 0.09, g: 0.45, b: 0.46, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &-5847145504260533052
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Fade
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 3
+  text: 
+  color: {r: 0.02, g: 0.02, b: 0.03, a: 1}
+  from: 0
+  to: 0.62
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &-5498044652962218430
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
+  m_Name: Gus
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 3920168124123732330}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 14
+    m_ClipIn: 0
+    m_Asset: {fileID: 534844326336181012}
+    m_Duration: 4.666666507720947
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -5498044652962218430}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Pick one
+  m_Markers:
+    m_Objects: []
+--- !u!114 &-5388676162159771113
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
+  m_Name: Dot
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 3920168124123732330}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 14
+    m_ClipIn: 0
+    m_Asset: {fileID: 8973335702178056875}
+    m_Duration: 4.666666507720947
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -5388676162159771113}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Pick one
+  m_Markers:
+    m_Objects: []
+--- !u!114 &-5250289969416934233
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
+  m_Name: Geyser
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
+  path:
+  - {x: 0.7, y: 0, z: 5.2}
+  - {x: 0.7, y: 0, z: 5.5}
+  aim:
+  - {x: -0.4, y: 3.2, z: 10}
+  - {x: 1.9, y: 3.2, z: 10}
+  - {x: 1.9, y: 2.5, z: 10}
+  - {x: -0.4, y: 2.4, z: 10}
+  - {x: -0.4, y: 1.8, z: 10}
+  - {x: 1.9, y: 1.7, z: 10}
+  ease: 0
+  weave: 0
+  weaveSpeed: 1
+  spray: 1
+  jet: 0
+  alt: 0
+  fov: 88
+  gunShift: {x: -0.1, y: 0, z: 0.02}
+  sprayAfter: 0
+  sprayStop: 0
+  cues: []
+--- !u!114 &-4386825083550749625
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26969dd449877af4a9e42e7d1e8d77a1, type: 3}
+  m_Name: Stage
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageTrack
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
@@ -764,10 +479,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 0
     m_ClipIn: 0
-    m_Asset: {fileID: 1722250769840363347}
+    m_Asset: {fileID: -7106643435735413690}
     m_Duration: 2.799999952316284
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -3717741211570439645}
+    m_ParentTrack: {fileID: -4386825083550749625}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -833,10 +548,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 2.799999952316284
     m_ClipIn: 0
-    m_Asset: {fileID: 6385561426333221274}
+    m_Asset: {fileID: 6452834709802400231}
     m_Duration: 2.799999952316284
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -3717741211570439645}
+    m_ParentTrack: {fileID: -4386825083550749625}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -902,10 +617,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 5.599999904632568
     m_ClipIn: 0
-    m_Asset: {fileID: -8773534127355916465}
+    m_Asset: {fileID: -1938444336321583902}
     m_Duration: 2.799999952316284
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -3717741211570439645}
+    m_ParentTrack: {fileID: -4386825083550749625}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -971,10 +686,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 8.399999618530273
     m_ClipIn: 0
-    m_Asset: {fileID: 8621302174557357507}
+    m_Asset: {fileID: 6622131960718802602}
     m_Duration: 2.799999952316284
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -3717741211570439645}
+    m_ParentTrack: {fileID: -4386825083550749625}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -1040,10 +755,1899 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 11.199999809265137
     m_ClipIn: 0
-    m_Asset: {fileID: -9221657329418488663}
+    m_Asset: {fileID: 8842816762231309291}
     m_Duration: 2.799999952316284
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -3717741211570439645}
+    m_ParentTrack: {fileID: -4386825083550749625}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Bubble Barrage
+  - m_Version: 1
+    m_Start: 14
+    m_ClipIn: 0
+    m_Asset: {fileID: 8123682574489723844}
+    m_Duration: 4.666666507720947
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -4386825083550749625}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Pick one
+  m_Markers:
+    m_Objects: []
+--- !u!114 &-4277688959531807025
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
+  m_Name: Mitzi
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 3920168124123732330}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 14
+    m_ClipIn: 0
+    m_Asset: {fileID: 1833510007593447378}
+    m_Duration: 4.666666507720947
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -4277688959531807025}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Pick one
+  m_Markers:
+    m_Objects: []
+--- !u!114 &-3773978597811827889
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Which one would you pick?
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 0
+  text: Which one would you pick?
+  color: {r: 0, g: 0, b: 0, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &-3667014631622574200
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: This one was built to put out rocket fires.
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 0
+  text: This one was built to put out rocket fires.
+  color: {r: 0, g: 0, b: 0, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: -190
+  size: 1
+--- !u!114 &-2853015177033091242
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
+  m_Name: Spike
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 3920168124123732330}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 14
+    m_ClipIn: 0
+    m_Asset: {fileID: -7564971129736432288}
+    m_Duration: 4.666666507720947
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: -2853015177033091242}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Pick one
+  m_Markers:
+    m_Objects: []
+--- !u!114 &-1938444336321583902
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 597448c8cc6bae14d945432188459854, type: 3}
+  m_Name: Geyser
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageClip
+  station: 0
+  seed: 1
+  power: 1
+  breakers: 0
+  powerAt: -1
+  lights: 0
+  clean: []
+  dirty: []
+  spotSize: 0
+  spot: {x: 0, y: 0, z: 0}
+  repairs: 0
+  repairAt: []
+  duck: 0
+  gun: 2
+  upgrades: 
+  maxed: 1
+  alts: 1
+  money: 640
+  rank: 12
+  trash: 0
+  litter: 0
+  parts: 0
+  chewAt: -1
+  floatAt: -1
+  jaw: 62
+  firstPerson: 1
+  hud: 0
+  text: 1
+  sound: 1.5
+  water: 1
+--- !u!114 &-328617751443579444
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Fade
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 3
+  text: 
+  color: {r: 0.02, g: 0.02, b: 0.03, a: 1}
+  from: 0.62
+  to: 0.62
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
+  m_Name: SmallGunBigGun
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
+  m_Version: 0
+  m_Tracks:
+  - {fileID: 7102960632527968065}
+  - {fileID: 1758900278221554379}
+  - {fileID: -7782960987331581947}
+  - {fileID: -4386825083550749625}
+  - {fileID: 4144590443299628529}
+  - {fileID: 8811295743810029809}
+  - {fileID: 3920168124123732330}
+  - {fileID: 5028192377608692773}
+  m_FixedDuration: 0
+  m_EditorSettings:
+    m_Framerate: 60
+    m_ScenePreview: 1
+  m_DurationMode: 0
+  m_MarkerTrack: {fileID: 0}
+--- !u!114 &534844326336181012
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
+  m_Name: Pick one
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
+  who: 0
+  suit: 0
+  costume: 0
+  path:
+  - {x: -0.41999996, y: 0, z: -4.7}
+  aim:
+  - {x: -0.79399997, y: 1.1, z: -9.5}
+  face: {x: 0, y: 0, z: 0}
+  ease: 0
+  tumble: {x: 0, y: 0, z: 0}
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  sprayAfter: 0
+  sprayStop: 0
+  power: 1.3
+  gun: 1
+  jet: 0
+  wave: 0
+  holding: 0
+  alt: 0
+  shotEvery: 1
+  emote: -1
+  emoteAfter: 0
+  waveAfter: 0
+  reach: {x: 0, y: 0, z: 0}
+  reachTo: {x: 0, y: 0, z: 0}
+  reachAfter: 0
+  reachFor: 0
+  pullAt: 0
+  lookDown: 0
+--- !u!114 &1095301491543998311
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: This one fires six of them.
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 0
+  text: This one fires six of them.
+  color: {r: 0, g: 0, b: 0, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: -190
+  size: 1
+--- !u!114 &1244689419104896020
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
+  m_Name: Bubble Barrage
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
+  path:
+  - {x: 0.7, y: 0, z: 5.2}
+  - {x: 0.7, y: 0, z: 5.5}
+  aim:
+  - {x: 0.7, y: 2.3, z: 10}
+  ease: 0
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  jet: 0
+  alt: 0
+  fov: 88
+  gunShift: {x: -0.1, y: 0, z: 0.02}
+  sprayAfter: 0
+  sprayStop: 0
+  cues:
+  - at: 0.46666667
+    what: 1
+    number: 0
+--- !u!114 &1758900278221554379
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3112d890719b94596e5d10272e0e67, type: 3}
+  m_Name: Captions
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 1776912955231500647}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Squirt Gun
+  - m_Version: 1
+    m_Start: 0.05000000074505806
+    m_ClipIn: 0
+    m_Asset: {fileID: 5552700128930676320}
+    m_Duration: 2.6499998569488525
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: This is the first gun you get.
+  - m_Version: 1
+    m_Start: 2.799999952316284
+    m_ClipIn: 0
+    m_Asset: {fileID: 6011940506328933333}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Sudslinger
+  - m_Version: 1
+    m_Start: 2.8499999530613422
+    m_ClipIn: 0
+    m_Asset: {fileID: 7934524486467195093}
+    m_Duration: 2.6499998569488525
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: This one has a proper motor.
+  - m_Version: 1
+    m_Start: 5.599999904632568
+    m_ClipIn: 0
+    m_Asset: {fileID: -6165719199109577691}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Geyser
+  - m_Version: 1
+    m_Start: 5.649999905377626
+    m_ClipIn: 0
+    m_Asset: {fileID: -3667014631622574200}
+    m_Duration: 2.6499998569488525
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: This one was built to put out rocket fires.
+  - m_Version: 1
+    m_Start: 8.399999618530273
+    m_ClipIn: 0
+    m_Asset: {fileID: 6646249447895321885}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Suds Cannon
+  - m_Version: 1
+    m_Start: 8.449999619275331
+    m_ClipIn: 0
+    m_Asset: {fileID: 4929918700393796554}
+    m_Duration: 2.6499998569488525
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: This one fires a giant bubble.
+  - m_Version: 1
+    m_Start: 11.199999809265137
+    m_ClipIn: 0
+    m_Asset: {fileID: 3192840685173244905}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Bubble Barrage
+  - m_Version: 1
+    m_Start: 11.249999810010195
+    m_ClipIn: 0
+    m_Asset: {fileID: 1095301491543998311}
+    m_Duration: 2.6499998569488525
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: This one fires six of them.
+  - m_Version: 1
+    m_Start: 14.050000000745058
+    m_ClipIn: 0
+    m_Asset: {fileID: -3773978597811827889}
+    m_Duration: 2.7066667079925537
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Which one would you pick?
+  - m_Version: 1
+    m_Start: 16.799999952316284
+    m_ClipIn: 0
+    m_Asset: {fileID: -8970716361467577394}
+    m_Duration: 1.866666555404663
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1758900278221554379}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Space won't clean itself.
+  m_Markers:
+    m_Objects: []
+--- !u!114 &1776912955231500647
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Squirt Gun
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 6
+  text: Squirt Gun
+  color: {r: 0.87, g: 0.36, b: 0.12, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &1833510007593447378
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
+  m_Name: Pick one
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
+  who: 9
+  suit: 3
+  costume: 0
+  path:
+  - {x: -1.14, y: 0, z: -4.7}
+  aim:
+  - {x: -1.298, y: 1.1, z: -9.5}
+  face: {x: 0, y: 0, z: 0}
+  ease: 0
+  tumble: {x: 0, y: 0, z: 0}
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  sprayAfter: 0
+  sprayStop: 0
+  power: 1.3
+  gun: 1
+  jet: 0
+  wave: 0
+  holding: 1
+  alt: 0
+  shotEvery: 1
+  emote: -1
+  emoteAfter: 0
+  waveAfter: 0
+  reach: {x: 0, y: 0, z: 0}
+  reachTo: {x: 0, y: 0, z: 0}
+  reachAfter: 0
+  reachFor: 0
+  pullAt: 0
+  lookDown: 0
+--- !u!114 &1845463187188108179
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 40ae14b525260904c817d55f9cdfab2d, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
+--- !u!114 &1856118392446524926
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
+  m_Name: Squirt Gun
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
+  path:
+  - {x: 0.7, y: 0, z: 5.2}
+  - {x: 0.7, y: 0, z: 5.5}
+  aim:
+  - {x: -0.4, y: 3.2, z: 10}
+  - {x: 1.9, y: 3.2, z: 10}
+  - {x: 1.9, y: 2.5, z: 10}
+  - {x: -0.4, y: 2.4, z: 10}
+  - {x: -0.4, y: 1.8, z: 10}
+  - {x: 1.9, y: 1.7, z: 10}
+  ease: 0
+  weave: 0
+  weaveSpeed: 1
+  spray: 1
+  jet: 0
+  alt: 0
+  fov: 88
+  gunShift: {x: -0.1, y: 0, z: 0.02}
+  sprayAfter: 0
+  sprayStop: 0
+  cues: []
+--- !u!114 &2176729277012400901
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
+  m_Name: Suds Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
+  path:
+  - {x: 0.7, y: 0, z: 5.2}
+  - {x: 0.7, y: 0, z: 5.5}
+  aim:
+  - {x: 0, y: 2.6, z: 10}
+  - {x: 0, y: 2.6, z: 10.01}
+  - {x: 1.6, y: 2, z: 10}
+  ease: 0
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  jet: 0
+  alt: 0
+  fov: 88
+  gunShift: {x: -0.1, y: 0, z: 0.02}
+  sprayAfter: 0
+  sprayStop: 0
+  cues:
+  - at: 0.18666667
+    what: 0
+    number: 0
+--- !u!114 &3192840685173244905
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Bubble Barrage
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 6
+  text: Bubble Barrage
+  color: {r: 0.94, g: 0.69, b: 0.17, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &3920168124123732330
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0fc6f5187a81dc47999eefade6f0935, type: 3}
+  m_Name: Janitors
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.GroupTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children:
+  - {fileID: -5498044652962218430}
+  - {fileID: -4277688959531807025}
+  - {fileID: -2853015177033091242}
+  - {fileID: -5388676162159771113}
+  m_Clips: []
+  m_Markers:
+    m_Objects: []
+--- !u!114 &4144590443299628529
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef369a2c31b10a1418ad6c1cefdf5d8a, type: 3}
+  m_Name: Player (first person)
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 1856118392446524926}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 4144590443299628529}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Squirt Gun
+  - m_Version: 1
+    m_Start: 2.799999952316284
+    m_ClipIn: 0
+    m_Asset: {fileID: 4938818997231770887}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 4144590443299628529}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Sudslinger
+  - m_Version: 1
+    m_Start: 5.599999904632568
+    m_ClipIn: 0
+    m_Asset: {fileID: -5250289969416934233}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 4144590443299628529}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Geyser
+  - m_Version: 1
+    m_Start: 8.399999618530273
+    m_ClipIn: 0
+    m_Asset: {fileID: 2176729277012400901}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 4144590443299628529}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: 0
+    m_BlendOutDuration: 0
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Suds Cannon
+  - m_Version: 1
+    m_Start: 11.199999809265137
+    m_ClipIn: 0
+    m_Asset: {fileID: 1244689419104896020}
+    m_Duration: 2.799999952316284
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 4144590443299628529}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -1108,7 +2712,7 @@ MonoBehaviour:
     m_DisplayName: Bubble Barrage
   m_Markers:
     m_Objects: []
---- !u!114 &-2075840405156274386
+--- !u!114 &4929918700393796554
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1117,40 +2721,51 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
-  m_Name: Pick one
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
-  who: 1
-  suit: 1
-  costume: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: This one fires a giant bubble.
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 0
+  text: This one fires a giant bubble.
+  color: {r: 0, g: 0, b: 0, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: -190
+  size: 1
+--- !u!114 &4938818997231770887
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
+  m_Name: Sudslinger
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
   path:
-  - {x: -2.58, y: 0, z: -4.7}
+  - {x: 0.7, y: 0, z: 5.2}
+  - {x: 0.7, y: 0, z: 5.5}
   aim:
-  - {x: -2.306, y: 1.1, z: -9.5}
-  face: {x: 0, y: 0, z: 0}
+  - {x: -0.4, y: 3.2, z: 10}
+  - {x: 1.9, y: 3.2, z: 10}
+  - {x: 1.9, y: 2.5, z: 10}
+  - {x: -0.4, y: 2.4, z: 10}
+  - {x: -0.4, y: 1.8, z: 10}
+  - {x: 1.9, y: 1.7, z: 10}
   ease: 0
   weave: 0
   weaveSpeed: 1
-  spray: 0
+  spray: 1
+  jet: 0
+  alt: 0
+  fov: 88
+  gunShift: {x: -0.1, y: 0, z: 0.02}
   sprayAfter: 0
   sprayStop: 0
-  power: 1.3
-  gun: 1
-  jet: 0
-  wave: 0
-  holding: 3
-  alt: 0
-  shotEvery: 1
-  emote: -1
-  emoteAfter: 0
-  waveAfter: 0
-  reach: {x: 0, y: 0, z: 0}
-  reachTo: {x: 0, y: 0, z: 0}
-  reachAfter: 0
-  reachFor: 0
-  pullAt: 0
-  lookDown: 0
---- !u!114 &-1976169474273920191
+  cues: []
+--- !u!114 &5028192377608692773
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1174,10 +2789,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 0
     m_ClipIn: 0
-    m_Asset: {fileID: 5772401213703667707}
+    m_Asset: {fileID: 1845463187188108179}
     m_Duration: 18.66666603088379
     m_TimeScale: 1
-    m_ParentTrack: {fileID: -1976169474273920191}
+    m_ParentTrack: {fileID: 5028192377608692773}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: -1
@@ -1246,99 +2861,7 @@ MonoBehaviour:
     volume: 1
     stereoPan: 0
     spatialBlend: 0
---- !u!114 &-1976153829576336305
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
-  m_Name: Dot
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: -4844181615873090370}
-  m_Children: []
-  m_Clips:
-  - m_Version: 1
-    m_Start: 14
-    m_ClipIn: 0
-    m_Asset: {fileID: -2075840405156274386}
-    m_Duration: 4.666666507720947
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: -1976153829576336305}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Pick one
-  m_Markers:
-    m_Objects: []
---- !u!114 &-1952663967153942824
+--- !u!114 &5552700128930676320
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1348,17 +2871,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Space won't clean itself.
+  m_Name: This is the first gun you get.
   m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 2
-  text: Space won't clean itself.
+  style: 0
+  text: This is the first gun you get.
   color: {r: 0, g: 0, b: 0, a: 1}
   from: 1
   to: 0
   right: 0
-  raise: 0
+  raise: -190
   size: 1
---- !u!114 &-1043067730290096103
+--- !u!114 &6011940506328933333
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1368,544 +2891,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Squirt Gun
+  m_Name: Sudslinger
   m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
   style: 6
-  text: Squirt Gun
-  color: {r: 0.87, g: 0.36, b: 0.12, a: 1}
+  text: Sudslinger
+  color: {r: 0.94, g: 0.69, b: 0.17, a: 1}
   from: 1
   to: 0
   right: 0
   raise: 0
   size: 1
---- !u!114 &-749984771649880567
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
-  m_Name: Pick one
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
-  who: 9
-  suit: 3
-  costume: 0
-  path:
-  - {x: -1.14, y: 0, z: -4.7}
-  aim:
-  - {x: -1.298, y: 1.1, z: -9.5}
-  face: {x: 0, y: 0, z: 0}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 0
-  sprayAfter: 0
-  sprayStop: 0
-  power: 1.3
-  gun: 1
-  jet: 0
-  wave: 0
-  holding: 1
-  alt: 0
-  shotEvery: 1
-  emote: -1
-  emoteAfter: 0
-  waveAfter: 0
-  reach: {x: 0, y: 0, z: 0}
-  reachTo: {x: 0, y: 0, z: 0}
-  reachAfter: 0
-  reachFor: 0
-  pullAt: 0
-  lookDown: 0
---- !u!114 &-14490043367075438
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Suds Cannon
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 6
-  text: Suds Cannon
-  color: {r: 0.87, g: 0.36, b: 0.12, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &11400000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
-  m_Name: SmallGunBigGun
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
-  m_Version: 0
-  m_Tracks:
-  - {fileID: -5603087735475972615}
-  - {fileID: 8038334019363004834}
-  - {fileID: -5049275284572932115}
-  - {fileID: 765953329605220191}
-  - {fileID: -3717741211570439645}
-  - {fileID: -8770915919637121667}
-  - {fileID: -4844181615873090370}
-  - {fileID: -1976169474273920191}
-  m_FixedDuration: 0
-  m_EditorSettings:
-    m_Framerate: 60
-    m_ScenePreview: 1
-  m_DurationMode: 0
-  m_MarkerTrack: {fileID: 0}
---- !u!114 &765953329605220191
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26969dd449877af4a9e42e7d1e8d77a1, type: 3}
-  m_Name: Stage
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: 11400000}
-  m_Children: []
-  m_Clips:
-  - m_Version: 1
-    m_Start: 0
-    m_ClipIn: 0
-    m_Asset: {fileID: -4179071180257535766}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Squirt Gun
-  - m_Version: 1
-    m_Start: 2.799999952316284
-    m_ClipIn: 0
-    m_Asset: {fileID: 918265788624495332}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Sudslinger
-  - m_Version: 1
-    m_Start: 5.599999904632568
-    m_ClipIn: 0
-    m_Asset: {fileID: 7523892884511393557}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Geyser
-  - m_Version: 1
-    m_Start: 8.399999618530273
-    m_ClipIn: 0
-    m_Asset: {fileID: -4833488593034606822}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Suds Cannon
-  - m_Version: 1
-    m_Start: 11.199999809265137
-    m_ClipIn: 0
-    m_Asset: {fileID: 9135648454962290901}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Bubble Barrage
-  - m_Version: 1
-    m_Start: 14
-    m_ClipIn: 0
-    m_Asset: {fileID: 4718837602192353155}
-    m_Duration: 4.666666507720947
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 765953329605220191}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Pick one
-  m_Markers:
-    m_Objects: []
---- !u!114 &918265788624495332
+--- !u!114 &6452834709802400231
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1940,13 +2936,14 @@ MonoBehaviour:
   litter: 0
   parts: 0
   chewAt: -1
+  floatAt: -1
   jaw: 62
   firstPerson: 1
   hud: 0
   text: 1
   sound: 1.5
   water: 1
---- !u!114 &1532246414964216441
+--- !u!114 &6622131960718802602
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1955,25 +2952,87 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
-  m_Name: Mitzi
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
+  m_Script: {fileID: 11500000, guid: 597448c8cc6bae14d945432188459854, type: 3}
+  m_Name: Suds Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageClip
+  station: 0
+  seed: 1
+  power: 1
+  breakers: 0
+  powerAt: -1
+  lights: 0
+  clean: []
+  dirty: []
+  spotSize: 0
+  spot: {x: 0, y: 0, z: 0}
+  repairs: 0
+  repairAt: []
+  duck: 0
+  gun: 3
+  upgrades: 
+  maxed: 0
+  alts: 1
+  money: 640
+  rank: 12
+  trash: 0
+  litter: 0
+  parts: 0
+  chewAt: -1
+  floatAt: -1
+  jaw: 62
+  firstPerson: 1
+  hud: 0
+  text: 1
+  sound: 1
+  water: 1
+--- !u!114 &6646249447895321885
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
+  m_Name: Suds Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
+  style: 6
+  text: Suds Cannon
+  color: {r: 0.87, g: 0.36, b: 0.12, a: 1}
+  from: 1
+  to: 0
+  right: 0
+  raise: 0
+  size: 1
+--- !u!114 &7102960632527968065
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3112d890719b94596e5d10272e0e67, type: 3}
+  m_Name: Fades and bars
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionTrack
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
   m_Muted: 0
   m_CustomPlayableFullTypename: 
   m_Curves: {fileID: 0}
-  m_Parent: {fileID: -4844181615873090370}
+  m_Parent: {fileID: 11400000}
   m_Children: []
   m_Clips:
   - m_Version: 1
-    m_Start: 14
+    m_Start: 16.799999952316284
     m_ClipIn: 0
-    m_Asset: {fileID: -749984771649880567}
-    m_Duration: 4.666666507720947
+    m_Asset: {fileID: -5847145504260533052}
+    m_Duration: 0.15000000596046448
     m_TimeScale: 1
-    m_ParentTrack: {fileID: 1532246414964216441}
+    m_ParentTrack: {fileID: 7102960632527968065}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -2035,90 +3094,14 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: Pick one
-  m_Markers:
-    m_Objects: []
---- !u!114 &1540422060965168816
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: This one fires a giant bubble.
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 0
-  text: This one fires a giant bubble.
-  color: {r: 0, g: 0, b: 0, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: -190
-  size: 1
---- !u!114 &1722250769840363347
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
-  m_Name: Squirt Gun
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
-  path:
-  - {x: 0.7, y: 0, z: 5.2}
-  - {x: 0.7, y: 0, z: 5.5}
-  aim:
-  - {x: -0.4, y: 3.2, z: 10}
-  - {x: 1.9, y: 3.2, z: 10}
-  - {x: 1.9, y: 2.5, z: 10}
-  - {x: -0.4, y: 2.4, z: 10}
-  - {x: -0.4, y: 1.8, z: 10}
-  - {x: 1.9, y: 1.7, z: 10}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 1
-  jet: 0
-  alt: 0
-  fov: 88
-  gunShift: {x: -0.1, y: 0, z: 0.02}
-  sprayAfter: 0
-  sprayStop: 0
-  cues: []
---- !u!114 &2449756982847525763
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a722d299943673841a17d056b68e9760, type: 3}
-  m_Name: Spike
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorTrack
-  m_Version: 3
-  m_AnimClip: {fileID: 0}
-  m_Locked: 0
-  m_Muted: 0
-  m_CustomPlayableFullTypename: 
-  m_Curves: {fileID: 0}
-  m_Parent: {fileID: -4844181615873090370}
-  m_Children: []
-  m_Clips:
+    m_DisplayName: Fade
   - m_Version: 1
-    m_Start: 14
+    m_Start: 16.950000047683716
     m_ClipIn: 0
-    m_Asset: {fileID: -5106636142441241418}
-    m_Duration: 4.666666507720947
+    m_Asset: {fileID: -328617751443579444}
+    m_Duration: 1.716666579246521
     m_TimeScale: 1
-    m_ParentTrack: {fileID: 2449756982847525763}
+    m_ParentTrack: {fileID: 7102960632527968065}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: 0
@@ -2180,10 +3163,10 @@ MonoBehaviour:
     m_PreExtrapolationMode: 0
     m_PostExtrapolationTime: 0
     m_PreExtrapolationTime: 0
-    m_DisplayName: Pick one
+    m_DisplayName: Fade
   m_Markers:
     m_Objects: []
---- !u!114 &3786996687360193357
+--- !u!114 &7934524486467195093
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2193,79 +3176,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: This one was built to put out rocket fires.
+  m_Name: This one has a proper motor.
   m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
   style: 0
-  text: This one was built to put out rocket fires.
+  text: This one has a proper motor.
   color: {r: 0, g: 0, b: 0, a: 1}
   from: 1
   to: 0
   right: 0
   raise: -190
   size: 1
---- !u!114 &4012439605610606120
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: This is the first gun you get.
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 0
-  text: This is the first gun you get.
-  color: {r: 0, g: 0, b: 0, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: -190
-  size: 1
---- !u!114 &4215435808414455387
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
-  m_Name: Pick one
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
-  who: 0
-  suit: 0
-  costume: 0
-  path:
-  - {x: -0.41999996, y: 0, z: -4.7}
-  aim:
-  - {x: -0.79399997, y: 1.1, z: -9.5}
-  face: {x: 0, y: 0, z: 0}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 0
-  sprayAfter: 0
-  sprayStop: 0
-  power: 1.3
-  gun: 1
-  jet: 0
-  wave: 0
-  holding: 0
-  alt: 0
-  shotEvery: 1
-  emote: -1
-  emoteAfter: 0
-  waveAfter: 0
-  reach: {x: 0, y: 0, z: 0}
-  reachTo: {x: 0, y: 0, z: 0}
-  reachAfter: 0
-  reachFor: 0
-  pullAt: 0
-  lookDown: 0
---- !u!114 &4718837602192353155
+--- !u!114 &8123682574489723844
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2301,13 +3222,14 @@ MonoBehaviour:
   litter: 0
   parts: 0
   chewAt: -1
+  floatAt: -1
   jaw: 62
   firstPerson: 0
   hud: 1
   text: 1
   sound: 0.4
   water: 1
---- !u!114 &5772401213703667707
+--- !u!114 &8342597019628474204
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2316,15 +3238,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
-  m_Name: AudioPlayableAsset
-  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
-  m_Clip: {fileID: 8300000, guid: 40ae14b525260904c817d55f9cdfab2d, type: 3}
-  m_Loop: 0
-  m_bufferingTime: 0.1
-  m_ClipProperties:
-    volume: 1
---- !u!114 &6193700871047847147
+  m_Script: {fileID: 11500000, guid: 90fb794a295e73545af71bcdb7375791, type: 3}
+  m_Name: CinemachineShot
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineShot
+  DisplayName: Pick one
+  VirtualCamera:
+    exposedName: 3810932d33ce5e54883e5998d98ca5fd
+    defaultValue: {fileID: 0}
+--- !u!114 &8811295743810029809
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2333,103 +3254,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8b717b4e09716e43a2e6ba7d7d2490a, type: 3}
-  m_Name: Sudslinger
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionClip
-  style: 6
-  text: Sudslinger
-  color: {r: 0.94, g: 0.69, b: 0.17, a: 1}
-  from: 1
-  to: 0
-  right: 0
-  raise: 0
-  size: 1
---- !u!114 &6385561426333221274
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
-  m_Name: Sudslinger
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
-  path:
-  - {x: 0.7, y: 0, z: 5.2}
-  - {x: 0.7, y: 0, z: 5.5}
-  aim:
-  - {x: -0.4, y: 3.2, z: 10}
-  - {x: 1.9, y: 3.2, z: 10}
-  - {x: 1.9, y: 2.5, z: 10}
-  - {x: -0.4, y: 2.4, z: 10}
-  - {x: -0.4, y: 1.8, z: 10}
-  - {x: 1.9, y: 1.7, z: 10}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 1
-  jet: 0
-  alt: 0
-  fov: 88
-  gunShift: {x: -0.1, y: 0, z: 0.02}
-  sprayAfter: 0
-  sprayStop: 0
-  cues: []
---- !u!114 &7523892884511393557
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 597448c8cc6bae14d945432188459854, type: 3}
-  m_Name: Geyser
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.StageClip
-  station: 0
-  seed: 1
-  power: 1
-  breakers: 0
-  powerAt: -1
-  lights: 0
-  clean: []
-  dirty: []
-  spotSize: 0
-  spot: {x: 0, y: 0, z: 0}
-  repairs: 0
-  repairAt: []
-  duck: 0
-  gun: 2
-  upgrades: 
-  maxed: 1
-  alts: 1
-  money: 640
-  rank: 12
-  trash: 0
-  litter: 0
-  parts: 0
-  chewAt: -1
-  jaw: 62
-  firstPerson: 1
-  hud: 0
-  text: 1
-  sound: 1.5
-  water: 1
---- !u!114 &8038334019363004834
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be3112d890719b94596e5d10272e0e67, type: 3}
-  m_Name: Captions
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.CaptionTrack
+  m_Script: {fileID: 11500000, guid: 510728281fc15844f906a86a11f37f44, type: 3}
+  m_Name: Time lapse washing
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.WashTrack
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
@@ -2438,871 +3265,10 @@ MonoBehaviour:
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
-  m_Clips:
-  - m_Version: 1
-    m_Start: 0
-    m_ClipIn: 0
-    m_Asset: {fileID: -1043067730290096103}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Squirt Gun
-  - m_Version: 1
-    m_Start: 0.05000000074505806
-    m_ClipIn: 0
-    m_Asset: {fileID: 4012439605610606120}
-    m_Duration: 2.6499998569488525
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: This is the first gun you get.
-  - m_Version: 1
-    m_Start: 2.799999952316284
-    m_ClipIn: 0
-    m_Asset: {fileID: 6193700871047847147}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Sudslinger
-  - m_Version: 1
-    m_Start: 2.8499999530613422
-    m_ClipIn: 0
-    m_Asset: {fileID: -5371051908902761248}
-    m_Duration: 2.6499998569488525
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: This one has a proper motor.
-  - m_Version: 1
-    m_Start: 5.599999904632568
-    m_ClipIn: 0
-    m_Asset: {fileID: -6440695196801601166}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Geyser
-  - m_Version: 1
-    m_Start: 5.649999905377626
-    m_ClipIn: 0
-    m_Asset: {fileID: 3786996687360193357}
-    m_Duration: 2.6499998569488525
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: This one was built to put out rocket fires.
-  - m_Version: 1
-    m_Start: 8.399999618530273
-    m_ClipIn: 0
-    m_Asset: {fileID: -14490043367075438}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Suds Cannon
-  - m_Version: 1
-    m_Start: 8.449999619275331
-    m_ClipIn: 0
-    m_Asset: {fileID: 1540422060965168816}
-    m_Duration: 2.6499998569488525
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: This one fires a giant bubble.
-  - m_Version: 1
-    m_Start: 11.199999809265137
-    m_ClipIn: 0
-    m_Asset: {fileID: -7245565736482540013}
-    m_Duration: 2.799999952316284
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Bubble Barrage
-  - m_Version: 1
-    m_Start: 11.249999810010195
-    m_ClipIn: 0
-    m_Asset: {fileID: -5383918116235995839}
-    m_Duration: 2.6499998569488525
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: This one fires six of them.
-  - m_Version: 1
-    m_Start: 14.050000000745058
-    m_ClipIn: 0
-    m_Asset: {fileID: -7628523091943607564}
-    m_Duration: 2.7066667079925537
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Which one would you pick?
-  - m_Version: 1
-    m_Start: 16.799999952316284
-    m_ClipIn: 0
-    m_Asset: {fileID: -1952663967153942824}
-    m_Duration: 1.866666555404663
-    m_TimeScale: 1
-    m_ParentTrack: {fileID: 8038334019363004834}
-    m_EaseInDuration: 0
-    m_EaseOutDuration: 0
-    m_BlendInDuration: 0
-    m_BlendOutDuration: 0
-    m_MixInCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_MixOutCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    m_BlendInCurveMode: 0
-    m_BlendOutCurveMode: 0
-    m_ExposedParameterNames: []
-    m_AnimationCurves: {fileID: 0}
-    m_Recordable: 0
-    m_PostExtrapolationMode: 0
-    m_PreExtrapolationMode: 0
-    m_PostExtrapolationTime: 0
-    m_PreExtrapolationTime: 0
-    m_DisplayName: Space won't clean itself.
+  m_Clips: []
   m_Markers:
     m_Objects: []
---- !u!114 &8621302174557357507
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d31f0badb7d240f45959cf213d76fc03, type: 3}
-  m_Name: Suds Cannon
-  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.PlayerClip
-  path:
-  - {x: 0.7, y: 0, z: 5.2}
-  - {x: 0.7, y: 0, z: 5.5}
-  aim:
-  - {x: 0, y: 2.6, z: 10}
-  - {x: 0, y: 2.6, z: 10.01}
-  - {x: 1.6, y: 2, z: 10}
-  ease: 0
-  weave: 0
-  weaveSpeed: 1
-  spray: 0
-  jet: 0
-  alt: 0
-  fov: 88
-  gunShift: {x: -0.1, y: 0, z: 0.02}
-  sprayAfter: 0
-  sprayStop: 0
-  cues:
-  - at: 0.18666667
-    what: 0
-    number: 0
---- !u!114 &9135648454962290901
+--- !u!114 &8842816762231309291
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3337,9 +3303,53 @@ MonoBehaviour:
   litter: 0
   parts: 0
   chewAt: -1
+  floatAt: -1
   jaw: 62
   firstPerson: 1
   hud: 0
   text: 1
   sound: 0.5
   water: 1
+--- !u!114 &8973335702178056875
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b7347078e0c084daf274f9314392e7, type: 3}
+  m_Name: Pick one
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitalJanitors.Trailer.JanitorClip
+  who: 1
+  suit: 1
+  costume: 0
+  path:
+  - {x: -2.58, y: 0, z: -4.7}
+  aim:
+  - {x: -2.306, y: 1.1, z: -9.5}
+  face: {x: 0, y: 0, z: 0}
+  ease: 0
+  tumble: {x: 0, y: 0, z: 0}
+  weave: 0
+  weaveSpeed: 1
+  spray: 0
+  sprayAfter: 0
+  sprayStop: 0
+  power: 1.3
+  gun: 1
+  jet: 0
+  wave: 0
+  holding: 3
+  alt: 0
+  shotEvery: 1
+  emote: -1
+  emoteAfter: 0
+  waveAfter: 0
+  reach: {x: 0, y: 0, z: 0}
+  reachTo: {x: 0, y: 0, z: 0}
+  reachAfter: 0
+  reachFor: 0
+  pullAt: 0
+  lookDown: 0

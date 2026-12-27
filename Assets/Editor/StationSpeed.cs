@@ -19,7 +19,7 @@ namespace OrbitalJanitors.EditorTools
         static bool NeverMoves(MeshRenderer r, HashSet<Transform> moving)
         {
             if (moving.Contains(r.transform) || r.GetComponentInParent<Interactable>(true) != null || r.GetComponentInParent<SecretSpot>(true) != null) return false;
-            if (r.transform.IsChildOf(dressing)) return GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
+            if (r.transform.IsChildOf(dressing)) return GameObjectUtility.AnyStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
             var s = r.GetComponentInParent<DirtMaskSurface>(true);
             if (s == null) return false;
             for (var t = r.transform; t != s.transform; t = t.parent)

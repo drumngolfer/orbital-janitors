@@ -36,6 +36,7 @@ namespace OrbitalJanitors.Trailer
         public bool Finished => begun && timeline.time >= timeline.duration - 0.001;
         bool begun;
         float afterwards;
+        CinemachineBrain brain;
 
         TrailerActor[] cast;
         TimelineClip stageNow, playerNow;
@@ -147,12 +148,23 @@ namespace OrbitalJanitors.Trailer
                         if (t >= c.start - 0.0001 && t < c.end - 0.0001) yield return c;
         }
 
+        /// <summary>
+        /// In Play the stage camera goes where the block under the playhead says straight away. Cinemachine's own brain cuts
+        /// a frame late, and then every cut showed the new scene through the old camera for a moment.
+        /// </summary>
         void PlaceCameras(float t)
         {
+            if (Application.isPlaying && brain == null && stageCamera.TryGetComponent(out brain)) brain.enabled = false;
             foreach (var c in Under<CinemachineTrack>(t))
             {
                 var cam = ((CinemachineShot)c.asset).VirtualCamera.Resolve(timeline);
-                if (cam != null && cam.TryGetComponent<TrailerDolly>(out var dolly)) dolly.Place((float)((t - c.start) / c.duration));
+                if (cam == null) continue;
+                if (cam.TryGetComponent<TrailerDolly>(out var dolly)) dolly.Place((float)((t - c.start) / c.duration));
+                if (!Application.isPlaying) continue;
+                cam.InternalUpdateCameraState(Vector3.up, Time.deltaTime);
+                var state = cam.State;
+                stageCamera.transform.SetPositionAndRotation(state.GetFinalPosition(), state.GetFinalOrientation());
+                stageCamera.fieldOfView = state.Lens.FieldOfView;
             }
         }
 
@@ -173,9 +185,10 @@ namespace OrbitalJanitors.Trailer
 
         void Act(float t, float dt)
         {
+            bool cut = false;
             foreach (var c in Under<StageTrack>(t))
             {
-                if (c != stageNow) SetStage(c);
+                if (c != stageNow) { SetStage(c); cut = true; }
                 KeepStage((StageClip)c.asset, t - (float)c.start);
             }
             if (stageNow == null) return;
@@ -202,6 +215,18 @@ namespace OrbitalJanitors.Trailer
             else JanitorPlayer.Local.DevAutoSpray = JanitorPlayer.Local.DevAutoAlt = JanitorPlayer.Local.DevJet = false;
 
             foreach (var c in Under<WashTrack>(t)) KeepWashing(c, (float)((t - c.start) / c.duration));
+
+            if (cut) // these had their turn this frame before the cut: the lights, the terminal's screen, the gun in hand and the missions
+            {
+                CrewState.Instance.SendMessage("Update");
+                StationRoot.Current.SendMessage("Update");
+                if (stage.firstPerson)
+                {
+                    JanitorPlayer.Local.SendMessage("UpdateEffects");
+                    FindAnyObjectByType<GameUI>().SendMessage("Update");
+                    GameUI.DevClear(); // and no messages about the washing before the cut
+                }
+            }
 
             var view = stage.firstPerson ? JanitorPlayer.Local.playerCamera.transform : stageCamera.transform;
             ears.SetPositionAndRotation(view.position, view.rotation);
@@ -230,6 +255,12 @@ namespace OrbitalJanitors.Trailer
             var s = (StageClip)c.asset;
             UnityEngine.Random.InitState((int)(c.start * 100)); // the same take every time
             StationRoot.Activate(s.station); // so its things are known
+            foreach (var loose in StationRoot.Current.GetComponentsInChildren<LooseThings>())
+            {
+                loose.enabled = false; // back where they stood
+                loose.enabled = true;
+                loose.hurry = 3f;
+            }
             var clean = new List<int>();
             foreach (var d in CleaningJob.Surfaces) if (Matches(s.clean, d) && !Matches(s.dirty, d)) clean.Add(d.surfaceId);
             long finds = s.station == 0 ? Finds.GearBit(0) : 0;
@@ -302,6 +333,7 @@ namespace OrbitalJanitors.Trailer
                 juice.Play2D(ProceduralAudio.Clunk, 1f);
                 juice.Play2D(ProceduralAudio.PowerUp, 0.9f);
             }
+            if (Passed(s.floatAt)) CrewState.Instance.StageEvent(Happening.Gravity);
             if (Passed(s.chewAt) && StationRoot.Current.monster != null) StationRoot.Current.monster.Chew();
             for (int i = 0; i < s.repairAt.Length; i++)
             {

@@ -10,7 +10,7 @@ namespace OrbitalJanitors.Trailer
     /// <summary>What the station looks like for a shot. It is set up again from scratch at every cut.</summary>
     public class StageClip : TrailerClip
     {
-        [Tooltip("0 = Bay 7, 1 = The Greasy Spoon.")]
+        [Tooltip("0 = Bay 7, 1 = The Greasy Spoon, 2 = The Gravity Galleria.")]
         public int station;
         [Tooltip("Dirt pattern, and which breaker comes last.")]
         public int seed = 1;
@@ -51,6 +51,8 @@ namespace OrbitalJanitors.Trailer
         public bool parts;
         [Tooltip("Seconds into the shot when the box monster gets fed. Below zero: never.")]
         public float chewAt = -1f;
+        [Tooltip("Seconds into the shot when the gravity goes off. Below zero: never.")]
+        public float floatAt = -1f;
         [Tooltip("How far the box monster's mouth can open, in degrees.")]
         public float jaw = 62f;
         [Tooltip("Show the shot through the player's own eyes.")]

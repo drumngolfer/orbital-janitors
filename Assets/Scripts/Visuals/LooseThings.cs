@@ -19,6 +19,8 @@ namespace OrbitalJanitors
         }
 
         public Thing[] things = new Thing[0];
+        /// <summary>Everything goes up this much faster. A film has less time than a game.</summary>
+        [NonSerialized] public float hurry = 1f;
 
         Vector3[] home;
         Quaternion[] turn;
@@ -42,7 +44,7 @@ namespace OrbitalJanitors
             bool off = CrewState.Weightless > 0.05f && CrewState.Instance != null && CrewState.Instance.EventPhase == CrewState.Phase.On;
             if (lift <= 0f && !off) return;
             since = lift <= 0f ? 0f : since + Time.deltaTime;
-            lift = Mathf.MoveTowards(lift, off ? 1f : 0f, Time.deltaTime / (off ? 5f : 4f));
+            lift = Mathf.MoveTowards(lift, off ? 1f : 0f, Time.deltaTime * hurry / (off ? 5f : 4f));
             for (int i = 0; i < things.Length; i++) Put(i, lift);
         }
 

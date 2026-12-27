@@ -96,7 +96,7 @@ namespace OrbitalJanitors.EditorTools
             at += length;
             length = beats * Beat;
             shot = name;
-            origin = station == 1 ? P(200, 0, 0) : V.zero;
+            origin = P(200f * station, 0, 0);
             var s = Add<StageClip>(stageTrack);
             s.station = station;
             s.clean = clean;

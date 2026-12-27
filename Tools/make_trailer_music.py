@@ -84,11 +84,11 @@ def roll(at, steps, v=1.0):
 def b(beats): return beats * BEAT
 TURN = ("Am", None), ("D9", None), ("F", None), ("G", "E7")
 
-# ---------------- The trailer, 38 bars ----------------
+# ---------------- The trailer, 46 bars ----------------
 def trailer():
     global key
     key = 0
-    start(38 * 4 * BEAT, BEAT)
+    start(46 * 4 * BEAT, BEAT)
     # Bars 0 and 1: a long way from home, somebody whistles to keep their spirits up
     t = T(b(12)); hum = (np.sin(2 * np.pi * 55 * t) + .5 * np.sin(2 * np.pi * 82.4 * t + np.sin(2 * np.pi * .2 * t))) * np.minimum(1, t / 1.2) * np.clip((b(8) - t) / .1, 0, 1)
     put("fx", 0, hum, .09)
@@ -166,24 +166,49 @@ def trailer():
     for k in (1, 3, 5): snare(b(122 + k), .9)
     strings(b(122), pads("Am", 1), b(1.9), .8, .1); strings(b(124), pads("F", 1), b(1.9), .8, .1); strings(b(126), pads("E7", 1), b(1.95), .9, .1)
     riser(b(125), b(3) - .02, .9); roll(b(126), 8, .9)
-    # Bars 32 and 33: everybody at once, a tone higher
+    # Bars 32 and 33: the mall has music of its own, and nobody has ever found the switch
+    for k, n in enumerate(("E5", "C5", "G5")): bell(b(128 + k * .5), n, .9, .3)
+    for k, c in enumerate(("F", "G", "C", "E7")):
+        at = b(128 + 2 * k)
+        for s in (0, 3, 6): keys(at + s * band.STEP, pads(c), .3, .8 if s == 0 else .6)
+        bass(at, root(c), 3, .55); bass(at + 3 * band.STEP, up(root(c), 7), 1, .4); bass(at + 4 * band.STEP, up(root(c), 7), 3, .5); bass(at + 7 * band.STEP, root(c), 1, .4)
+        for s in range(8): shaker(at + s * band.STEP, .9 if s % 4 == 2 else .5)
+        for s in (0, 3, 6): pizz(at + s * band.STEP, "A5", .25, .4)
+    for n, s, l in (("A4", 4, 2), ("C5", 6, 2), ("E5", 8, 3), ("D5", 11, 1), ("B4", 12, 3), ("G4", 15, 1), ("G5", 16, 3), ("E5", 19, 2), ("C5", 21, 1), ("D5", 22, 2), ("B4", 24, 2), ("G#4", 26, 3)): whistle(b(128) + s * band.STEP, n, l, .75)
+    roll(b(135), 4, .8); riser(b(134), b(2) - .02, .6)
+    # Bars 34 and 35: up to the second floor, and round the shops
+    crash(b(136), .9); band_in(34, "Am", "D9", pad=.9, pno=.9); hook(34, 0, .9); hit(b(136), "Am", 1.6, .85)
+    strings(b(136), ["A4", "E5"], b(3.6), .7, .2, slide=7)
+    band_in(35, "F", "G", pad=.8, pno=.9); hit(b(140), "F", 2.4, .9); hit(b(142), "G", 2.4, .9); hook(35, 2, .8)
+    # Bars 36 and 37: the gravity goes, and the band goes with it
+    kick(b(144), .9); hit(b(144), "Am", 1.0, .7); strings(b(145), ["A4", "E5", "A5"], b(1.3), .8, .05, slide=-14)
+    strings(b(145.6), pads("D9", 1), b(5), .8, 1.0); strings(b(146), ["B4", "F#5"], b(4.8), .5, 1.6, slide=2)
+    for k, n in enumerate("E6 B5 F#6 A5 D6 G#5 E6 C6 F#5 B5 E6".split()): bell(b(145.75 + k * .5 + (.12 if k % 3 == 1 else 0)), n, .6, (-.6, .5, -.1, .7)[k % 4])
+    whistle(b(146.2), "A5", 7, .6, 5); whistle(b(148.4), "E5", 8, .6, 7)
+    riser(b(149.5), b(2.5) - .02, .8); roll(b(151), 4, .9)
+    # Bars 38 and 39: six janitors and a very large floor
+    crash(b(152), 1.0); band_in(38, "F", "G", pad=1.0, pno=.9); band_in(39, "Am", "E7", pad=1.1, pno=.9)
+    for i, n in enumerate("F4 A4 C5 F5 A5 C6 A5 F5 G4 B4 D5 G5 B5 D6 B5 G5 A4 C5 E5 A5 C6 E6 C6 A5 G#4 B4 D5 E5 G#5 B5 D6 E6".split()): lead(b(152) + i * band.STEP, n, .9, .5 + .012 * i)
+    for k, c in enumerate(("F", "F", "G", "G", "Am", "Am", "E7", "E7")): hit(b(152 + k), c, 1.2 if k % 2 == 0 else .8, .6)
+    riser(b(156), b(4) - .02, .9); roll(b(158), 8, .9); bell(b(158.3), "E6", .8)
+    # Bars 40 and 41: everybody at once, a tone higher
     key = 2
-    crash(b(128), 1.2)
-    band_in(32, "Am", "D9", pad=1.2, pno=1.0); band_in(33, "F", "E7", pad=1.2, pno=1.0); hook(32, 0, 1.0); hook(33, 3, 1.0)
-    for k, c in enumerate(("Am", "Am", "D9", "D9", "F", "F", "E7", "E7")): hit(b(128 + k), c, 1.6 if k % 2 == 0 else .9, .8)
-    for i, n in enumerate("E5 F#5 A5 B5".split()): strings(b(128 + 2 * i), [T_(n), T_(up(n, -12))], b(1.95), .8, .05)
-    riser(b(132), b(4) - .02, 1.0); roll(b(134), 8, 1.0)
-    # Bars 34 and 35: the name of the game
-    at = b(136)
-    kick(at); kick(at + .005, .5); crash(at, 1.3, 4.0); hit(at, "A", 5, 1.1); bass(at, root("A"), 14, 1.1); strings(at, pads("A", 1) + [T_("E5")], b(6.4), 1.2, .03); tinkle(34, "A", v=.9)
+    crash(b(160), 1.2)
+    band_in(40, "Am", "D9", pad=1.2, pno=1.0); band_in(41, "F", "E7", pad=1.2, pno=1.0); hook(40, 0, 1.0); hook(41, 3, 1.0)
+    for k, c in enumerate(("Am", "Am", "D9", "D9", "F", "F", "E7", "E7")): hit(b(160 + k), c, 1.6 if k % 2 == 0 else .9, .8)
+    for i, n in enumerate("E5 F#5 A5 B5".split()): strings(b(160 + 2 * i), [T_(n), T_(up(n, -12))], b(1.95), .8, .05)
+    riser(b(164), b(4) - .02, 1.0); roll(b(166), 8, 1.0)
+    # Bars 42 and 43: the name of the game
+    at = b(168)
+    kick(at); kick(at + .005, .5); crash(at, 1.3, 4.0); hit(at, "A", 5, 1.1); bass(at, root("A"), 14, 1.1); strings(at, pads("A", 1) + [T_("E5")], b(6.4), 1.2, .03); tinkle(42, "A", v=.9)
     for n, s, l in (("E5", 4, 1), ("A5", 5, 1), ("C#6", 6, 2), ("B5", 8, 2), ("E6", 11, 7)): lead(at + s * band.STEP, T_(n), l, .9)
-    piano(b(140), [T_(n) for n in ("A3", "E4", "B4", "C#5", "E5")], 12, .7)
-    # Bars 36 and 37: one more thing
+    piano(b(172), [T_(n) for n in ("A3", "E4", "B4", "C#5", "E5")], 12, .7)
+    # Bars 44 and 45: one more thing
     key = 0
-    for s, n in enumerate("A2 C3 D3 D#3 E3 D#3 D3 C3 A2 C3".split()): pizz(b(144) + s * b(.5), n, .8 + .03 * s, -.2); pizz(b(144) + s * b(.5) + .004, up(n, 12), .4, .3)
-    strings(b(146), ["D#4", "A4", "D#5"], b(3.2), .7, 1.4, slide=0)
-    kick(b(151)); snare(b(151), .6); hit(b(151), "A", 1.2, .9); bass(b(151), "A1", 1.6, 1)
-    save(os.path.join(OUT, "TrailerMusic.wav"), hush=[(b(10.9), b(11.45), .25), (b(149.35), b(150.95), .0)])
+    for s, n in enumerate("A2 C3 D3 D#3 E3 D#3 D3 C3 A2 C3".split()): pizz(b(176) + s * b(.5), n, .8 + .03 * s, -.2); pizz(b(176) + s * b(.5) + .004, up(n, 12), .4, .3)
+    strings(b(178), ["D#4", "A4", "D#5"], b(3.2), .7, 1.4, slide=0)
+    kick(b(183)); snare(b(183), .6); hit(b(183), "A", 1.2, .9); bass(b(183), "A1", 1.6, 1)
+    save(os.path.join(OUT, "TrailerMusic.wav"), hush=[(b(10.9), b(11.45), .25), (b(181.35), b(182.95), .0)])
 
 # ---------------- The short clips ----------------
 def play(beat, beats, turn, pad=0.0, pno=0.0, gtr=1.0, d=1.0, hats=1.0, bs=1.0, tune=None, tv=.9, first=0, clap=True):

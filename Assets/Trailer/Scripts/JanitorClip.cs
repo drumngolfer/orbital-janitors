@@ -24,6 +24,8 @@ namespace OrbitalJanitors.Trailer
         public Vector3 face;
         [Tooltip("Starts and stops moving gently.")]
         public bool ease;
+        [Tooltip("Turns head over heels by this many degrees, for when the gravity is off.")]
+        public Vector3 tumble;
         [Tooltip("Swings the spray from side to side by this many metres.")]
         public float weave;
         [Tooltip("Swings per second.")]

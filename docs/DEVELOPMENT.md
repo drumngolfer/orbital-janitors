@@ -329,7 +329,7 @@ It rebuilds the scene, materials and player prefab from code (`Assets/Editor/Pro
 
 ## The trailer and the short clips
 
-The 71-second demo trailer and the seven tall clips for social media are made inside Unity: **Timeline** is the script,
+The 86-second demo trailer and the seven tall clips for social media are made inside Unity: **Timeline** is the script,
 **Cinemachine** moves the cameras and **Recorder** films them. The stations, grime, spray and menus are the real game.
 The janitors follow the Timeline instead of players, and each shot sets its own dirt, money, guns and costumes.
 
@@ -339,8 +339,8 @@ The janitors follow the Timeline instead of players, and each shot sets its own 
   who walks where, what's dirty, camera moves). A camera move always lasts as long as its block. While you
   scrub without pressing Play you see the cameras and captions; the janitors and the dirt only appear in Play.
 - **Film it:** **Orbital Janitors > Trailer > Record the Trailer** or **Record the Short Clips**. The videos (60 frames a
-  second, 1920x1080 or 1080x1920) go in a folder for this version of the game: `Recordings/0.2.0`, clips in `Shorts`.
-- **Post it:** `python Tools/ready_to_post.py` turns those into files for the apps in `Recordings/0.2.0/To post`: cut to
+  second, 1920x1080 or 1080x1920) go in a folder for this version of the game: `Recordings/0.3.1`, clips in `Shorts`.
+- **Post it:** `python Tools/ready_to_post.py` turns those into files for the apps in `Recordings/0.3.1/To post`: cut to
   exactly the length of the music, with even sound, and every clip under 30 MB.
 - The shot lists are written out in `Assets/Trailer/Editor/TrailerFilm.cs` and `ShortFilms.cs`. **Rebuild the Trailer** and
   **Rebuild the Short Clips** in the same menu lay them out again from there and lose changes made by hand in the Timeline.

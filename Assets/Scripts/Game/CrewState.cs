@@ -263,6 +263,8 @@ namespace OrbitalJanitors
         /// <summary>Puts everything the crew has done in a given state at once. The save file is the trailer's own.</summary>
         public void Stage(int station, int seed, int[] clean, bool power, int thrown, int repairs, long found, Locker kit, int money, int trash = 0, bool litter = false, bool parts = false, int rank = 0)
         {
+            ServerNoEvent();
+            ForgetEvents();
             stageParts = parts ? 0 : 63;
             foreach (var one in save.stations) one.cleaned = 0;
             var s = save.stations[station];
@@ -294,6 +296,13 @@ namespace OrbitalJanitors
             trashGone.Value = s.trashGone;
             nextLitter = Time.time + 1000f; // nobody drops anything while the camera runs
             Refresh();
+        }
+
+        /// <summary>A random event without its warning, and it goes on until the next shot.</summary>
+        public void StageEvent(Happening e)
+        {
+            ServerPhase(e, Phase.On);
+            stageLeft = 1000f;
         }
 
         /// <summary>Breakers, power and repairs, with the lights and sounds that go with a change.</summary>

@@ -190,7 +190,10 @@ namespace OrbitalJanitors.EditorTools
             s.litter = true;
             Cam(P(-5.4f, 1.0f, -12.6f), P(-0.1f, 2.9f, -4f), P(-4.5f, 1.1f, -11.7f), P(-0.1f, 3.1f, -4f), 50f);
 
-            // ---- Bars 33 and 34: everybody at once ----
+            // ---- Bars 33 to 40: a whole mall ----
+            TheMall();
+
+            // ---- Bars 41 and 42: everybody at once ----
             s = Shot("The mural", 8, 0, "*");
             s.dirty = new[] { "Hangar/Hangar south wall" }; s.repairs = 7; s.sound = 0.9f;
             Cam(P(-1.2f, 3.6f, -0.2f), P(-1.2f, 2.7f, -10f), P(-1.2f, 4.1f, 2.2f), P(-1.2f, 2.75f, -10f), 40f, ease: 0.2f, shake: 0.25f);
@@ -203,7 +206,7 @@ namespace OrbitalJanitors.EditorTools
             Sprayer(Who.Moe, 4, Line(P(3.0f, 0, -6.6f), P(3.6f, 0, -6.6f)), Line(P(1.4f, 3.6f, -10f), P(4.6f, 4.2f, -10f), P(2.2f, 2.8f, -10f), P(4.6f, 2.0f, -10f)), 0.5f, 1.8f, Armory.Geyser);
             WashFor(3.5f * Beat, 3.5f * Beat, P(-6.5f, 4f, -10f), 0.45f, 0.7f, "Hangar/Hangar south wall");
 
-            // ---- Bars 35 and 36: the name of the game ----
+            // ---- Bars 43 and 44: the name of the game ----
             s = Shot("Logo", 8, 0, "*");
             s.repairs = 7; s.sound = 0.3f;
             Cam(P(-0.6f, 5.6f, 2.4f), P(-2.2f, 6.9f, 10f), P(-0.8f, 5.9f, 3.4f), P(-2.2f, 6.9f, 10f), 60f, shake: 0.2f);
@@ -212,8 +215,70 @@ namespace OrbitalJanitors.EditorTools
             Fade(length - 0.4f, 0.4f, 0.62f, 1f, Black);
             Say(GameUI.Tagline, 0f, length - 0.2f, CaptionClip.Style.Logo);
 
-            // ---- Bars 37 and 38: one more thing ----
+            // ---- Bars 45 and 46: one more thing ----
             HeadInTheCrate(8);
+        }
+
+        const float Upstairs = 4.5f;
+
+        static void TheMall()
+        {
+            var s = Shot("The Gravity Galleria", 8, 2);
+            s.litter = true; s.sound = 0.4f;
+            Cam(P(1.2f, 6.1f, 0.9f), P(-0.4f, 5.0f, 9f), P(-1.4f, 7.0f, 3.4f), P(0.2f, 4.4f, 12f), 72f, ease: 0.5f, shake: 0.2f);
+            Say("The one after that is a whole shopping mall.", 0.2f, 6.6f * Beat);
+
+            s = Shot("Second floor", 4, 2);
+            s.sound = 0.8f;
+            Cam(P(-4.2f, 0.9f, 4.7f), P(-4.3f, 1.5f, 9f), P(-4.1f, 1.4f, 4.9f), P(-3.9f, 6.0f, 9.8f), 66f, ease: 0.1f, shake: 0.3f);
+            var j = Janitor(Who.Mitzi, 3, Line(P(-4.75f, 0.3f, 8.6f), P(-4.6f, 3.6f, 9.0f), P(-4.5f, 6.6f, 9.7f)));
+            j.jet = true; j.holding = Armory.Geyser; j.face = P(-2f, 0, 3f);
+            j = Janitor(Who.Gus, 0, Line(P(-3.7f, 0.2f, 11.6f), P(-3.5f, 1.6f, 11.4f), P(-3.0f, 5.4f, 11.2f)));
+            j.face = P(-4f, 0, 3f);
+            j.jet = true;
+            Say("It has two floors, so bring your jetpack.");
+
+            s = Shot("Toy shop", 2, 2, "*");
+            s.dirty = new[] { "Toy Shop/Very large bear" }; s.sound = 0.6f;
+            Cam(P(-13.0f, 1.9f, 17.3f), P(-17.4f, 1.35f, 18.7f), P(-13.3f, 1.85f, 17.4f), P(-17.4f, 1.35f, 18.7f), 52f, ease: 0f, shake: 0.2f);
+            Sprayer(Who.Dot, 1, Line(P(-15.2f, 0, 17.3f)), Line(P(-17.6f, 2.4f, 18.6f), P(-17.8f, 1.2f, 18.6f), P(-17.4f, 0.6f, 18.4f)), 0.6f, 2.4f, Armory.Geyser);
+            Say("It has a toy shop, a cinema and no customers.", 0.05f, 3.8f * Beat);
+
+            s = Shot("Cinema", 2, 2, "*");
+            s.dirty = new[] { "Cinema/Cinema screen" }; s.sound = 0.35f;
+            Cam(P(0.4f, 2.6f, 26.2f), P(0f, 3.1f, 34f), P(0.2f, 2.65f, 26.8f), P(0f, 3.1f, 34f), 60f, ease: 0f, shake: 0.2f);
+            WashFor(0.02f, 0.75f, P(-3f, 5f, 34f), 0.7f, 0.7f, "Cinema/Cinema screen");
+
+            s = Shot("No gravity", 8, 2, "*");
+            s.floatAt = 0.5f; s.sound = 0.9f;
+            Cam(P(-11.0f, 1.75f, 11.8f), P(-16.0f, 1.35f, 17.0f), P(-11.3f, 1.6f, 12.1f), P(-16.0f, 1.75f, 17.0f), 70f, ease: 0.2f, shake: 0.2f);
+            Floater(Who.Gus, 0, P(-14.7f, 0, 13.0f), 1.15f, P(-11f, 0, 12f), P(-205f, 0, 20f));
+            Floater(Who.Spike, 2, P(-13.0f, 0, 15.6f), 1.0f, P(-11f, 0, 13f), P(60f, 0, -70f));
+            Floater(Who.Crispin, 1, P(-11.9f, 0, 17.0f), 0.8f, P(-12f, 0, 12f), P(-30f, 60f, 100f));
+            Say("Sometimes the gravity takes a day off.", 1.2f * Beat);
+
+            s = Shot("Wash a mall", 8, 2);
+            s.sound = 0.32f;
+            Cam(P(-8.8f, 8.9f, 20.9f), P(3.4f, 2.9f, 6f), P(-8.0f, 8.6f, 20.4f), P(3.0f, 3.1f, 6f), 76f, shake: 0f);
+            WashFor(0f, 7.2f * Beat, P(-9f, 5f, 21f), 0.3f, 0.8f, "Main Hall");
+            Sprayer(Who.Gus, 0, Line(P(-8.7f, Upstairs, 13.4f), P(-8.7f, Upstairs, 9f)), Line(P(-10f, 6.5f, 12f), P(-10f, 6f, 5f)), 1f, 2f, Armory.Geyser);
+            Sprayer(Who.Mitzi, 3, Line(P(-3.6f, Upstairs, 13.9f), P(2.8f, Upstairs, 13.9f)), Line(P(-2f, 4.5f, 11f), P(4f, 5f, 3f)), 1f, 2f, Armory.Geyser);
+            Sprayer(Who.Crispin, 1, Line(P(8.5f, Upstairs, 17.4f), P(8.5f, Upstairs, 12f)), Line(P(10f, 6.6f, 14f), P(10f, 6f, 8f)), 1f, 2f);
+            Sprayer(Who.Spike, 2, Line(P(-1.8f, Upstairs, 20.6f), P(2.6f, Upstairs, 20.4f)), Line(P(2f, 4.5f, 19.6f), P(8f, 5f, 21f)), 1f, 2f);
+            j = Sprayer(Who.Beep, 4, Line(P(3.2f, 6.2f, 10.6f), P(4.4f, 7.2f, 6.6f)), Line(P(9f, 9f, 6f), P(6f, 9f, 0f)), 1f, 2f, Armory.Geyser);
+            j.jet = true;
+            Sprayer(Who.Gloop, 5, Line(P(1.8f, 0, 17.8f), P(3.2f, 0, 16.4f)), Line(P(4f, 0, 15f), P(5f, 1f, 17f)), 1f, 2f);
+            Say("All of it needs a wash.", 0.1f, 5f * Beat);
+            Counter("Main Hall");
+        }
+
+        /// <summary>Somebody who was standing on the floor a moment ago.</summary>
+        static void Floater(Who who, int suit, V stand, float up, V face, V tumble)
+        {
+            var j = Janitor(who, suit, Line(stand, stand + P(0, up, 0)));
+            j.ease = true;
+            j.face = face;
+            j.tumble = tumble;
         }
 
         /// <summary>The last thing you see. The mouth shuts on the sixth beat.</summary>
